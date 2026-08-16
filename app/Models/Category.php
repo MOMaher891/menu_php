@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Category extends Model
+{
+    use HasFactory;
+
+    protected $fillable = ['name', 'image', 'order_index', 'is_active'];
+
+    protected $casts = [
+        'name' => 'array',
+        'is_active' => 'boolean',
+    ];
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(Item::class);
+    }
+
+    public function scopeActive($query)
+    {
+        return $query->where('is_active', true);
+    }
+
+    public function getTranslatedNameAttribute()
+    {
+        $locale = app()->getLocale();
+        return $this->name[$locale] ?? ($this->name['en'] ?? ($this->name['ar'] ?? ''));
+    }
+}
