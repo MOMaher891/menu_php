@@ -133,16 +133,30 @@
                     @forelse($purchases as $pur)
                         <tr class="hover:bg-slate-800/30 transition-colors">
                             <td class="px-6 py-4 font-mono font-bold text-amber-400">{{ $pur->invoice_number }}</td>
-                            <td class="px-6 py-4 text-slate-400 font-mono">{{ $pur->purchase_date->format('Y-m-d') }}</td>
-                            <td class="px-6 py-4 font-semibold text-slate-100">{{ $pur->supplier->name ?? 'Deleted Supplier' }}</td>
-                            <td class="px-6 py-4 font-bold text-slate-100">${{ number_format($pur->total_amount, 2) }}</td>
-                            <td class="px-6 py-4 text-emerald-400 font-semibold">${{ number_format($pur->paid_amount, 2) }}</td>
-                            <td class="px-6 py-4">
-                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase
-                                    {{ $pur->payment_status === 'paid' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : ($pur->payment_status === 'partial' ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'bg-rose-500/20 text-rose-400 border border-rose-500/30') }}">
-                                    {{ $pur->payment_status }}
-                                </span>
-                            </td>
+                            <td class="px-6 py-4 text-slate-400 font-mono">
+                                 <span class="block">{{ $pur->purchase_date->format('Y-m-d') }}</span>
+                                 @if($pur->due_date)
+                                     <span class="block text-[10px] text-slate-500 font-semibold">{{ __('Due:') }} {{ $pur->due_date->format('Y-m-d') }}</span>
+                                 @endif
+                             </td>
+                             <td class="px-6 py-4 font-semibold text-slate-100">{{ $pur->supplier->name ?? 'Deleted Supplier' }}</td>
+                             <td class="px-6 py-4 font-bold text-slate-100">${{ number_format($pur->total_amount, 2) }}</td>
+                             <td class="px-6 py-4 text-emerald-400 font-semibold">${{ number_format($pur->paid_amount, 2) }}</td>
+                             <td class="px-6 py-4">
+                                 @php
+                                     $isOverdue = $pur->payment_status !== 'paid' && $pur->due_date && $pur->due_date->isPast();
+                                 @endphp
+                                 @if($isOverdue)
+                                     <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-rose-500/20 text-rose-400 border border-rose-500/30">
+                                         {{ __('Overdue') }} 🚨
+                                     </span>
+                                 @else
+                                     <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase
+                                         {{ $pur->payment_status === 'paid' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : ($pur->payment_status === 'partial' ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'bg-rose-500/20 text-rose-400 border border-rose-500/30') }}">
+                                         {{ $pur->payment_status }}
+                                     </span>
+                                 @endif
+                             </td>
                             <td class="px-6 py-4 text-slate-300">
                                 <ul class="list-disc list-inside space-y-0.5 text-[11px]">
                                     @foreach($pur->items as $item)
@@ -212,25 +226,29 @@
             <h3 class="text-lg font-bold text-slate-100 mb-4">🧾 {{ __('Record Incoming Purchase Invoice') }}</h3>
             <form action="{{ route('admin.purchases.store') }}" method="POST" class="space-y-4">
                 @csrf
-                <div class="grid grid-cols-3 gap-4">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Invoice #') }}</label>
-                        <input type="text" name="invoice_number" value="INV-{{ rand(10000, 99999) }}" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm font-mono focus:border-amber-500 focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Supplier') }}</label>
-                        <select name="supplier_id" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
-                            <option value="">-- {{ __('Select Supplier') }} --</option>
-                            @foreach($suppliers as $sup)
-                                <option value="{{ $sup->id }}">{{ $sup->name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Purchase Date') }}</label>
-                        <input type="date" name="purchase_date" value="{{ date('Y-m-d') }}" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
-                    </div>
-                </div>
+                <div class="grid grid-cols-4 gap-4">
+                     <div>
+                         <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Invoice #') }}</label>
+                         <input type="text" name="invoice_number" value="INV-{{ rand(10000, 99999) }}" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm font-mono focus:border-amber-500 focus:outline-none">
+                     </div>
+                     <div>
+                         <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Supplier') }}</label>
+                         <select name="supplier_id" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
+                             <option value="">-- {{ __('Select Supplier') }} --</option>
+                             @foreach($suppliers as $sup)
+                                 <option value="{{ $sup->id }}">{{ $sup->name }}</option>
+                             @endforeach
+                         </select>
+                     </div>
+                     <div>
+                         <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Purchase Date') }}</label>
+                         <input type="date" name="purchase_date" value="{{ date('Y-m-d') }}" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
+                     </div>
+                     <div>
+                         <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Due Date') }}</label>
+                         <input type="date" name="due_date" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
+                     </div>
+                 </div>
 
                 <!-- Purchase Line Items -->
                 <div class="space-y-3 pt-2">

@@ -96,6 +96,15 @@ Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function ()
     // 👥 Staff & Roles Management Routes
     Route::resource('users', UserController::class)->except(['show', 'create', 'edit']);
 
+    // 📊 Financial Reports Routes
+    Route::get('reports', [App\Http\Controllers\Admin\ManagerReportController::class, 'index'])->name('reports.index');
+    Route::post('reports/refund', [App\Http\Controllers\Admin\ManagerReportController::class, 'refundOrder'])->name('reports.refund');
+    Route::post('reports/void', [App\Http\Controllers\Admin\ManagerReportController::class, 'voidOrderOrItem'])->name('reports.void');
+    Route::post('reports/waste', [App\Http\Controllers\Admin\ManagerReportController::class, 'storeWaste'])->name('reports.waste');
+    Route::post('reports/expenses/categories', [App\Http\Controllers\Admin\ManagerReportController::class, 'storeExpenseCategory'])->name('reports.expenses.categories.store');
+    Route::delete('reports/expenses/categories/{category}', [App\Http\Controllers\Admin\ManagerReportController::class, 'destroyExpenseCategory'])->name('reports.expenses.categories.destroy');
+    Route::get('reports/supplier-statement/{supplier}', [App\Http\Controllers\Admin\ManagerReportController::class, 'supplierStatement'])->name('reports.supplier_statement');
+
     // Settings Routes
     Route::get('settings', [App\Http\Controllers\Admin\SettingController::class, 'edit'])->name('settings.edit');
     Route::post('settings', [App\Http\Controllers\Admin\SettingController::class, 'update'])->name('settings.update');

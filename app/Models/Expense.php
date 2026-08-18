@@ -14,6 +14,7 @@ class Expense extends Model
         'user_id',
         'title',
         'category',
+        'expense_category_id',
         'amount',
         'notes',
     ];
@@ -30,5 +31,10 @@ class Expense extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function expenseCategory()
+    {
+        return $this->belongsTo(ExpenseCategory::class, 'expense_category_id');
     }
 }

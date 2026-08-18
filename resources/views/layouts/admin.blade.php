@@ -112,6 +112,11 @@
                 <a href="{{ route('admin.shifts.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.shifts.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
                     💵 {{ __('Shifts & Expenses') }}
                 </a>
+                @if(in_array(auth()->user()->role, ['admin', 'manager']))
+                    <a href="{{ route('admin.reports.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.reports.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                        📊 {{ app()->getLocale() == 'ar' ? 'التقارير المالية والمحاسبية' : 'Financial Reports' }}
+                    </a>
+                @endif
                 <a href="{{ route('admin.crm.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.crm.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
                     👥 {{ __('Customer CRM') }}
                 </a>
@@ -185,6 +190,9 @@
                     <a href="{{ route('admin.suppliers.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.suppliers.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">🚚 {{ __('Purchasing & Suppliers') }}</a>
                     <a href="{{ route('admin.tables.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.tables.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">🍽️ {{ __('Table Management') }}</a>
                     <a href="{{ route('admin.shifts.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.shifts.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">💵 {{ __('Shifts & Expenses') }}</a>
+                    @if(in_array(auth()->user()->role, ['admin', 'manager']))
+                         <a href="{{ route('admin.reports.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.reports.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">📊 {{ app()->getLocale() == 'ar' ? 'التقارير المالية والمحاسبية' : 'Financial Reports' }}</a>
+                    @endif
                     <a href="{{ route('admin.crm.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.crm.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800' }}">👥 {{ __('Customer CRM') }}</a>
                     <a href="{{ route('admin.users.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.users.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800' }}">🔐 {{ __('Staff & Roles') }}</a>
                     <a href="{{ route('admin.categories.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.categories.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">📂 {{ __('Categories') }}</a>

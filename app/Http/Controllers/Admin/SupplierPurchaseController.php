@@ -77,6 +77,7 @@ class SupplierPurchaseController extends Controller
             'invoice_number' => 'required|string|unique:purchases,invoice_number',
             'supplier_id' => 'required|exists:suppliers,id',
             'purchase_date' => 'required|date',
+            'due_date' => 'nullable|date',
             'paid_amount' => 'required|numeric|min:0',
             'payment_status' => 'required|in:paid,partial,unpaid',
             'items' => 'required|array|min:1',
@@ -99,6 +100,7 @@ class SupplierPurchaseController extends Controller
                 'paid_amount' => $validated['paid_amount'],
                 'payment_status' => $validated['payment_status'],
                 'purchase_date' => $validated['purchase_date'],
+                'due_date' => $validated['due_date'] ?? null,
                 'notes' => $validated['notes'] ?? null,
             ]);
 
