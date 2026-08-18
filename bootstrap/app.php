@@ -12,6 +12,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
+            \App\Http\Middleware\SetLocaleMiddleware::class,
             \App\Http\Middleware\LanguageMiddleware::class,
             \App\Http\Middleware\TableSessionMiddleware::class,
         ]);

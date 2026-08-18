@@ -17,6 +17,8 @@ class Category extends Model
         'is_active' => 'boolean',
     ];
 
+    protected $appends = ['translated_name'];
+
     public function items(): HasMany
     {
         return $this->hasMany(Item::class);
@@ -29,7 +31,13 @@ class Category extends Model
 
     public function getTranslatedNameAttribute()
     {
-        $locale = app()->getLocale();
-        return $this->name[$locale] ?? ($this->name['en'] ?? ($this->name['ar'] ?? ''));
+        if (is_string($this->name)) {
+            return $this->name;
+        }
+        if (is_array($this->name)) {
+            $locale = app()->getLocale();
+            return $this->name[$locale] ?? ($this->name['ar'] ?? ($this->name['en'] ?? ''));
+        }
+        return '';
     }
 }

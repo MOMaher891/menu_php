@@ -30,6 +30,8 @@ class Item extends Model
         'price' => 'decimal:2',
     ];
 
+    protected $appends = ['translated_name', 'translated_description'];
+
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
@@ -84,8 +86,14 @@ class Item extends Model
 
     public function getTranslatedNameAttribute()
     {
-        $locale = app()->getLocale();
-        return $this->name[$locale] ?? ($this->name['en'] ?? ($this->name['ar'] ?? ''));
+        if (is_string($this->name)) {
+            return $this->name;
+        }
+        if (is_array($this->name)) {
+            $locale = app()->getLocale();
+            return $this->name[$locale] ?? ($this->name['ar'] ?? ($this->name['en'] ?? ''));
+        }
+        return '';
     }
 
     public function getTranslatedDescriptionAttribute()
@@ -93,7 +101,13 @@ class Item extends Model
         if (empty($this->description)) {
             return '';
         }
-        $locale = app()->getLocale();
-        return $this->description[$locale] ?? ($this->description['en'] ?? ($this->description['ar'] ?? ''));
+        if (is_string($this->description)) {
+            return $this->description;
+        }
+        if (is_array($this->description)) {
+            $locale = app()->getLocale();
+            return $this->description[$locale] ?? ($this->description['ar'] ?? ($this->description['en'] ?? ''));
+        }
+        return '';
     }
 }

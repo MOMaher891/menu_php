@@ -3,9 +3,9 @@
         @click="openDrawer({
             id: {{ $item->id }},
             name: {{ json_encode($item->name) }},
-            translated_name: '{{ addslashes($item->translated_name) }}',
+            translated_name: {{ json_encode($item->translated_name) }},
             description: {{ json_encode($item->description) }},
-            translated_description: '{{ addslashes($item->translated_description) }}',
+            translated_description: {{ json_encode($item->translated_description) }},
             price: {{ $item->price }},
             final_price: {{ $item->final_price }},
             has_discount: {{ $item->has_discount ? 'true' : 'false' }},
