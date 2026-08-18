@@ -10,8 +10,14 @@ class AuthController extends Controller
 {
     public function showLogin()
     {
-        if (Auth::check() && Auth::user()->role === 'admin') {
-            return redirect()->route('admin.dashboard');
+        if (Auth::check()) {
+            $allowedRoles = ['admin', 'manager', 'cashier', 'kitchen', 'captain'];
+            if (in_array(Auth::user()->role, $allowedRoles)) {
+                if (Auth::user()->role === 'kitchen') {
+                    return redirect()->route('admin.kitchen.index');
+                }
+                return redirect()->route('admin.dashboard');
+            }
         }
         return view('admin.login');
     }
@@ -26,13 +32,17 @@ class AuthController extends Controller
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
 
-            if (Auth::user()->role === 'admin') {
+            $allowedRoles = ['admin', 'manager', 'cashier', 'kitchen', 'captain'];
+            if (in_array(Auth::user()->role, $allowedRoles)) {
+                if (Auth::user()->role === 'kitchen') {
+                    return redirect()->intended(route('admin.kitchen.index'));
+                }
                 return redirect()->intended(route('admin.dashboard'));
             }
 
             Auth::logout();
             return back()->withErrors([
-                'email' => __('Unauthorized access. Admins only.'),
+                'email' => __('Unauthorized access. Staff only.'),
             ])->onlyInput('email');
         }
 

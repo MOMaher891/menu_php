@@ -68,36 +68,80 @@
                 @endif
                 {{ $settings['site_name'] ?? 'Gourmet QR' }}
             </span>
-            <div class="text-[9px] uppercase font-bold text-slate-500 tracking-wider bg-slate-800 px-2 py-0.5 rounded">Admin</div>
+            <div class="text-[9px] uppercase font-bold text-slate-400 tracking-wider bg-slate-800/80 px-2 py-0.5 rounded border border-slate-700/50">
+                @if(auth()->user()->role === 'admin')
+                    👑 {{ __('Super Admin') }}
+                @elseif(auth()->user()->role === 'manager')
+                    🏢 {{ __('Branch Manager') }}
+                @elseif(auth()->user()->role === 'cashier')
+                    💻 {{ __('Cashier') }}
+                @elseif(auth()->user()->role === 'kitchen')
+                    👨‍🍳 {{ __('Kitchen Chef') }}
+                @elseif(auth()->user()->role === 'captain')
+                    🍽️ {{ __('Waiter / Captain') }}
+                @else
+                    {{ auth()->user()->role }}
+                @endif
+            </div>
         </div>
 
-        <nav class="flex-grow p-4 space-y-1">
-            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.dashboard') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
-                📊 {{ __('Dashboard') }}
-            </a>
-            <a href="{{ route('admin.categories.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.categories.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
-                📂 {{ __('Categories') }}
-            </a>
-            <a href="{{ route('admin.items.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.items.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
-                🍔 {{ __('Menu Items') }}
-            </a>
-            <a href="{{ route('admin.offers.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.offers.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
-                🏷️ {{ __('Offers & Promo') }}
-            </a>
-            <a href="{{ route('admin.qr-code.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.qr-code.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
-                📱 {{ __('QR Code') }}
-            </a>
-            <a href="{{ route('menu.index') }}" target="_blank" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-400 hover:bg-slate-800/60 hover:text-slate-100 transition-all">
-                👁️ {{ __('View QR Menu') }}
-            </a>
-            <a href="{{ route('admin.settings.edit') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.settings.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
-                ⚙️ {{ __('Settings') }}
-            </a>
+        <nav class="flex-grow p-4 space-y-1 overflow-y-auto max-h-[calc(100vh-140px)]">
+            @if(auth()->user()->role === 'kitchen')
+                <a href="{{ route('admin.kitchen.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.kitchen.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                    👨‍🍳 {{ __('Kitchen Display') }}
+                </a>
+            @else
+                <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.dashboard') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                    📊 {{ __('Dashboard') }}
+                </a>
+                <a href="{{ route('admin.pos.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.pos.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                    💻 {{ __('POS Cashier') }}
+                </a>
+                <a href="{{ route('admin.kitchen.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.kitchen.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                    👨‍🍳 {{ __('Kitchen Display') }}
+                </a>
+                <a href="{{ route('admin.inventory.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.inventory.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                    📦 {{ __('Inventory & Recipes') }}
+                </a>
+                <a href="{{ route('admin.suppliers.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.suppliers.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                    🚚 {{ __('Purchasing & Suppliers') }}
+                </a>
+                <a href="{{ route('admin.tables.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.tables.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                    🍽️ {{ __('Table Management') }}
+                </a>
+                <a href="{{ route('admin.shifts.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.shifts.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                    💵 {{ __('Shifts & Expenses') }}
+                </a>
+                <a href="{{ route('admin.crm.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.crm.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                    👥 {{ __('Customer CRM') }}
+                </a>
+                <a href="{{ route('admin.users.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.users.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                    🔐 {{ __('Staff & Roles') }}
+                </a>
+                <a href="{{ route('admin.categories.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.categories.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                    📂 {{ __('Categories') }}
+                </a>
+                <a href="{{ route('admin.items.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.items.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                    🍔 {{ __('Menu Items') }}
+                </a>
+                <a href="{{ route('admin.offers.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.offers.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                    🏷️ {{ __('Offers & Promo') }}
+                </a>
+                <a href="{{ route('admin.qr-code.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.qr-code.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                    📱 {{ __('QR Code') }}
+                </a>
+                <a href="{{ route('menu.index') }}" target="_blank" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-slate-800/60 hover:text-slate-100 transition-all">
+                    👁️ {{ __('View QR Menu') }}
+                </a>
+                <a href="{{ route('admin.settings.edit') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.settings.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                    ⚙️ {{ __('Settings') }}
+                </a>
+            @endif
         </nav>
 
         <div class="p-4 border-t border-slate-800 space-y-3">
             <div class="flex items-center justify-between">
-                <span class="text-xs text-slate-400 truncate">{{ auth()->user()->name }}</span>
+                <span class="text-xs text-slate-400 truncate">{{ auth()->user()->name ?? 'Admin' }}</span>
                 @if(app()->getLocale() == 'ar')
                     <a href="{{ route('lang.switch', 'en') }}" class="text-[10px] font-bold py-1 px-2 rounded bg-slate-800 hover:bg-slate-700 text-amber-400">EN</a>
                 @else
@@ -130,17 +174,29 @@
                     </svg>
                 </button>
             </div>
-            <nav class="flex-grow py-6 space-y-1">
-                <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.dashboard') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">📊 {{ __('Dashboard') }}</a>
-                <a href="{{ route('admin.categories.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.categories.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">📂 {{ __('Categories') }}</a>
-                <a href="{{ route('admin.items.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.items.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">🍔 {{ __('Menu Items') }}</a>
-                <a href="{{ route('admin.offers.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.offers.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">🏷️ {{ __('Offers & Promo') }}</a>
-                <a href="{{ route('admin.qr-code.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.qr-code.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800' }}">📱 {{ __('QR Code') }}</a>
-                <a href="{{ route('admin.settings.edit') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.settings.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800' }}">⚙️ {{ __('Settings') }}</a>
+            <nav class="flex-grow py-6 space-y-1 overflow-y-auto">
+                @if(auth()->user()->role === 'kitchen')
+                    <a href="{{ route('admin.kitchen.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.kitchen.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">👨‍🍳 {{ __('Kitchen Display') }}</a>
+                @else
+                    <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.dashboard') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">📊 {{ __('Dashboard') }}</a>
+                    <a href="{{ route('admin.pos.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.pos.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">💻 {{ __('POS Cashier') }}</a>
+                    <a href="{{ route('admin.kitchen.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.kitchen.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">👨‍🍳 {{ __('Kitchen Display') }}</a>
+                    <a href="{{ route('admin.inventory.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.inventory.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">📦 {{ __('Inventory & Recipes') }}</a>
+                    <a href="{{ route('admin.suppliers.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.suppliers.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">🚚 {{ __('Purchasing & Suppliers') }}</a>
+                    <a href="{{ route('admin.tables.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.tables.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">🍽️ {{ __('Table Management') }}</a>
+                    <a href="{{ route('admin.shifts.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.shifts.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">💵 {{ __('Shifts & Expenses') }}</a>
+                    <a href="{{ route('admin.crm.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.crm.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800' }}">👥 {{ __('Customer CRM') }}</a>
+                    <a href="{{ route('admin.users.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.users.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800' }}">🔐 {{ __('Staff & Roles') }}</a>
+                    <a href="{{ route('admin.categories.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.categories.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">📂 {{ __('Categories') }}</a>
+                    <a href="{{ route('admin.items.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.items.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">🍔 {{ __('Menu Items') }}</a>
+                    <a href="{{ route('admin.offers.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.offers.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">🏷️ {{ __('Offers & Promo') }}</a>
+                    <a href="{{ route('admin.qr-code.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.qr-code.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800' }}">📱 {{ __('QR Code') }}</a>
+                    <a href="{{ route('admin.settings.edit') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.settings.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800' }}">⚙️ {{ __('Settings') }}</a>
+                @endif
             </nav>
             <div class="border-t border-slate-800 pt-4 space-y-3">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs text-slate-400 truncate">{{ auth()->user()->name }}</span>
+                    <span class="text-xs text-slate-400 truncate">{{ auth()->user()->name ?? 'Admin' }}</span>
                     @if(app()->getLocale() == 'ar')
                         <a href="{{ route('lang.switch', 'en') }}" class="text-[10px] font-bold py-1 px-2 rounded bg-slate-800 text-amber-400">EN</a>
                     @else
@@ -158,20 +214,56 @@
     <!-- Layout Main Wrapper -->
     <div class="flex-grow ltr:md:pl-64 rtl:md:pr-64 flex flex-col min-w-0 min-h-screen">
         
-        <!-- Mobile Top Nav -->
-        <header class="md:hidden glass px-6 py-3 flex items-center justify-between shadow-md">
-            <button @click="sidebarOpen = true" class="text-slate-400 hover:text-slate-100">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-                </svg>
-            </button>
-            <span class="text-sm font-extrabold bg-gradient-to-r from-amber-400 to-amber-200 bg-clip-text text-transparent flex items-center gap-2">
-                @if(!empty($settings['site_logo']))
-                    <img src="{{ asset('storage/' . $settings['site_logo']) }}" class="w-6 h-6 rounded-full object-cover" alt="Logo">
-                @endif
-                {{ $settings['site_name'] ?? 'Gourmet QR' }}
-            </span>
-            <div class="text-[9px] uppercase font-bold text-slate-500 tracking-wider bg-slate-800 px-2 py-0.5 rounded">Admin</div>
+        <!-- Admin Top Navigation Bar -->
+        <header class="sidebar-glass px-6 py-3.5 flex items-center justify-between shadow-md sticky top-0 z-30">
+            <div class="flex items-center gap-3">
+                <button @click="sidebarOpen = true" class="md:hidden text-slate-400 hover:text-slate-100 p-1 rounded-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+                <div class="hidden md:flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <h2 class="text-xs font-bold text-slate-300 uppercase tracking-wider">
+                        @if(auth()->user()->role === 'kitchen')
+                            {{ __('Kitchen Panel') }}
+                        @elseif(auth()->user()->role === 'captain')
+                            {{ __('Captain Panel') }}
+                        @else
+                            {{ __('Admin Control Panel') }}
+                        @endif
+                    </h2>
+                </div>
+            </div>
+
+            <!-- Top Nav Language Switcher & Profile -->
+            <div class="flex items-center gap-4">
+                <!-- Sleek Language Switcher Dropdown -->
+                <div x-data="{ langOpen: false }" class="relative">
+                    <button @click="langOpen = !langOpen" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700/80 border border-amber-500/30 text-amber-400 font-bold text-xs shadow-md transition-all">
+                        <span>🌐</span>
+                        <span>{{ app()->getLocale() == 'ar' ? 'العربية' : 'English' }}</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-slate-400 transition-transform" :class="langOpen ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+
+                    <div x-show="langOpen" @click.outside="langOpen = false" x-cloak class="absolute ltr:right-0 rtl:left-0 mt-2 w-36 bg-slate-900 border border-slate-800 rounded-xl shadow-2xl py-1.5 z-50 text-xs font-semibold" style="display: none;">
+                        <a href="{{ route('lang.switch', 'ar') }}" class="flex items-center justify-between px-4 py-2 hover:bg-slate-800 text-slate-200 transition-colors {{ app()->getLocale() == 'ar' ? 'text-amber-400 font-bold bg-slate-800/50' : '' }}">
+                            <span>🇸🇦 {{ __('Arabic') }}</span>
+                            @if(app()->getLocale() == 'ar')<span>✓</span>@endif
+                        </a>
+                        <a href="{{ route('lang.switch', 'en') }}" class="flex items-center justify-between px-4 py-2 hover:bg-slate-800 text-slate-200 transition-colors {{ app()->getLocale() == 'en' ? 'text-amber-400 font-bold bg-slate-800/50' : '' }}">
+                            <span>🇬🇧 {{ __('English') }}</span>
+                            @if(app()->getLocale() == 'en')<span>✓</span>@endif
+                        </a>
+                    </div>
+                </div>
+
+                <div class="hidden sm:flex items-center gap-2 border-l rtl:border-r ltr:border-l border-slate-800 pl-3 rtl:pr-3">
+                    <span class="text-xs font-bold text-slate-300">{{ auth()->user()->name ?? 'Admin' }}</span>
+                </div>
+            </div>
         </header>
 
         <!-- Main Workspace -->
@@ -183,7 +275,7 @@
                 </div>
             @endif
 
-            @if($errors->any())
+            @if(isset($errors) && $errors->any())
                 <div class="mb-6 p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-sm font-semibold space-y-1 shadow-lg">
                     <div class="flex items-center gap-2">
                         <span>⚠️</span> <strong>{{ __('Errors detected:') }}</strong>

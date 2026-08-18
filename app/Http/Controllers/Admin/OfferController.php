@@ -17,7 +17,7 @@ class OfferController extends Controller
 
     public function create()
     {
-        $items = Item::orderBy('name')->get();
+        $items = Item::all()->sortBy('translated_name');
         return view('admin.offers.create', compact('items'));
     }
 
@@ -56,7 +56,7 @@ class OfferController extends Controller
 
     public function edit(Offer $offer)
     {
-        $items = Item::orderBy('name')->get();
+        $items = Item::all()->sortBy('translated_name');
         return view('admin.offers.edit', compact('offer', 'items'));
     }
 

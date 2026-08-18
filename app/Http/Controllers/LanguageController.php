@@ -13,4 +13,9 @@ class LanguageController extends Controller
         }
         return redirect()->back();
     }
+
+    public function switchLang($locale)
+    {
+        return $this->switchLanguage($locale);
+    }
 }

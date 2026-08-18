@@ -29,6 +29,8 @@ class Offer extends Model
         'discounted_price' => 'decimal:2',
     ];
 
+    protected $appends = ['translated_title'];
+
     public function item(): BelongsTo
     {
         return $this->belongsTo(Item::class);
@@ -44,8 +46,14 @@ class Offer extends Model
 
     public function getTranslatedTitleAttribute()
     {
-        $locale = app()->getLocale();
-        return $this->title[$locale] ?? ($this->title['en'] ?? ($this->title['ar'] ?? ''));
+        if (is_string($this->title)) {
+            return $this->title;
+        }
+        if (is_array($this->title)) {
+            $locale = app()->getLocale();
+            return $this->title[$locale] ?? ($this->title['ar'] ?? ($this->title['en'] ?? ''));
+        }
+        return '';
     }
 
     public function getDiscountPercentageAttribute($value)
