@@ -42,70 +42,72 @@ Route::post('admin/logout', [AuthController::class, 'logout'])->name('admin.logo
 Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     
-    // Resource Controllers for Categories, Items, Offers
-    Route::resource('categories', CategoryController::class)->except(['show']);
-    Route::resource('items', ItemController::class)->except(['show']);
-    Route::resource('offers', OfferController::class)->except(['show']);
+    // Resource Controllers for Categories, Items, Offers (mapped to inventory.recipes / inventory.view)
+    Route::resource('categories', CategoryController::class)->except(['show'])->middleware('check_permission:inventory.recipes');
+    Route::resource('items', ItemController::class)->except(['show'])->middleware('check_permission:inventory.recipes');
+    Route::resource('offers', OfferController::class)->except(['show'])->middleware('check_permission:inventory.recipes');
 
-    // QR Code Route
-    Route::get('qr-code', [App\Http\Controllers\Admin\QrCodeController::class, 'index'])->name('qr-code.index');
+    // QR Code Route (mapped to tables.view)
+    Route::get('qr-code', [App\Http\Controllers\Admin\QrCodeController::class, 'index'])->name('qr-code.index')->middleware('check_permission:tables.view');
 
     // CRM Routes
-    Route::get('crm', [CustomerCRMController::class, 'index'])->name('crm.index');
-    Route::get('crm/search', [CustomerCRMController::class, 'searchByPhone'])->name('crm.search');
-    Route::get('crm/customer/{customer}', [CustomerCRMController::class, 'show'])->name('crm.customer');
-    Route::get('crm/customers/{customer}', [CustomerCRMController::class, 'show'])->name('crm.show');
+    Route::get('crm', [CustomerCRMController::class, 'index'])->name('crm.index')->middleware('check_permission:crm.view');
+    Route::get('crm/search', [CustomerCRMController::class, 'searchByPhone'])->name('crm.search')->middleware('check_permission:crm.view');
+    Route::get('crm/customer/{customer}', [CustomerCRMController::class, 'show'])->name('crm.customer')->middleware('check_permission:crm.view');
+    Route::get('crm/customers/{customer}', [CustomerCRMController::class, 'show'])->name('crm.show')->middleware('check_permission:crm.view');
 
     // 📦 Inventory & Raw Materials Routes
-    Route::get('inventory', [InventoryController::class, 'index'])->name('inventory.index');
-    Route::post('inventory/raw-materials', [InventoryController::class, 'storeRawMaterial'])->name('inventory.raw-materials.store');
-    Route::put('inventory/raw-materials/{rawMaterial}', [InventoryController::class, 'updateRawMaterial'])->name('inventory.raw-materials.update');
-    Route::delete('inventory/raw-materials/{rawMaterial}', [InventoryController::class, 'destroyRawMaterial'])->name('inventory.raw-materials.destroy');
-    Route::post('inventory/recipes', [InventoryController::class, 'storeRecipe'])->name('inventory.recipes.store');
-    Route::delete('inventory/recipes/{recipe}', [InventoryController::class, 'destroyRecipe'])->name('inventory.recipes.destroy');
-    Route::post('inventory/adjustments', [InventoryController::class, 'storeAdjustment'])->name('inventory.adjustments.store');
+    Route::get('inventory', [InventoryController::class, 'index'])->name('inventory.index')->middleware('check_permission:inventory.view');
+    Route::post('inventory/raw-materials', [InventoryController::class, 'storeRawMaterial'])->name('inventory.raw-materials.store')->middleware('check_permission:inventory.manage_raw');
+    Route::put('inventory/raw-materials/{rawMaterial}', [InventoryController::class, 'updateRawMaterial'])->name('inventory.raw-materials.update')->middleware('check_permission:inventory.manage_raw');
+    Route::delete('inventory/raw-materials/{rawMaterial}', [InventoryController::class, 'destroyRawMaterial'])->name('inventory.raw-materials.destroy')->middleware('check_permission:inventory.manage_raw');
+    Route::post('inventory/recipes', [InventoryController::class, 'storeRecipe'])->name('inventory.recipes.store')->middleware('check_permission:inventory.recipes');
+    Route::delete('inventory/recipes/{recipe}', [InventoryController::class, 'destroyRecipe'])->name('inventory.recipes.destroy')->middleware('check_permission:inventory.recipes');
+    Route::post('inventory/adjustments', [InventoryController::class, 'storeAdjustment'])->name('inventory.adjustments.store')->middleware('check_permission:inventory.manage_raw');
 
     // 🚚 Suppliers & Purchases Routes
-    Route::get('suppliers', [SupplierPurchaseController::class, 'index'])->name('suppliers.index');
-    Route::post('suppliers', [SupplierPurchaseController::class, 'storeSupplier'])->name('suppliers.store');
-    Route::put('suppliers/{supplier}', [SupplierPurchaseController::class, 'updateSupplier'])->name('suppliers.update');
-    Route::delete('suppliers/{supplier}', [SupplierPurchaseController::class, 'destroySupplier'])->name('suppliers.destroy');
-    Route::post('purchases', [SupplierPurchaseController::class, 'storePurchase'])->name('purchases.store');
+    Route::get('suppliers', [SupplierPurchaseController::class, 'index'])->name('suppliers.index')->middleware('check_permission:suppliers.view');
+    Route::post('suppliers', [SupplierPurchaseController::class, 'storeSupplier'])->name('suppliers.store')->middleware('check_permission:suppliers.purchases');
+    Route::put('suppliers/{supplier}', [SupplierPurchaseController::class, 'updateSupplier'])->name('suppliers.update')->middleware('check_permission:suppliers.purchases');
+    Route::delete('suppliers/{supplier}', [SupplierPurchaseController::class, 'destroySupplier'])->name('suppliers.destroy')->middleware('check_permission:suppliers.purchases');
+    Route::post('purchases', [SupplierPurchaseController::class, 'storePurchase'])->name('purchases.store')->middleware('check_permission:suppliers.purchases');
 
     // 🍽️ Table Management Routes
-    Route::get('tables', [TableManagementController::class, 'index'])->name('tables.index');
-    Route::post('floors', [TableManagementController::class, 'storeFloor'])->name('floors.store');
-    Route::post('tables', [TableManagementController::class, 'storeTable'])->name('tables.store');
-    Route::post('tables/{table}/status', [TableManagementController::class, 'updateTableStatus'])->name('tables.status');
-    Route::delete('tables/{table}', [TableManagementController::class, 'destroyTable'])->name('tables.destroy');
+    Route::get('tables', [TableManagementController::class, 'index'])->name('tables.index')->middleware('check_permission:tables.view');
+    Route::post('floors', [TableManagementController::class, 'storeFloor'])->name('floors.store')->middleware('check_permission:tables.manage');
+    Route::post('tables', [TableManagementController::class, 'storeTable'])->name('tables.store')->middleware('check_permission:tables.manage');
+    Route::post('tables/{table}/status', [TableManagementController::class, 'updateTableStatus'])->name('tables.status')->middleware('check_permission:tables.manage');
+    Route::delete('tables/{table}', [TableManagementController::class, 'destroyTable'])->name('tables.destroy')->middleware('check_permission:tables.manage');
 
     // 💻 POS & Cashier Routes
-    Route::get('pos', [POSController::class, 'index'])->name('pos.index');
-    Route::post('pos/order', [POSController::class, 'submitOrder'])->name('pos.order');
+    Route::get('pos', [POSController::class, 'index'])->name('pos.index')->middleware('check_permission:pos.view');
+    Route::post('pos/order', [POSController::class, 'submitOrder'])->name('pos.order')->middleware('check_permission:pos.create_order');
 
     // 👨‍🍳 Kitchen Display System (KDS) Routes
-    Route::get('kitchen', [KitchenController::class, 'index'])->name('kitchen.index');
-    Route::post('kitchen/orders/{order}/status', [KitchenController::class, 'updateStatus'])->name('kitchen.status');
+    Route::get('kitchen', [KitchenController::class, 'index'])->name('kitchen.index')->middleware('check_permission:kitchen.view');
+    Route::post('kitchen/orders/{order}/status', [KitchenController::class, 'updateStatus'])->name('kitchen.status')->middleware('check_permission:kitchen.update_status');
 
     // 💵 Shifts & Expenses Routes
-    Route::get('shifts', [ShiftExpenseController::class, 'index'])->name('shifts.index');
-    Route::post('shifts/open', [ShiftExpenseController::class, 'openShift'])->name('shifts.open');
-    Route::post('shifts/{shift}/close', [ShiftExpenseController::class, 'closeShift'])->name('shifts.close');
-    Route::post('expenses', [ShiftExpenseController::class, 'storeExpense'])->name('expenses.store');
+    Route::get('shifts', [ShiftExpenseController::class, 'index'])->name('shifts.index')->middleware('check_permission:shifts.view_reports');
+    Route::post('shifts/open', [ShiftExpenseController::class, 'openShift'])->name('shifts.open')->middleware('check_permission:shifts.open_close');
+    Route::post('shifts/{shift}/close', [ShiftExpenseController::class, 'closeShift'])->name('shifts.close')->middleware('check_permission:shifts.open_close');
+    Route::post('expenses', [ShiftExpenseController::class, 'storeExpense'])->name('expenses.store')->middleware('check_permission:shifts.expenses');
 
     // 👥 Staff & Roles Management Routes
-    Route::resource('users', UserController::class)->except(['show', 'create', 'edit']);
+    Route::resource('users', UserController::class)->except(['show', 'create', 'edit'])->middleware('check_permission:users.manage');
+    Route::post('roles/{role}/permissions', [UserController::class, 'updateRolePermissions'])->name('roles.permissions.update')->middleware('check_permission:roles.manage');
+    Route::post('users/{user}/permissions', [UserController::class, 'updateUserPermissions'])->name('users.permissions.update')->middleware('check_permission:roles.manage');
 
     // 📊 Financial Reports Routes
-    Route::get('reports', [App\Http\Controllers\Admin\ManagerReportController::class, 'index'])->name('reports.index');
-    Route::post('reports/refund', [App\Http\Controllers\Admin\ManagerReportController::class, 'refundOrder'])->name('reports.refund');
-    Route::post('reports/void', [App\Http\Controllers\Admin\ManagerReportController::class, 'voidOrderOrItem'])->name('reports.void');
-    Route::post('reports/waste', [App\Http\Controllers\Admin\ManagerReportController::class, 'storeWaste'])->name('reports.waste');
-    Route::post('reports/expenses/categories', [App\Http\Controllers\Admin\ManagerReportController::class, 'storeExpenseCategory'])->name('reports.expenses.categories.store');
-    Route::delete('reports/expenses/categories/{category}', [App\Http\Controllers\Admin\ManagerReportController::class, 'destroyExpenseCategory'])->name('reports.expenses.categories.destroy');
-    Route::get('reports/supplier-statement/{supplier}', [App\Http\Controllers\Admin\ManagerReportController::class, 'supplierStatement'])->name('reports.supplier_statement');
+    Route::get('reports', [App\Http\Controllers\Admin\ManagerReportController::class, 'index'])->name('reports.index')->middleware('check_permission:reports.financial_view');
+    Route::post('reports/refund', [App\Http\Controllers\Admin\ManagerReportController::class, 'refundOrder'])->name('reports.refund')->middleware('check_permission:pos.refund');
+    Route::post('reports/void', [App\Http\Controllers\Admin\ManagerReportController::class, 'voidOrderOrItem'])->name('reports.void')->middleware('check_permission:pos.cancel_order');
+    Route::post('reports/waste', [App\Http\Controllers\Admin\ManagerReportController::class, 'storeWaste'])->name('reports.waste')->middleware('check_permission:inventory.waste');
+    Route::post('reports/expenses/categories', [App\Http\Controllers\Admin\ManagerReportController::class, 'storeExpenseCategory'])->name('reports.expenses.categories.store')->middleware('check_permission:reports.financial_view');
+    Route::delete('reports/expenses/categories/{category}', [App\Http\Controllers\Admin\ManagerReportController::class, 'destroyExpenseCategory'])->name('reports.expenses.categories.destroy')->middleware('check_permission:reports.financial_view');
+    Route::get('reports/supplier-statement/{supplier}', [App\Http\Controllers\Admin\ManagerReportController::class, 'supplierStatement'])->name('reports.supplier_statement')->middleware('check_permission:suppliers.view');
 
     // Settings Routes
-    Route::get('settings', [App\Http\Controllers\Admin\SettingController::class, 'edit'])->name('settings.edit');
-    Route::post('settings', [App\Http\Controllers\Admin\SettingController::class, 'update'])->name('settings.update');
+    Route::get('settings', [App\Http\Controllers\Admin\SettingController::class, 'edit'])->name('settings.edit')->middleware('check_permission:users.manage');
+    Route::post('settings', [App\Http\Controllers\Admin\SettingController::class, 'update'])->name('settings.update')->middleware('check_permission:users.manage');
 });

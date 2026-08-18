@@ -91,56 +91,80 @@
                     👨‍🍳 {{ __('Kitchen Display') }}
                 </a>
             @else
-                <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.dashboard') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
-                    📊 {{ __('Dashboard') }}
-                </a>
-                <a href="{{ route('admin.pos.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.pos.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
-                    💻 {{ __('POS Cashier') }}
-                </a>
-                <a href="{{ route('admin.kitchen.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.kitchen.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
-                    👨‍🍳 {{ __('Kitchen Display') }}
-                </a>
-                <a href="{{ route('admin.inventory.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.inventory.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
-                    📦 {{ __('Inventory & Recipes') }}
-                </a>
-                <a href="{{ route('admin.suppliers.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.suppliers.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
-                    🚚 {{ __('Purchasing & Suppliers') }}
-                </a>
-                <a href="{{ route('admin.tables.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.tables.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
-                    🍽️ {{ __('Table Management') }}
-                </a>
-                <a href="{{ route('admin.shifts.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.shifts.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
-                    💵 {{ __('Shifts & Expenses') }}
-                </a>
-                @if(in_array(auth()->user()->role, ['admin', 'manager']))
+                @if(auth()->user()->hasPermission('reports.financial_view'))
+                    <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.dashboard') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                        📊 {{ __('Dashboard') }}
+                    </a>
+                @endif
+                @if(auth()->user()->hasPermission('pos.view'))
+                    <a href="{{ route('admin.pos.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.pos.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                        💻 {{ __('POS Cashier') }}
+                    </a>
+                @endif
+                @if(auth()->user()->hasPermission('kitchen.view'))
+                    <a href="{{ route('admin.kitchen.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.kitchen.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                        👨‍🍳 {{ __('Kitchen Display') }}
+                    </a>
+                @endif
+                @if(auth()->user()->hasPermission('inventory.view'))
+                    <a href="{{ route('admin.inventory.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.inventory.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                        📦 {{ __('Inventory & Recipes') }}
+                    </a>
+                @endif
+                @if(auth()->user()->hasPermission('suppliers.view'))
+                    <a href="{{ route('admin.suppliers.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.suppliers.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                        🚚 {{ __('Purchasing & Suppliers') }}
+                    </a>
+                @endif
+                @if(auth()->user()->hasPermission('tables.view'))
+                    <a href="{{ route('admin.tables.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.tables.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                        🍽️ {{ __('Table Management') }}
+                    </a>
+                @endif
+                @if(auth()->user()->hasPermission('shifts.view_reports'))
+                    <a href="{{ route('admin.shifts.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.shifts.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                        💵 {{ __('Shifts & Expenses') }}
+                    </a>
+                @endif
+                @if(auth()->user()->hasPermission('reports.financial_view'))
                     <a href="{{ route('admin.reports.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.reports.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
                         📊 {{ app()->getLocale() == 'ar' ? 'التقارير المالية والمحاسبية' : 'Financial Reports' }}
                     </a>
                 @endif
-                <a href="{{ route('admin.crm.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.crm.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
-                    👥 {{ __('Customer CRM') }}
-                </a>
-                <a href="{{ route('admin.users.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.users.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
-                    🔐 {{ __('Staff & Roles') }}
-                </a>
-                <a href="{{ route('admin.categories.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.categories.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
-                    📂 {{ __('Categories') }}
-                </a>
-                <a href="{{ route('admin.items.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.items.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
-                    🍔 {{ __('Menu Items') }}
-                </a>
-                <a href="{{ route('admin.offers.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.offers.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
-                    🏷️ {{ __('Offers & Promo') }}
-                </a>
-                <a href="{{ route('admin.qr-code.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.qr-code.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
-                    📱 {{ __('QR Code') }}
-                </a>
+                @if(auth()->user()->hasPermission('crm.view'))
+                    <a href="{{ route('admin.crm.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.crm.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                        👥 {{ __('Customer CRM') }}
+                    </a>
+                @endif
+                @if(auth()->user()->hasPermission('users.manage'))
+                    <a href="{{ route('admin.users.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.users.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                        🔐 {{ __('Staff & Roles') }}
+                    </a>
+                @endif
+                @if(auth()->user()->hasPermission('inventory.recipes'))
+                    <a href="{{ route('admin.categories.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.categories.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                        📂 {{ __('Categories') }}
+                    </a>
+                    <a href="{{ route('admin.items.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.items.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                        🍔 {{ __('Menu Items') }}
+                    </a>
+                    <a href="{{ route('admin.offers.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.offers.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                        🏷️ {{ __('Offers & Promo') }}
+                    </a>
+                @endif
+                @if(auth()->user()->hasPermission('tables.view'))
+                    <a href="{{ route('admin.qr-code.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.qr-code.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                        📱 {{ __('QR Code') }}
+                    </a>
+                @endif
                 <a href="{{ route('menu.index') }}" target="_blank" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-slate-800/60 hover:text-slate-100 transition-all">
                     👁️ {{ __('View QR Menu') }}
                 </a>
-                <a href="{{ route('admin.settings.edit') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.settings.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
-                    ⚙️ {{ __('Settings') }}
-                </a>
+                @if(auth()->user()->hasPermission('users.manage'))
+                    <a href="{{ route('admin.settings.edit') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.settings.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                        ⚙️ {{ __('Settings') }}
+                    </a>
+                @endif
             @endif
         </nav>
 
@@ -183,23 +207,48 @@
                 @if(auth()->user()->role === 'kitchen')
                     <a href="{{ route('admin.kitchen.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.kitchen.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">👨‍🍳 {{ __('Kitchen Display') }}</a>
                 @else
-                    <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.dashboard') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">📊 {{ __('Dashboard') }}</a>
-                    <a href="{{ route('admin.pos.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.pos.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">💻 {{ __('POS Cashier') }}</a>
-                    <a href="{{ route('admin.kitchen.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.kitchen.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">👨‍🍳 {{ __('Kitchen Display') }}</a>
-                    <a href="{{ route('admin.inventory.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.inventory.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">📦 {{ __('Inventory & Recipes') }}</a>
-                    <a href="{{ route('admin.suppliers.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.suppliers.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">🚚 {{ __('Purchasing & Suppliers') }}</a>
-                    <a href="{{ route('admin.tables.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.tables.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">🍽️ {{ __('Table Management') }}</a>
-                    <a href="{{ route('admin.shifts.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.shifts.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">💵 {{ __('Shifts & Expenses') }}</a>
-                    @if(in_array(auth()->user()->role, ['admin', 'manager']))
+                    @if(auth()->user()->hasPermission('reports.financial_view'))
+                        <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.dashboard') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">📊 {{ __('Dashboard') }}</a>
+                    @endif
+                    @if(auth()->user()->hasPermission('pos.view'))
+                        <a href="{{ route('admin.pos.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.pos.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">💻 {{ __('POS Cashier') }}</a>
+                    @endif
+                    @if(auth()->user()->hasPermission('kitchen.view'))
+                        <a href="{{ route('admin.kitchen.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.kitchen.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">👨‍🍳 {{ __('Kitchen Display') }}</a>
+                    @endif
+                    @if(auth()->user()->hasPermission('inventory.view'))
+                        <a href="{{ route('admin.inventory.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.inventory.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">📦 {{ __('Inventory & Recipes') }}</a>
+                    @endif
+                    @if(auth()->user()->hasPermission('suppliers.view'))
+                        <a href="{{ route('admin.suppliers.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.suppliers.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">🚚 {{ __('Purchasing & Suppliers') }}</a>
+                    @endif
+                    @if(auth()->user()->hasPermission('tables.view'))
+                        <a href="{{ route('admin.tables.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.tables.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">🍽️ {{ __('Table Management') }}</a>
+                    @endif
+                    @if(auth()->user()->hasPermission('shifts.view_reports'))
+                        <a href="{{ route('admin.shifts.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.shifts.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">💵 {{ __('Shifts & Expenses') }}</a>
+                    @endif
+                    @if(auth()->user()->hasPermission('reports.financial_view'))
                          <a href="{{ route('admin.reports.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.reports.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">📊 {{ app()->getLocale() == 'ar' ? 'التقارير المالية والمحاسبية' : 'Financial Reports' }}</a>
                     @endif
-                    <a href="{{ route('admin.crm.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.crm.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800' }}">👥 {{ __('Customer CRM') }}</a>
-                    <a href="{{ route('admin.users.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.users.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800' }}">🔐 {{ __('Staff & Roles') }}</a>
-                    <a href="{{ route('admin.categories.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.categories.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">📂 {{ __('Categories') }}</a>
-                    <a href="{{ route('admin.items.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.items.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">🍔 {{ __('Menu Items') }}</a>
-                    <a href="{{ route('admin.offers.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.offers.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">🏷️ {{ __('Offers & Promo') }}</a>
-                    <a href="{{ route('admin.qr-code.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.qr-code.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800' }}">📱 {{ __('QR Code') }}</a>
-                    <a href="{{ route('admin.settings.edit') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.settings.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800' }}">⚙️ {{ __('Settings') }}</a>
+                    @if(auth()->user()->hasPermission('crm.view'))
+                        <a href="{{ route('admin.crm.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.crm.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800' }}">👥 {{ __('Customer CRM') }}</a>
+                    @endif
+                    @if(auth()->user()->hasPermission('users.manage'))
+                        <a href="{{ route('admin.users.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.users.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800' }}">🔐 {{ __('Staff & Roles') }}</a>
+                    @endif
+                    @if(auth()->user()->hasPermission('inventory.recipes'))
+                        <a href="{{ route('admin.categories.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.categories.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">📂 {{ __('Categories') }}</a>
+                        <a href="{{ route('admin.items.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.items.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">🍔 {{ __('Menu Items') }}</a>
+                        <a href="{{ route('admin.offers.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.offers.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">🏷️ {{ __('Offers & Promo') }}</a>
+                    @endif
+                    @if(auth()->user()->hasPermission('tables.view'))
+                        <a href="{{ route('admin.qr-code.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.qr-code.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800' }}">📱 {{ __('QR Code') }}</a>
+                    @endif
+                    <a href="{{ route('menu.index') }}" target="_blank" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-slate-800 transition-all">👁️ {{ __('View QR Menu') }}</a>
+                    @if(auth()->user()->hasPermission('users.manage'))
+                        <a href="{{ route('admin.settings.edit') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.settings.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800' }}">⚙️ {{ __('Settings') }}</a>
+                    @endif
                 @endif
             </nav>
             <div class="border-t border-slate-800 pt-4 space-y-3">
