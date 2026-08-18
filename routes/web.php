@@ -17,12 +17,14 @@ use App\Http\Controllers\Admin\POSController;
 use App\Http\Controllers\Admin\KitchenController;
 use App\Http\Controllers\Admin\ShiftExpenseController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\ProfileController;
 
 // Language Toggle Route
 Route::get('lang/{locale}', [LocalizationController::class, 'switchLang'])->name('lang.switch');
 
 // Customer QR Menu Frontend & Public Ordering Routes
 Route::get('/', [CustomerMenuController::class, 'index'])->name('menu.index');
+Route::get('/menu', [CustomerMenuController::class, 'index'])->name('customer.menu');
 Route::post('menu/order', [CustomerMenuController::class, 'submitOrder'])->name('menu.order.submit');
 Route::get('order-status/{token}', [CustomerMenuController::class, 'trackOrder'])->name('menu.order.status');
 Route::get('order-status-data/{token}', [CustomerMenuController::class, 'getOrderStatusData'])->name('menu.order.status_data');
@@ -110,4 +112,8 @@ Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function ()
     // Settings Routes
     Route::get('settings', [App\Http\Controllers\Admin\SettingController::class, 'edit'])->name('settings.edit')->middleware('check_permission:users.manage');
     Route::post('settings', [App\Http\Controllers\Admin\SettingController::class, 'update'])->name('settings.update')->middleware('check_permission:users.manage');
+
+    // Profile Routes
+    Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
 });

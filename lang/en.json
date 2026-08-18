@@ -671,5 +671,10 @@
     "Cleaning": "Cleaning",
     "Transportation": "Transportation",
     "Marketing": "Marketing",
-    "Internet": "Internet"
+    "Internet": "Internet",
+    "Restaurant & POS Operations": "Restaurant & POS Operations",
+    "Menu & QR Management": "Menu & QR Management",
+    "Inventory & Suppliers": "Inventory & Suppliers",
+    "Finance & Accounts": "Finance & Accounts",
+    "Customers & Staff": "Customers & Staff"
 }

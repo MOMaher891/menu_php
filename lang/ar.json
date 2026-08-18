@@ -697,5 +697,16 @@
     "Cleaning": "تنظيف",
     "Transportation": "انتقالات / شحن",
     "Marketing": "تسويق ودعاية",
-    "Internet": "إنترنت واتصالات"
+    "Internet": "إنترنت واتصالات",
+    "In Kitchen": "في المطبخ",
+    "Preparing": "جاري التحضير",
+    "Ready": "جاهز",
+    "Serviced": "تم الخدمة",
+    "Served": "تم الخدمة",
+    "Payment Waiting": "في انتظار الدفع",
+    "Restaurant & POS Operations": "عمليات المطعم والـ POS",
+    "Menu & QR Management": "إدارة المنيو والـ QR",
+    "Inventory & Suppliers": "المخازن والموردين",
+    "Finance & Accounts": "المالية والحسابات",
+    "Customers & Staff": "العملاء والموظفون"
 }
