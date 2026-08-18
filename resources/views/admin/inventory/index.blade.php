@@ -143,15 +143,15 @@
                     @forelse($recipes as $recipe)
                         <tr class="hover:bg-slate-800/30 transition-colors">
                             <td class="px-6 py-4 font-bold text-slate-100">
-                                {{ $recipe->item ? $recipe->item->translated_name : ($recipe->modifier_name ? 'Add-on Modifier' : 'All Items') }}
+                                {{ $recipe->item ? $recipe->item->translated_name : ($recipe->modifier_name ? __('Add-on Modifier') : __('All Items')) }}
                             </td>
                             <td class="px-6 py-4 text-slate-400">
                                 @if($recipe->size)
-                                    <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30 text-[10px] font-bold">Size: {{ $recipe->size }}</span>
+                                    <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30 text-[10px] font-bold">{{ __('Size:') }} {{ $recipe->size }}</span>
                                 @elseif($recipe->modifier_name)
-                                    <span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30 text-[10px] font-bold">Modifier: {{ $recipe->modifier_name }}</span>
+                                    <span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30 text-[10px] font-bold">{{ __('Modifier:') }} {{ $recipe->modifier_name }}</span>
                                 @else
-                                    <span class="text-slate-500">All Variations</span>
+                                    <span class="text-slate-500">{{ __('All Variations') }}</span>
                                 @endif
                             </td>
                             <td class="px-6 py-4 text-amber-400 font-bold">
@@ -236,11 +236,11 @@
                     <div>
                         <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Unit') }}</label>
                         <select name="unit" :value="editMaterial ? editMaterial.unit : 'g'" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
-                            <option value="g">Grams (g)</option>
-                            <option value="kg">Kilograms (kg)</option>
-                            <option value="L">Liters (L)</option>
-                            <option value="ml">Milliliters (ml)</option>
-                            <option value="pcs">Pieces (pcs)</option>
+                            <option value="g">{{ __('Grams (g)') }}</option>
+                            <option value="kg">{{ __('Kilograms (kg)') }}</option>
+                            <option value="L">{{ __('Liters (L)') }}</option>
+                            <option value="ml">{{ __('Milliliters (ml)') }}</option>
+                            <option value="pcs">{{ __('Pieces (pcs)') }}</option>
                         </select>
                     </div>
                     <div>
@@ -284,11 +284,11 @@
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Size Filter (Optional)') }}</label>
-                        <input type="text" name="size" placeholder="e.g. Small, Medium, Large" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
+                        <input type="text" name="size" placeholder="{{ __('e.g. Small, Medium, Large') }}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Modifier Add-on (Optional)') }}</label>
-                        <input type="text" name="modifier_name" placeholder="e.g. Extra Cheese, Oat Milk" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
+                        <input type="text" name="modifier_name" placeholder="{{ __('e.g. Extra Cheese, Oat Milk') }}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
                     </div>
                 </div>
                 <div>
@@ -296,13 +296,13 @@
                     <select name="raw_material_id" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
                         <option value="">-- {{ __('Select Ingredient') }} --</option>
                         @foreach($rawMaterials as $mat)
-                            <option value="{{ $mat->id }}">{{ $mat->name }} (unit: {{ $mat->unit }})</option>
+                            <option value="{{ $mat->id }}">{{ $mat->name }} ({{ __('unit:') }} {{ $mat->unit }})</option>
                         @endforeach
                     </select>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Consumption Quantity per Order Item') }}</label>
-                    <input type="number" step="0.001" name="quantity" required placeholder="e.g. 10 for 10g Coffee Beans" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
+                    <input type="number" step="0.001" name="quantity" required placeholder="{{ __('e.g. 10 for 10g Coffee Beans') }}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
                 </div>
                 <div class="flex justify-end gap-2 pt-4 border-t border-slate-800">
                     <button type="button" @click="recipeModal = false" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">{{ __('Cancel') }}</button>
@@ -323,7 +323,7 @@
                     <select name="raw_material_id" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
                         <option value="">-- {{ __('Select Material') }} --</option>
                         @foreach($rawMaterials as $mat)
-                            <option value="{{ $mat->id }}">{{ $mat->name }} (Current: {{ $mat->current_stock }} {{ $mat->unit }})</option>
+                            <option value="{{ $mat->id }}">{{ $mat->name }} ({{ __('Current:') }} {{ $mat->current_stock }} {{ $mat->unit }})</option>
                         @endforeach
                     </select>
                 </div>
@@ -331,20 +331,20 @@
                     <div>
                         <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Adjustment Type') }}</label>
                         <select name="type" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
-                            <option value="waste">🗑️ Waste (تالف)</option>
-                            <option value="loss">⚠️ Loss / Spoiled (عجز)</option>
-                            <option value="stocktake">🔍 Stocktake Adjustment</option>
-                            <option value="manual_add">➕ Manual Stock Add</option>
+                            <option value="waste">🗑️ {{ __('Waste & Spoilage') }}</option>
+                            <option value="loss">⚠️ {{ __('Loss / Spoiled') }}</option>
+                            <option value="stocktake">🔍 {{ __('Stocktake Adjustment') }}</option>
+                            <option value="manual_add">➕ {{ __('Manual Stock Add') }}</option>
                         </select>
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Quantity') }}</label>
-                        <input type="number" step="0.001" name="quantity" required placeholder="Amount" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
+                        <input type="number" step="0.001" name="quantity" required placeholder="{{ __('Amount') }}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
                     </div>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Reason / Notes') }}</label>
-                    <input type="text" name="reason" placeholder="e.g. Expired batch, spilt bag, stock audit" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
+                    <input type="text" name="reason" placeholder="{{ __('e.g. Expired batch, spilt bag, stock audit') }}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
                 </div>
                 <div class="flex justify-end gap-2 pt-4 border-t border-slate-800">
                     <button type="button" @click="adjustModal = false" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">{{ __('Cancel') }}</button>

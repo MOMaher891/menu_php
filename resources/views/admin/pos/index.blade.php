@@ -43,7 +43,7 @@
                     class="group p-3 rounded-2xl bg-slate-900/60 border border-slate-800/80 hover:border-amber-500/50 hover:bg-slate-800/60 transition-all flex flex-col justify-between text-start relative overflow-hidden active:scale-95"
                 >
                     <template x-if="item.image">
-                        <img :src="'/storage/' + item.image" class="w-full h-24 object-cover rounded-xl mb-2 group-hover:scale-105 transition-transform" alt="Item">
+                        <img :src="'/storage/' + item.image" class="w-full h-24 object-cover rounded-xl mb-2 group-hover:scale-105 transition-transform" alt="{{ __('Item') }}">
                     </template>
                     <template x-if="!item.image">
                         <div class="w-full h-20 rounded-xl bg-slate-800/50 flex items-center justify-center text-2xl mb-2">🍔</div>

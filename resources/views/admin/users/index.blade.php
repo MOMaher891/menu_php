@@ -106,7 +106,7 @@
                                         <span class="text-slate-500 italic text-[11px]">{{ __('Full Access') }}</span>
                                     @else
                                         <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-mono font-bold text-slate-300">
-                                            {{ $user->permissions->count() }} Overrides
+                                            {{ $user->permissions->count() }} {{ __('Overrides') }}
                                         </span>
                                     @endif
                                 </td>
@@ -178,7 +178,7 @@
                                     <span class="text-purple-400 font-semibold text-[11px]">{{ __('Full Control (Bypasses all checks)') }}</span>
                                 @else
                                     <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-mono font-bold text-slate-300">
-                                        {{ $role->permissions->count() }} / {{ $permissionsByModule->flatten()->count() }} Permissions
+                                        {{ $role->permissions->count() }} / {{ $permissionsByModule->flatten()->count() }} {{ __('Permissions') }}
                                     </span>
                                 @endif
                             </td>
@@ -309,7 +309,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     @foreach($permissionsByModule as $module => $modulePermissions)
                         <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800/80">
-                            <h4 class="text-xs font-bold text-amber-400 mb-3 uppercase tracking-wider pb-1 border-b border-slate-800">{{ $module }}</h4>
+                            <h4 class="text-xs font-bold text-amber-400 mb-3 uppercase tracking-wider pb-1 border-b border-slate-800">{{ __($module) }}</h4>
                             <div class="space-y-2">
                                 @foreach($modulePermissions as $perm)
                                     <label class="flex items-start gap-2.5 text-xs text-slate-300 hover:text-slate-100 cursor-pointer">
@@ -321,7 +321,7 @@
                                             class="mt-0.5 rounded border-slate-700 bg-slate-900 text-amber-500 focus:ring-amber-500"
                                         >
                                         <div>
-                                            <div class="font-semibold">{{ $perm->name }}</div>
+                                            <div class="font-semibold">{{ __($perm->name) }}</div>
                                             <div class="text-[10px] text-slate-500 font-mono">{{ $perm->slug }}</div>
                                         </div>
                                     </label>
@@ -359,7 +359,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     @foreach($permissionsByModule as $module => $modulePermissions)
                         <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800/80">
-                            <h4 class="text-xs font-bold text-indigo-400 mb-3 uppercase tracking-wider pb-1 border-b border-slate-800">{{ $module }}</h4>
+                            <h4 class="text-xs font-bold text-indigo-400 mb-3 uppercase tracking-wider pb-1 border-b border-slate-800">{{ __($module) }}</h4>
                             <div class="space-y-2">
                                 @foreach($modulePermissions as $perm)
                                     <label class="flex items-start gap-2.5 text-xs text-slate-300 hover:text-slate-100 cursor-pointer">
@@ -371,7 +371,7 @@
                                             class="mt-0.5 rounded border-slate-700 bg-slate-900 text-indigo-500 focus:ring-indigo-500"
                                         >
                                         <div>
-                                            <div class="font-semibold">{{ $perm->name }}</div>
+                                            <div class="font-semibold">{{ __($perm->name) }}</div>
                                             <div class="text-[10px] text-slate-500 font-mono">{{ $perm->slug }}</div>
                                         </div>
                                     </label>

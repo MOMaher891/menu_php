@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Admin Dashboard | {{ __('QR Menu') }}</title>
+    <title>{{ __('Admin Dashboard') }} | {{ __('QR Menu') }}</title>
     
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -62,7 +62,7 @@
         <div class="p-6 border-b border-slate-800 flex items-center justify-between">
             <span class="text-md font-extrabold bg-gradient-to-r from-amber-400 to-amber-200 bg-clip-text text-transparent flex items-center gap-2">
                 @if(!empty($settings['site_logo']))
-                    <img src="{{ asset('storage/' . $settings['site_logo']) }}" class="w-8 h-8 rounded-full object-cover shadow border border-amber-500/20" alt="Logo">
+                    <img src="{{ asset('storage/' . $settings['site_logo']) }}" class="w-8 h-8 rounded-full object-cover shadow border border-amber-500/20" alt="{{ __('Logo') }}">
                 @else
                     🍔
                 @endif
@@ -128,7 +128,7 @@
                 @endif
                 @if(auth()->user()->hasPermission('reports.financial_view'))
                     <a href="{{ route('admin.reports.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.reports.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
-                        📊 {{ app()->getLocale() == 'ar' ? 'التقارير المالية والمحاسبية' : 'Financial Reports' }}
+                        📊 {{ __('Financial Reports & Accounting') }}
                     </a>
                 @endif
                 @if(auth()->user()->hasPermission('crm.view'))
@@ -172,7 +172,7 @@
             <div class="flex items-center justify-between">
                 <span class="text-xs text-slate-400 truncate">{{ auth()->user()->name ?? 'Admin' }}</span>
                 @if(app()->getLocale() == 'ar')
-                    <a href="{{ route('lang.switch', 'en') }}" class="text-[10px] font-bold py-1 px-2 rounded bg-slate-800 hover:bg-slate-700 text-amber-400">EN</a>
+                    <a href="{{ route('lang.switch', 'en') }}" class="text-[10px] font-bold py-1 px-2 rounded bg-slate-800 hover:bg-slate-700 text-amber-400">{{ __('EN') }}</a>
                 @else
                     <a href="{{ route('lang.switch', 'ar') }}" class="text-[10px] font-bold py-1 px-2 rounded bg-slate-800 hover:bg-slate-700 text-amber-400">العربية</a>
                 @endif
@@ -180,7 +180,7 @@
             <form action="{{ route('admin.logout') }}" method="POST">
                 @csrf
                 <button type="submit" class="w-full text-center text-xs font-semibold py-2 px-4 rounded-xl border border-rose-500/30 hover:bg-rose-500 hover:text-white transition-all text-rose-400">
-                    Logout
+                    {{ __('Logout') }}
                 </button>
             </form>
         </div>
@@ -193,7 +193,7 @@
             <div class="flex items-center justify-between pb-6 border-b border-slate-800">
                 <span class="text-md font-extrabold bg-gradient-to-r from-amber-400 to-amber-200 bg-clip-text text-transparent flex items-center gap-2">
                     @if(!empty($settings['site_logo']))
-                        <img src="{{ asset('storage/' . $settings['site_logo']) }}" class="w-6 h-6 rounded-full object-cover" alt="Logo">
+                        <img src="{{ asset('storage/' . $settings['site_logo']) }}" class="w-6 h-6 rounded-full object-cover" alt="{{ __('Logo') }}">
                     @endif
                     {{ $settings['site_name'] ?? 'Gourmet QR' }}
                 </span>
@@ -229,7 +229,7 @@
                         <a href="{{ route('admin.shifts.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.shifts.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">💵 {{ __('Shifts & Expenses') }}</a>
                     @endif
                     @if(auth()->user()->hasPermission('reports.financial_view'))
-                         <a href="{{ route('admin.reports.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.reports.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">📊 {{ app()->getLocale() == 'ar' ? 'التقارير المالية والمحاسبية' : 'Financial Reports' }}</a>
+                         <a href="{{ route('admin.reports.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.reports.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">📊 {{ __('Financial Reports & Accounting') }}</a>
                     @endif
                     @if(auth()->user()->hasPermission('crm.view'))
                         <a href="{{ route('admin.crm.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.crm.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800' }}">👥 {{ __('Customer CRM') }}</a>
@@ -255,14 +255,14 @@
                 <div class="flex items-center justify-between">
                     <span class="text-xs text-slate-400 truncate">{{ auth()->user()->name ?? 'Admin' }}</span>
                     @if(app()->getLocale() == 'ar')
-                        <a href="{{ route('lang.switch', 'en') }}" class="text-[10px] font-bold py-1 px-2 rounded bg-slate-800 text-amber-400">EN</a>
+                        <a href="{{ route('lang.switch', 'en') }}" class="text-[10px] font-bold py-1 px-2 rounded bg-slate-800 text-amber-400">{{ __('EN') }}</a>
                     @else
                         <a href="{{ route('lang.switch', 'ar') }}" class="text-[10px] font-bold py-1 px-2 rounded bg-slate-800 text-amber-400">العربية</a>
                     @endif
                 </div>
                 <form action="{{ route('admin.logout') }}" method="POST">
                     @csrf
-                    <button type="submit" class="w-full text-center text-xs font-semibold py-2 px-4 rounded-xl border border-rose-500/30 hover:bg-rose-500 hover:text-white transition-all text-rose-400">Logout</button>
+                    <button type="submit" class="w-full text-center text-xs font-semibold py-2 px-4 rounded-xl border border-rose-500/30 hover:bg-rose-500 hover:text-white transition-all text-rose-400">{{ __('Logout') }}</button>
                 </form>
             </div>
         </aside>

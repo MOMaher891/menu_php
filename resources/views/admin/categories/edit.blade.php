@@ -37,7 +37,7 @@
                         id="name_en" 
                         required 
                         value="{{ old('name.en', $category->name['en'] ?? '') }}"
-                        placeholder="e.g. Burgers" 
+                        placeholder="{{ __('e.g. Burgers') }}" 
                         class="w-full px-4 py-2.5 bg-slate-900/60 border border-slate-700 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/50 text-sm transition-all"
                     >
                 </div>
@@ -63,7 +63,7 @@
                 <label class="block text-xs font-semibold text-slate-300 mb-2">{{ __('Category Image') }}</label>
                 @if($category->image)
                     <div class="mb-3 w-28 h-28 bg-slate-800 rounded-xl overflow-hidden border border-slate-700/80 shadow">
-                        <img src="{{ asset('storage/' . $category->image) }}" class="w-full h-full object-cover" alt="Category Image">
+                        <img src="{{ asset('storage/' . $category->image) }}" class="w-full h-full object-cover" alt="{{ __('Category Image') }}">
                     </div>
                 @endif
                 <input 

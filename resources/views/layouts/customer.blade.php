@@ -73,7 +73,7 @@
         <header class="sticky top-0 z-40 glass shadow-md px-4 py-3 flex items-center justify-between">
             <div class="flex items-center gap-2">
                 @if(!empty($settings['site_logo']))
-                    <img src="{{ asset('storage/' . $settings['site_logo']) }}" class="w-10 h-10 rounded-full object-cover shadow border border-amber-500/20" alt="Logo">
+                    <img src="{{ asset('storage/' . $settings['site_logo']) }}" class="w-10 h-10 rounded-full object-cover shadow border border-amber-500/20" alt="{{ __('Logo') }}">
                 @else
                     <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-primary-500 to-amber-300 flex items-center justify-center font-bold text-[#0d1321]">
                         {{ mb_substr($settings['site_name'] ?? 'QR', 0, 2) }}
@@ -122,7 +122,7 @@
                 <!-- Lang Switcher -->
                 @if(app()->getLocale() == 'ar')
                     <a href="{{ route('lang.switch', 'en') }}" class="text-xs font-bold py-1.5 px-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-amber-400 border border-amber-500/30 transition-all flex items-center gap-1">
-                        🌐 English
+                        🌐 {{ __('English') }}
                     </a>
                 @else
                     <a href="{{ route('lang.switch', 'ar') }}" class="text-xs font-bold py-1.5 px-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-amber-400 border border-amber-500/30 transition-all flex items-center gap-1">

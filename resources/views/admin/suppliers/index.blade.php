@@ -90,10 +90,10 @@
                                 <span class="block text-slate-500 text-[11px]">✉️ {{ $sup->email ?? 'N/A' }}</span>
                             </td>
                             <td class="px-6 py-4 font-bold text-slate-200">
-                                {{ $sup->purchases_count }} Invoices
+                                {{ $sup->purchases_count }} {{ __('Invoices') }}
                             </td>
                             <td class="px-6 py-4 font-extrabold text-sm {{ $sup->balance > 0 ? 'text-rose-400' : 'text-emerald-400' }}">
-                                ${{ number_format($sup->balance, 2) }}
+                                {{ number_format($sup->balance, 2) }} {{ __('EGP') }}
                             </td>
                             <td class="px-6 py-4 text-end space-x-2 rtl:space-x-reverse">
                                 <button @click="editSupplier = {{ json_encode($sup) }}; supplierModal = true" class="text-amber-400 hover:text-amber-300 font-semibold">✏️ {{ __('Edit') }}</button>
@@ -261,17 +261,17 @@
                         <div class="grid grid-cols-12 gap-2 bg-slate-900/60 p-3 rounded-xl border border-slate-800 items-center">
                             <div class="col-span-5">
                                 <select :name="'items['+idx+'][raw_material_id]'" x-model="item.raw_material_id" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 text-xs focus:outline-none">
-                                    <option value="">-- Select Material --</option>
+                                    <option value="">-- {{ __('Select Material') }} --</option>
                                     @foreach($rawMaterials as $mat)
                                         <option value="{{ $mat->id }}">{{ $mat->name }} ({{ $mat->unit }})</option>
                                     @endforeach
                                 </select>
                             </div>
                             <div class="col-span-3">
-                                <input type="number" step="0.001" :name="'items['+idx+'][quantity]'" x-model="item.quantity" placeholder="Qty" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 text-xs focus:outline-none">
+                                <input type="number" step="0.001" :name="'items['+idx+'][quantity]'" x-model="item.quantity" placeholder="{{ __('Qty') }}" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 text-xs focus:outline-none">
                             </div>
                             <div class="col-span-3">
-                                <input type="number" step="0.01" :name="'items['+idx+'][unit_cost]'" x-model="item.unit_cost" placeholder="Unit Cost $" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 text-xs focus:outline-none">
+                                <input type="number" step="0.01" :name="'items['+idx+'][unit_cost]'" x-model="item.unit_cost" placeholder="{{ __('Unit Cost') }}" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 text-xs focus:outline-none">
                             </div>
                             <div class="col-span-1 text-center">
                                 <button type="button" @click="purchaseItems.splice(idx, 1)" class="text-rose-400 hover:text-rose-300 text-sm">✖</button>
@@ -282,15 +282,15 @@
 
                 <div class="grid grid-cols-2 gap-4 border-t border-slate-800 pt-3">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Paid Amount ($)') }}</label>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Paid Amount') }} ({{ __('EGP') }})</label>
                         <input type="number" step="0.01" name="paid_amount" required placeholder="0.00" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Payment Status') }}</label>
                         <select name="payment_status" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
-                            <option value="paid">✅ Fully Paid</option>
-                            <option value="partial">⚠️ Partial Payment</option>
-                            <option value="unpaid">🔴 Unpaid / Credit</option>
+                            <option value="paid">✅ {{ __('Fully Paid') }}</option>
+                            <option value="partial">⚠️ {{ __('Partial Payment') }}</option>
+                            <option value="unpaid">🔴 {{ __('Unpaid / Credit') }}</option>
                         </select>
                     </div>
                 </div>

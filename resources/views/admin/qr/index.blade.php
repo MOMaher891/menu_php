@@ -198,16 +198,16 @@
                     <label class="block text-xs font-semibold text-slate-400 mb-3">{{ __('Style Presets') }}</label>
                     <div class="flex flex-wrap gap-2">
                         <button type="button" @click="setPreset('#000000', '#ffffff', 'square', 'square', 'square')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-900 text-xs font-bold hover:bg-slate-50 transition-all">
-                            🔳 Classic B&W
+                            🔳 {{ __('Classic B&W') }}
                         </button>
                         <button type="button" @click="setPreset('#0f172a', '#ffffff', 'rounded', 'extra-rounded', 'dot')" class="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-900 text-xs font-bold hover:bg-slate-200 transition-all">
-                            ✨ Modern Slate
+                            ✨ {{ __('Modern Slate') }}
                         </button>
                         <button type="button" @click="setPreset('#d97706', '#ffffff', 'classy-rounded', 'extra-rounded', 'dot')" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold hover:bg-amber-400 transition-all">
-                            🍊 Premium Amber
+                            🍊 {{ __('Premium Amber') }}
                         </button>
                         <button type="button" @click="setPreset('#f8fafc', '#0f172a', 'rounded', 'extra-rounded', 'dot')" class="px-3 py-1.5 rounded-lg bg-slate-950 text-slate-200 text-xs font-bold hover:bg-slate-900 border border-slate-800 transition-all">
-                            🌙 Neon Dark
+                            🌙 {{ __('Neon Dark') }}
                         </button>
                     </div>
                 </div>
@@ -313,10 +313,10 @@
                     <!-- Download Options -->
                     <div class="grid grid-cols-2 gap-2">
                         <button type="button" @click="download('png')" class="flex items-center justify-center gap-1 py-2.5 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800/60 hover:text-slate-100 text-xs font-semibold active:scale-[0.98] transition-all">
-                            📥 PNG
+                            📥 {{ __('PNG') }}
                         </button>
                         <button type="button" @click="download('svg')" class="flex items-center justify-center gap-1 py-2.5 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800/60 hover:text-slate-100 text-xs font-semibold active:scale-[0.98] transition-all">
-                            📥 SVG
+                            📥 {{ __('SVG') }}
                         </button>
                     </div>
 
@@ -364,10 +364,10 @@
             <!-- Footer Notes -->
             <div class="space-y-1.5 px-4 text-slate-750 font-bold">
                 <p class="text-xs leading-relaxed">
-                    Please scan the QR code to browse our digital menu and order directly from your phone.
+                    {{ __('Please scan the QR code to browse our digital menu and order directly from your phone.') }}
                 </p>
                 <p class="text-xs leading-relaxed" dir="rtl">
-                    يرجى مسح رمز QR لتصفح المنيو الرقمي الخاص بنا والطلب مباشرة من هاتفك.
+                    {{ __('يرجى مسح رمز QR لتصفح المنيو الرقمي الخاص بنا والطلب مباشرة من هاتفك.') }}
                 </p>
             </div>
 

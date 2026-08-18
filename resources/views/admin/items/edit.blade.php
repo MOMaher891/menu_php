@@ -105,7 +105,7 @@
                         id="name_en" 
                         required 
                         value="{{ old('name.en', $item->name['en'] ?? '') }}"
-                        placeholder="e.g. Crispy Chicken Burger" 
+                        placeholder="{{ __('e.g. Crispy Chicken Burger') }}" 
                         class="w-full px-4 py-2.5 bg-slate-900/60 border border-slate-700 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/50 text-sm transition-all"
                     >
                 </div>
@@ -129,7 +129,7 @@
                         name="description[en]" 
                         id="description_en" 
                         rows="3"
-                        placeholder="Details of ingredients, toppings, allergy info..."
+                        placeholder="{{ __('Details of ingredients, toppings, allergy info...') }}"
                         class="w-full px-4 py-2.5 bg-slate-900/60 border border-slate-700 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/50 text-sm transition-all resize-none"
                     >{{ old('description.en', $item->description['en'] ?? '') }}</textarea>
                 </div>
@@ -155,7 +155,7 @@
                     <label class="block text-xs font-semibold text-slate-300 mb-2">{{ __('Dish Image') }}</label>
                     @if($item->image)
                         <div class="mb-3 w-28 h-28 bg-slate-800 rounded-xl overflow-hidden border border-slate-700/80 shadow">
-                            <img src="{{ asset('storage/' . $item->image) }}" class="w-full h-full object-cover" alt="Item Image">
+                            <img src="{{ asset('storage/' . $item->image) }}" class="w-full h-full object-cover" alt="{{ __('Item Image') }}">
                         </div>
                     @endif
                     <input 
@@ -186,9 +186,9 @@
                         <template x-for="(size, index) in options.sizes" :key="index">
                             <div class="flex flex-wrap md:flex-nowrap items-center gap-2 pb-2.5 border-b border-slate-800/60 last:border-0">
                                 <input type="text" x-model="size.name.ar" placeholder="مثال: كبير" required class="flex-1 min-w-[100px] px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-amber-500">
-                                <input type="text" x-model="size.name.en" placeholder="e.g. Large" required class="flex-1 min-w-[100px] px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-amber-500">
+                                <input type="text" x-model="size.name.en" placeholder="{{ __('e.g. Large') }}" required class="flex-1 min-w-[100px] px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-amber-500">
                                 <div class="flex items-center gap-1.5">
-                                    <input type="number" x-model.number="size.price" step="0.01" min="0" placeholder="Price offset" required class="w-20 px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-100 focus:outline-none font-mono">
+                                    <input type="number" x-model.number="size.price" step="0.01" min="0" placeholder="{{ __('Price offset') }}" required class="w-20 px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-100 focus:outline-none font-mono">
                                     <span class="text-xs text-slate-500 font-semibold">ج.م</span>
                                 </div>
                                 <button type="button" @click="removeSize(index)" class="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/10 transition-all">
@@ -212,9 +212,9 @@
                         <template x-for="(extra, index) in options.extras" :key="index">
                             <div class="flex flex-wrap md:flex-nowrap items-center gap-2 pb-2.5 border-b border-slate-800/60 last:border-0">
                                 <input type="text" x-model="extra.name.ar" placeholder="مثال: جبنة إضافية" required class="flex-1 min-w-[100px] px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-amber-500">
-                                <input type="text" x-model="extra.name.en" placeholder="e.g. Extra Cheese" required class="flex-1 min-w-[100px] px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-amber-500">
+                                <input type="text" x-model="extra.name.en" placeholder="{{ __('e.g. Extra Cheese') }}" required class="flex-1 min-w-[100px] px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-amber-500">
                                 <div class="flex items-center gap-1.5">
-                                    <input type="number" x-model.number="extra.price" step="0.01" min="0" placeholder="Extra cost" required class="w-20 px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-100 focus:outline-none font-mono">
+                                    <input type="number" x-model.number="extra.price" step="0.01" min="0" placeholder="{{ __('Extra cost') }}" required class="w-20 px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-100 focus:outline-none font-mono">
                                     <span class="text-xs text-slate-500 font-semibold">ج.م</span>
                                 </div>
                                 <button type="button" @click="removeExtra(index)" class="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/10 transition-all">

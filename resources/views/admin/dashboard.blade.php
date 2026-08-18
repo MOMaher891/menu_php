@@ -122,8 +122,8 @@
                         @forelse($recentItems as $item)
                             <tr>
                                 <td class="py-3 text-slate-200 font-semibold">{{ $item->translated_name }}</td>
-                                <td class="py-3 text-slate-400 text-xs">{{ $item->category->translated_name ?? 'Category' }}</td>
-                                <td class="py-3 text-slate-200 font-bold">${{ number_format($item->price, 2) }}</td>
+                                <td class="py-3 text-slate-400 text-xs">{{ $item->category->translated_name ?? __('Category') }}</td>
+                                <td class="py-3 text-slate-200 font-bold">{{ number_format($item->price, 2) }} {{ __('EGP') }}</td>
                             </tr>
                         @empty
                             <tr>
@@ -154,7 +154,7 @@
                         @forelse($recentOffers as $offer)
                             <tr>
                                 <td class="py-3 text-slate-200 font-semibold">{{ $offer->translated_title }}</td>
-                                <td class="py-3 text-slate-400 text-xs">{{ $offer->item->translated_name ?? 'Item' }}</td>
+                                <td class="py-3 text-slate-400 text-xs">{{ $offer->item->translated_name ?? __('Item') }}</td>
                                 <td class="py-3 text-xs">
                                     @if($offer->is_active && now()->between($offer->start_date, $offer->end_date))
                                         <span class="px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-bold uppercase text-[9px]">{{ __('Active') }}</span>

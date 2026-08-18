@@ -69,8 +69,8 @@
     <div class="border-b border-slate-800 flex gap-2 overflow-x-auto pb-1">
         @forelse($floors as $floor)
             <button @click="activeFloor = {{ $floor->id }}" :class="activeFloor === {{ $floor->id }} ? 'border-amber-500 text-amber-400 bg-amber-500/10' : 'border-transparent text-slate-400 hover:text-slate-200'" class="px-5 py-3 font-bold text-sm border-b-2 rounded-t-xl transition-all flex items-center gap-2 whitespace-nowrap">
-                🏢 {{ $floor->name }} (Floor #{{ $floor->floor_number }})
-                <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-normal">{{ $floor->tables->count() }} tables</span>
+                🏢 {{ $floor->name }} ({{ __('Floor #') }}{{ $floor->floor_number }})
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-normal">{{ $floor->tables->count() }} {{ __('tables') }}</span>
             </button>
         @empty
             <div class="text-xs text-slate-500 p-2">{{ __('No floors added yet. Add a floor first.') }}</div>
@@ -86,8 +86,8 @@
                         {{ $tbl->status === 'available' ? 'border-emerald-500/30 bg-emerald-500/5 hover:border-emerald-500/60' : ($tbl->status === 'busy' ? 'border-rose-500/30 bg-rose-500/5 hover:border-rose-500/60' : 'border-amber-500/30 bg-amber-500/5 hover:border-amber-500/60') }}">
                         <div class="flex items-center justify-between">
                             <div>
-                                <span class="text-xl font-extrabold text-slate-100">Table {{ $tbl->table_number }}</span>
-                                <span class="block text-xs text-slate-400 mt-0.5">👥 Capacity: {{ $tbl->capacity }} guests</span>
+                                <span class="text-xl font-extrabold text-slate-100">{{ __('Table') }} {{ $tbl->table_number }}</span>
+                                <span class="block text-xs text-slate-400 mt-0.5">👥 {{ __('Capacity:') }} {{ $tbl->capacity }} {{ __('guests') }}</span>
                             </div>
                             <span class="text-2xl">
                                 {{ $tbl->status === 'available' ? '🟢' : ($tbl->status === 'busy' ? '🔴' : '🟡') }}
@@ -99,9 +99,9 @@
                             <form action="{{ route('admin.tables.status', $tbl->id) }}" method="POST">
                                 @csrf
                                 <select name="status" onchange="this.form.submit()" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-200 font-bold focus:outline-none">
-                                    <option value="available" {{ $tbl->status === 'available' ? 'selected' : '' }}>Available (متاح)</option>
-                                    <option value="busy" {{ $tbl->status === 'busy' ? 'selected' : '' }}>Busy (مشغول)</option>
-                                    <option value="reserved" {{ $tbl->status === 'reserved' ? 'selected' : '' }}>Reserved (محجوز)</option>
+                                    <option value="available" {{ $tbl->status === 'available' ? 'selected' : '' }}>{{ __('Available') }}</option>
+                                    <option value="busy" {{ $tbl->status === 'busy' ? 'selected' : '' }}>{{ __('Busy') }}</option>
+                                    <option value="reserved" {{ $tbl->status === 'reserved' ? 'selected' : '' }}>{{ __('Reserved') }}</option>
                                 </select>
                             </form>
 
@@ -170,9 +170,9 @@
                 <div>
                     <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Initial Status') }}</label>
                     <select name="status" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
-                        <option value="available">🟢 Available</option>
-                        <option value="busy">🔴 Busy</option>
-                        <option value="reserved">🟡 Reserved</option>
+                        <option value="available">🟢 {{ __('Available') }}</option>
+                        <option value="busy">🔴 {{ __('Busy') }}</option>
+                        <option value="reserved">🟡 {{ __('Reserved') }}</option>
                     </select>
                 </div>
                 <div class="flex justify-end gap-2 pt-4 border-t border-slate-800">

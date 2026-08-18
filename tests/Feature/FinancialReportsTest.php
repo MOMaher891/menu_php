@@ -37,7 +37,7 @@ class FinancialReportsTest extends TestCase
 
     public function test_admin_can_access_reports_dashboard()
     {
-        $response = $this->actingAs($this->admin)->get(route('admin.reports.index'));
+        $response = $this->actingAs($this->admin)->withSession(['locale' => 'en'])->get(route('admin.reports.index'));
         $response->assertStatus(200);
         $response->assertSee('Financial Reports');
     }

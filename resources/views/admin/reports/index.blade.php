@@ -110,19 +110,19 @@
                                         @elseif(in_array($pay->payment_method, ['card', 'Visa/Mastercard']))
                                             💳 {{ __('Visa/Mastercard') }}
                                         @elseif($pay->payment_method === 'Paymob')
-                                            💳 Paymob Gateway
+                                            💳 {{ __('Paymob Gateway') }}
                                         @elseif($pay->payment_method === 'Fawry')
-                                            🧾 Fawry Collection
+                                            🧾 {{ __('Fawry Collection') }}
                                         @elseif(in_array($pay->payment_method, ['wallet', 'Vodafone Cash/E-Wallets']))
-                                            📱 Vodafone Cash / E-Wallets
+                                            📱 {{ __('Vodafone Cash / E-Wallets') }}
                                         @elseif($pay->payment_method === 'InstaPay')
-                                            ⚡ InstaPay Transfer
+                                            ⚡ {{ __('InstaPay Transfer') }}
                                         @else
                                             ⚙️ {{ $pay->payment_method }}
                                         @endif
                                     </td>
                                     <td class="px-6 py-4 text-slate-300 font-mono">{{ $pay->count }}</td>
-                                    <td class="px-6 py-4 text-end font-mono text-emerald-400 font-bold">EGP {{ number_format($pay->total, 2) }}</td>
+                                    <td class="px-6 py-4 text-end font-mono text-emerald-400 font-bold">{{ __('EGP') }} {{ number_format($pay->total, 2) }}</td>
                                 </tr>
                             @empty
                                 <tr>
@@ -133,7 +133,7 @@
                                 <tr class="bg-slate-900/50 font-bold border-t border-slate-700">
                                     <td class="px-6 py-4 text-slate-100 uppercase">{{ __('Total Collections') }}</td>
                                     <td class="px-6 py-4 text-slate-300 font-mono">{{ $paymentBreakdown->sum('count') }}</td>
-                                    <td class="px-6 py-4 text-end font-mono text-amber-400 font-extrabold text-sm">EGP {{ number_format($totalCollected, 2) }}</td>
+                                    <td class="px-6 py-4 text-end font-mono text-amber-400 font-extrabold text-sm">{{ __('EGP') }} {{ number_format($totalCollected, 2) }}</td>
                                 </tr>
                             @endif
                         </tbody>
@@ -156,7 +156,7 @@
                             <select name="order_id" x-model="selectedOrderForRefund" @change="updateRefundItems()" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-slate-200">
                                 <option value="">-- {{ __('Choose Order') }} --</option>
                                 @foreach($completedOrdersForSelect as $ord)
-                                    <option value="{{ $ord->id }}">Order #{{ $ord->id }} ({{ $ord->created_at->format('Y-m-d H:i') }}) - EGP {{ number_format($ord->total_amount, 2) }}</option>
+                                    <option value="{{ $ord->id }}">{{ __('Order') }} #{{ $ord->id }} ({{ $ord->created_at->format('Y-m-d H:i') }}) - {{ __('EGP') }} {{ number_format($ord->total_amount, 2) }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -166,7 +166,7 @@
                             <select name="order_item_id" x-model="selectedItemForRefund" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-slate-200">
                                 <option value="">-- {{ __('Refund Whole Order') }} --</option>
                                 <template x-for="item in refundItemsList" :key="item.id">
-                                    <option :value="item.id" x-text="item.name + ' (' + item.quantity + 'x @ EGP ' + item.price + ')'"></option>
+                                    <option :value="item.id" x-text="item.name + ' (' + item.quantity + 'x @ ' + '{{ __('EGP') }}' + ' ' + item.price + ')'"></option>
                                 </template>
                             </select>
                         </div>
@@ -206,7 +206,7 @@
                             <select name="order_id" x-model="selectedOrderForVoid" @change="updateVoidItems()" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-slate-200">
                                 <option value="">-- {{ __('Choose Order') }} --</option>
                                 @foreach($completedOrdersForSelect as $ord)
-                                    <option value="{{ $ord->id }}">Order #{{ $ord->id }} ({{ $ord->created_at->format('Y-m-d H:i') }}) - EGP {{ number_format($ord->total_amount, 2) }}</option>
+                                    <option value="{{ $ord->id }}">{{ __('Order') }} #{{ $ord->id }} ({{ $ord->created_at->format('Y-m-d H:i') }}) - {{ __('EGP') }} {{ number_format($ord->total_amount, 2) }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -228,7 +228,7 @@
 
                         <div class="p-3 bg-rose-500/10 border border-rose-500/20 rounded-xl space-y-2">
                             <label class="block text-[11px] font-bold text-rose-400 uppercase">🛡️ {{ __('Manager Security PIN Override') }}</label>
-                            <input type="password" name="manager_pin" maxlength="6" placeholder="Enter PIN..." required class="w-full bg-slate-950 border border-rose-500/30 rounded-lg px-3 py-2 text-xs text-slate-100 text-center font-mono focus:outline-none focus:border-rose-500">
+                            <input type="password" name="manager_pin" maxlength="6" placeholder="{{ __('Enter PIN...') }}" required class="w-full bg-slate-950 border border-rose-500/30 rounded-lg px-3 py-2 text-xs text-slate-100 text-center font-mono focus:outline-none focus:border-rose-500">
                         </div>
 
                         <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs shadow transition-all">
@@ -257,7 +257,7 @@
                             @forelse($refunds as $ref)
                                 <tr class="hover:bg-slate-800/30 transition-colors">
                                     <td class="px-6 py-4 font-mono font-bold text-slate-400">#{{ $ref->id }}</td>
-                                    <td class="px-6 py-4 font-bold text-amber-400">Order #{{ $ref->order_id }}</td>
+                                    <td class="px-6 py-4 font-bold text-amber-400">{{ __('Order') }} #{{ $ref->order_id }}</td>
                                     <td class="px-6 py-4">
                                         @if($ref->orderItem)
                                             <span class="font-semibold text-slate-200 block">{{ $ref->orderItem->name }}</span>
@@ -267,8 +267,8 @@
                                         @endif
                                     </td>
                                     <td class="px-6 py-4 italic text-slate-400">"{{ $ref->reason }}"</td>
-                                    <td class="px-6 py-4 text-slate-300 font-semibold">{{ $ref->payment_method }}</td>
-                                    <td class="px-6 py-4 text-end font-mono text-rose-400 font-bold">EGP {{ number_format($ref->refund_amount, 2) }}</td>
+                                    <td class="px-6 py-4 text-slate-300 font-semibold">{{ __($ref->payment_method) }}</td>
+                                    <td class="px-6 py-4 text-end font-mono text-rose-400 font-bold">{{ __('EGP') }} {{ number_format($ref->refund_amount, 2) }}</td>
                                 </tr>
                             @empty
                                 <tr>
@@ -300,7 +300,7 @@
                                 <tr class="hover:bg-slate-800/30 transition-colors">
                                     <td class="px-6 py-4 font-mono font-bold text-slate-400">#{{ $can->id }}</td>
                                     <td class="px-6 py-4 font-bold text-slate-200">
-                                        {{ $can->item_name }} ({{ $can->quantity }}x)
+                                        {{ strpos($can->item_name, 'Order #') === 0 ? __('Order') . ' #' . filter_var($can->item_name, FILTER_SANITIZE_NUMBER_INT) . ' (' . __('Entire') . ')' : __($can->item_name) }} ({{ $can->quantity }}x)
                                     </td>
                                     <td class="px-6 py-4 italic text-slate-400">"{{ $can->reason }}"</td>
                                     <td class="px-6 py-4 text-slate-300">{{ $can->user->name ?? 'Staff' }}</td>
@@ -331,7 +331,7 @@
                             <select name="raw_material_id" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-slate-200">
                                 <option value="">-- {{ __('Choose Ingredient') }} --</option>
                                 @foreach($rawMaterials as $mat)
-                                    <option value="{{ $mat->id }}">{{ $mat->name }} ({{ $mat->unit }}) - cost: EGP {{ $mat->cost_price }}</option>
+                                    <option value="{{ $mat->id }}">{{ $mat->name }} ({{ $mat->unit }}) - {{ __('cost:') }} {{ __('EGP') }} {{ $mat->cost_price }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -344,17 +344,17 @@
                             <div>
                                 <label class="block text-xs font-semibold text-slate-400 mb-1">{{ __('Reason') }}</label>
                                 <select name="reason" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200">
-                                    <option value="Expired">Expired</option>
-                                    <option value="Burned">Burned</option>
-                                    <option value="Dropped">Dropped</option>
-                                    <option value="Preparation Waste">Preparation Waste</option>
+                                    <option value="Expired">{{ __('Expired') }}</option>
+                                    <option value="Burned">{{ __('Burned') }}</option>
+                                    <option value="Dropped">{{ __('Dropped') }}</option>
+                                    <option value="Preparation Waste">{{ __('Preparation Waste') }}</option>
                                 </select>
                             </div>
                         </div>
 
                         <div>
                             <label class="block text-xs font-semibold text-slate-400 mb-1">{{ __('Additional Notes') }}</label>
-                            <textarea name="notes" rows="2" placeholder="e.g. dropped whole tray" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200"></textarea>
+                            <textarea name="notes" rows="2" placeholder="{{ __('e.g. dropped whole tray') }}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200"></textarea>
                         </div>
 
                         <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow transition-all">
@@ -368,7 +368,7 @@
                     <div class="flex justify-between items-center mb-4">
                         <h3 class="text-sm font-bold text-slate-200">🍂 {{ __('Waste & Spoilage Log') }}</h3>
                         <span class="px-3 py-1 rounded bg-rose-500/10 border border-rose-500/20 text-rose-400 font-bold text-xs">
-                            {{ __('Total Financial Loss:') }} EGP {{ number_format($totalWasteLoss, 2) }}
+                            {{ __('Total Financial Loss:') }} {{ __('EGP') }} {{ number_format($totalWasteLoss, 2) }}
                         </span>
                     </div>
                     <div class="overflow-x-auto">
@@ -390,11 +390,11 @@
                                         <td class="px-6 py-4">
                                             <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase
                                                 {{ $wst->reason === 'Expired' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : ($wst->reason === 'Burned' ? 'bg-orange-500/20 text-orange-400 border border-orange-500/30' : ($wst->reason === 'Dropped' ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30' : 'bg-purple-500/20 text-purple-400 border border-purple-500/30')) }}">
-                                                {{ $wst->reason }}
+                                                {{ __($wst->reason) }}
                                             </span>
                                         </td>
                                         <td class="px-6 py-4 text-slate-400">{{ $wst->user->name ?? 'System' }}</td>
-                                        <td class="px-6 py-4 text-end font-mono text-rose-400 font-bold">EGP {{ number_format($wst->loss_amount, 2) }}</td>
+                                        <td class="px-6 py-4 text-end font-mono text-rose-400 font-bold">{{ __('EGP') }} {{ number_format($wst->loss_amount, 2) }}</td>
                                     </tr>
                                 @empty
                                     <tr>
@@ -432,18 +432,18 @@
                                         <span class="font-bold text-slate-100 text-sm block">{{ $led['supplier']->name }}</span>
                                         <span class="text-slate-400 text-[11px] block">{{ $led['supplier']->company_name }}</span>
                                     </td>
-                                    <td class="px-6 py-4 font-bold text-slate-300">{{ $led['total_invoices'] }} Invoices</td>
-                                    <td class="px-6 py-4 font-mono">EGP {{ number_format($led['total_amount'], 2) }}</td>
-                                    <td class="px-6 py-4 text-emerald-400 font-mono">EGP {{ number_format($led['total_paid'], 2) }}</td>
+                                    <td class="px-6 py-4 font-bold text-slate-300">{{ $led['total_invoices'] }} {{ __('Invoices') }}</td>
+                                    <td class="px-6 py-4 font-mono">{{ number_format($led['total_amount'], 2) }} {{ __('EGP') }}</td>
+                                    <td class="px-6 py-4 text-emerald-400 font-mono">{{ number_format($led['total_paid'], 2) }} {{ __('EGP') }}</td>
                                     <td class="px-6 py-4 font-extrabold text-sm font-mono {{ $led['debt_balance'] > 0 ? 'text-rose-400' : 'text-emerald-400' }}">
-                                        EGP {{ number_format($led['debt_balance'], 2) }}
+                                        {{ number_format($led['debt_balance'], 2) }} {{ __('EGP') }}
                                     </td>
                                     <td class="px-6 py-4">
                                         @if($led['overdue_debt'] > 0)
-                                            <span class="block font-bold text-rose-400 font-mono">EGP {{ number_format($led['overdue_debt'], 2) }}</span>
-                                            <span class="block text-[10px] text-rose-500 font-semibold">🚨 {{ $led['overdue_count'] }} Overdue Invoices</span>
+                                            <span class="block font-bold text-rose-400 font-mono">{{ number_format($led['overdue_debt'], 2) }} {{ __('EGP') }}</span>
+                                            <span class="block text-[10px] text-rose-500 font-semibold">🚨 {{ $led['overdue_count'] }} {{ __('Overdue Invoices') }}</span>
                                         @else
-                                            <span class="text-emerald-400 font-semibold">None</span>
+                                            <span class="text-emerald-400 font-semibold">{{ __('None') }}</span>
                                         @endif
                                     </td>
                                     <td class="px-6 py-4 text-end">
@@ -473,7 +473,7 @@
                         @csrf
                         <div>
                             <label class="block text-xs font-semibold text-slate-400 mb-1">{{ __('Category Name') }}</label>
-                            <input type="text" name="name" required placeholder="e.g. Delivery, Advertising" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200">
+                            <input type="text" name="name" required placeholder="{{ __('e.g. Delivery, Advertising') }}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200">
                         </div>
                         <button type="submit" class="w-full py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow transition-all">
                             ➕ {{ __('Add Category') }}
@@ -485,7 +485,7 @@
                         <div class="space-y-1.5 max-h-56 overflow-y-auto pr-1">
                             @foreach($expenseCategories as $cat)
                                 <div class="flex items-center justify-between p-2 rounded bg-slate-900/60 border border-slate-800 text-[11px]">
-                                    <span class="font-semibold text-slate-200">{{ $cat->name }}</span>
+                                    <span class="font-semibold text-slate-200">{{ __($cat->name) }}</span>
                                     @if($cat->is_predefined)
                                         <span class="text-[9px] px-1 bg-slate-800 text-slate-500 rounded font-mono">{{ __('System') }}</span>
                                     @else
@@ -517,8 +517,8 @@
                                 @forelse($expenseBreakdown as $catName => $amount)
                                     @php $totalExpensesAmount += $amount; @endphp
                                     <tr class="hover:bg-slate-800/30 transition-colors">
-                                        <td class="px-6 py-4 font-bold text-slate-200">{{ $catName }}</td>
-                                        <td class="px-6 py-4 text-end font-mono text-rose-400 font-bold">EGP {{ number_format($amount, 2) }}</td>
+                                        <td class="px-6 py-4 font-bold text-slate-200">{{ __($catName) }}</td>
+                                        <td class="px-6 py-4 text-end font-mono text-rose-400 font-bold">{{ __('EGP') }} {{ number_format($amount, 2) }}</td>
                                     </tr>
                                 @empty
                                     <tr>
@@ -528,7 +528,7 @@
                                 @if($totalExpensesAmount > 0)
                                     <tr class="bg-slate-900/50 font-bold border-t border-slate-700">
                                         <td class="px-6 py-4 text-slate-100 uppercase">{{ __('Total Expenses') }}</td>
-                                        <td class="px-6 py-4 text-end font-mono text-amber-400 font-extrabold text-sm">EGP {{ number_format($totalExpensesAmount, 2) }}</td>
+                                        <td class="px-6 py-4 text-end font-mono text-amber-400 font-extrabold text-sm">{{ __('EGP') }} {{ number_format($totalExpensesAmount, 2) }}</td>
                                     </tr>
                                 @endif
                             </tbody>
@@ -552,7 +552,7 @@
                     <!-- Gross Revenue -->
                     <div class="flex justify-between items-center border-b border-slate-800/60 pb-2">
                         <span class="font-bold text-slate-100">1. {{ __('Gross Sales (F&B Subtotal)') }} <span class="text-xs font-normal text-slate-400">(إجمالي المبيعات)</span></span>
-                        <span class="font-mono text-slate-200">EGP {{ number_format($pl['gross_sales'], 2) }}</span>
+                        <span class="font-mono text-slate-200">{{ __('EGP') }} {{ number_format($pl['gross_sales'], 2) }}</span>
                     </div>
 
                     <!-- Deductions -->
@@ -568,7 +568,7 @@
                     <!-- Net Sales -->
                     <div class="flex justify-between items-center bg-slate-900/40 p-2.5 rounded-lg border border-slate-800 font-extrabold text-slate-100">
                         <span>2. {{ __('Net Sales Revenue') }} <span class="text-xs font-normal text-slate-400">(صافي المبيعات)</span></span>
-                        <span class="font-mono text-emerald-400">EGP {{ number_format($pl['net_sales'], 2) }}</span>
+                        <span class="font-mono text-emerald-400">{{ __('EGP') }} {{ number_format($pl['net_sales'], 2) }}</span>
                     </div>
 
                     <!-- COGS -->
@@ -580,7 +580,7 @@
                     <!-- Gross Profit -->
                     <div class="flex justify-between items-center bg-amber-500/10 p-2.5 rounded-lg border border-amber-500/20 font-extrabold text-slate-100">
                         <span>4. {{ __('Gross Profit') }} <span class="text-xs font-normal text-slate-400">(مجمل الربح)</span></span>
-                        <span class="font-mono text-amber-400">EGP {{ number_format($pl['gross_profit'], 2) }}</span>
+                        <span class="font-mono text-amber-400">{{ __('EGP') }} {{ number_format($pl['gross_profit'], 2) }}</span>
                     </div>
 
                     <!-- OpEx -->
@@ -597,15 +597,15 @@
                     <div class="flex justify-between items-center bg-emerald-500/10 p-3 rounded-xl border border-emerald-500/20 font-extrabold text-slate-100 text-base">
                         <span>5. {{ __('Net Operating Profit') }} <span class="text-xs font-normal text-slate-400">(صافي الأرباح التشغيلية)</span></span>
                         <span class="font-mono {{ $pl['net_operating_profit'] >= 0 ? 'text-emerald-400' : 'text-rose-400' }}">
-                            EGP {{ number_format($pl['net_operating_profit'], 2) }}
+                            {{ __('EGP') }} {{ number_format($pl['net_operating_profit'], 2) }}
                         </span>
                     </div>
                 </div>
 
                 <div class="border-t border-slate-800 pt-4 flex justify-between text-[11px] text-slate-500 font-semibold font-mono">
-                    <span>Orders Completed: {{ $pl['orders_count'] }}</span>
-                    <span>Refunds Processed: {{ $pl['refunds_count'] }}</span>
-                    <span>Waste Logged: {{ $pl['wastes_count'] }}</span>
+                    <span>{{ __('Orders Completed:') }} {{ $pl['orders_count'] }}</span>
+                    <span>{{ __('Refunds Processed:') }} {{ $pl['refunds_count'] }}</span>
+                    <span>{{ __('Waste Logged:') }} {{ $pl['wastes_count'] }}</span>
                 </div>
             </div>
         </div>
@@ -632,12 +632,12 @@
                                     <td class="px-6 py-4 font-mono font-bold text-slate-400">#{{ $sf->id }}</td>
                                     <td class="px-6 py-4 font-bold text-slate-200">{{ $sf->user->name ?? 'N/A' }}</td>
                                     <td class="px-6 py-4 text-slate-400 font-mono">
-                                        <span class="block">Opened: {{ $sf->opened_at->format('Y-m-d H:i') }}</span>
-                                        <span class="block">Closed: {{ $sf->closed_at ? $sf->closed_at->format('Y-m-d H:i') : 'Active' }}</span>
+                                        <span class="block">{{ __('Opened:') }} {{ $sf->opened_at->format('Y-m-d H:i') }}</span>
+                                        <span class="block">{{ __('Closed:') }} {{ $sf->closed_at ? $sf->closed_at->format('Y-m-d H:i') : __('Active') }}</span>
                                     </td>
-                                    <td class="px-6 py-4 font-mono text-slate-200">EGP {{ number_format($sf->expected_cash, 2) }}</td>
+                                    <td class="px-6 py-4 font-mono text-slate-200">{{ __('EGP') }} {{ number_format($sf->expected_cash, 2) }}</td>
                                     <td class="px-6 py-4 font-mono text-slate-200">
-                                        {{ $sf->closing_cash_actual ? 'EGP ' . number_format($sf->closing_cash_actual, 2) : 'N/A' }}
+                                        {{ $sf->closing_cash_actual ? __('EGP') . ' ' . number_format($sf->closing_cash_actual, 2) : __('N/A') }}
                                     </td>
                                     <td class="px-6 py-4 text-end font-mono">
                                         @if($sf->status === 'open')
@@ -646,9 +646,9 @@
                                             @if($sf->variance == 0)
                                                 <span class="text-emerald-400 font-bold">0.00</span>
                                             @elseif($sf->variance > 0)
-                                                <span class="text-emerald-400 font-bold">+EGP {{ number_format($sf->variance, 2) }} (Surplus)</span>
+                                                <span class="text-emerald-400 font-bold">+{{ number_format($sf->variance, 2) }} {{ __('EGP') }} ({{ __('Surplus') }})</span>
                                             @else
-                                                <span class="text-rose-400 font-bold">EGP {{ number_format($sf->variance, 2) }} (Deficit)</span>
+                                                <span class="text-rose-400 font-bold">{{ number_format($sf->variance, 2) }} {{ __('EGP') }} ({{ __('Deficit') }})</span>
                                             @endif
                                         @endif
                                     </td>
@@ -681,19 +681,19 @@
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
                 <div class="bg-slate-900/60 border border-slate-800 p-3 rounded-xl">
                     <span class="text-[10px] text-slate-400 block font-semibold uppercase">{{ __('Total Invoices') }}</span>
-                    <span class="text-lg font-bold text-slate-200 mt-1 block" x-text="statementSummary.total_invoices + ' Invoices'"></span>
+                    <span class="text-lg font-bold text-slate-200 mt-1 block" x-text="statementSummary.total_invoices + ' ' + '{{ __('Invoices') }}'"></span>
                 </div>
                 <div class="bg-slate-900/60 border border-slate-800 p-3 rounded-xl">
                     <span class="text-[10px] text-slate-400 block font-semibold uppercase">{{ __('Total Invoiced Value') }}</span>
-                    <span class="text-lg font-bold text-slate-200 mt-1 block" x-text="'EGP ' + statementSummary.total_amount"></span>
+                    <span class="text-lg font-bold text-slate-200 mt-1 block" x-text="'{{ __('EGP') }}' + ' ' + statementSummary.total_amount"></span>
                 </div>
                 <div class="bg-slate-900/60 border border-slate-800 p-3 rounded-xl">
                     <span class="text-[10px] text-slate-400 block font-semibold uppercase">{{ __('Paid Amount') }}</span>
-                    <span class="text-lg font-bold text-emerald-400 mt-1 block" x-text="'EGP ' + statementSummary.total_paid"></span>
+                    <span class="text-lg font-bold text-emerald-400 mt-1 block" x-text="'{{ __('EGP') }}' + ' ' + statementSummary.total_paid"></span>
                 </div>
                 <div class="bg-slate-900/60 border border-slate-800 p-3 rounded-xl">
                     <span class="text-[10px] text-slate-400 block font-semibold uppercase">{{ __('Debt / Overdue') }}</span>
-                    <span class="text-lg font-bold text-rose-400 mt-1 block" x-text="'EGP ' + statementSummary.debt_balance + ' / EGP ' + statementSummary.overdue_amount"></span>
+                    <span class="text-lg font-bold text-rose-400 mt-1 block" x-text="'{{ __('EGP') }}' + ' ' + statementSummary.debt_balance + ' / ' + '{{ __('EGP') }}' + ' ' + statementSummary.overdue_amount"></span>
                 </div>
             </div>
 
@@ -717,17 +717,17 @@
                                 <td class="px-4 py-3 font-mono font-bold text-amber-400" x-text="row.invoice_number"></td>
                                 <td class="px-4 py-3 text-slate-400 font-mono" x-text="row.purchase_date"></td>
                                 <td class="px-4 py-3 text-slate-400 font-mono" x-text="row.due_date"></td>
-                                <td class="px-4 py-3 font-mono text-slate-200" x-text="'EGP ' + parseFloat(row.total_amount).toFixed(2)"></td>
-                                <td class="px-4 py-3 font-mono text-emerald-400" x-text="'EGP ' + parseFloat(row.paid_amount).toFixed(2)"></td>
-                                <td class="px-4 py-3 font-mono text-rose-400 font-bold" x-text="'EGP ' + parseFloat(row.balance_due).toFixed(2)"></td>
+                                <td class="px-4 py-3 font-mono text-slate-200" x-text="'{{ __('EGP') }}' + ' ' + parseFloat(row.total_amount).toFixed(2)"></td>
+                                <td class="px-4 py-3 font-mono text-emerald-400" x-text="'{{ __('EGP') }}' + ' ' + parseFloat(row.paid_amount).toFixed(2)"></td>
+                                <td class="px-4 py-3 font-mono text-rose-400 font-bold" x-text="'{{ __('EGP') }}' + ' ' + parseFloat(row.balance_due).toFixed(2)"></td>
                                 <td class="px-4 py-3 text-end">
                                     <template x-if="row.is_overdue">
-                                        <span class="px-2 py-0.5 rounded text-[9px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30 uppercase">OVERDUE 🚨</span>
+                                        <span class="px-2 py-0.5 rounded text-[9px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30 uppercase">{{ __('OVERDUE') }} 🚨</span>
                                     </template>
                                     <template x-if="!row.is_overdue">
                                         <span class="px-2 py-0.5 rounded text-[9px] font-bold uppercase"
                                             :class="row.status === 'paid' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'"
-                                            x-text="row.status"></span>
+                                            x-text="{ 'paid': '{{ __('paid') }}', 'partial': '{{ __('partial') }}', 'unpaid': '{{ __('unpaid') }}' }[row.status] || row.status"></span>
                                     </template>
                                 </td>
                             </tr>
@@ -804,15 +804,15 @@ function reportsApp() {
                 let res = await fetch('/admin/reports/supplier-statement/' + supplierId);
                 let data = await res.json();
                 if (data.success) {
-                    this.statementSupplierName = data.supplier.name + ' (' + (data.supplier.company_name || 'Individual') + ')';
+                    this.statementSupplierName = data.supplier.name + ' (' + (data.supplier.company_name || '{{ __('Individual') }}') + ')';
                     this.statementSummary = data.summary;
                     this.statementLedger = data.statement;
                     this.statementModal = true;
                 } else {
-                    alert('Could not fetch supplier statement data');
+                    alert('{{ __('Could not fetch supplier statement data') }}');
                 }
             } catch (err) {
-                alert('Connection error while fetching statement');
+                alert('{{ __('Connection error while fetching statement') }}');
             }
         }
     }

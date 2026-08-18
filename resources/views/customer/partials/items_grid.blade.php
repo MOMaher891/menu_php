@@ -22,7 +22,7 @@
             @else
                 <!-- Premium Fallback Gradient Placeholder -->
                 <div class="w-full h-full bg-gradient-to-tr from-slate-800 to-slate-700 flex items-center justify-center text-slate-500 font-semibold text-xs">
-                    🍔 YUM
+                    🍔 {{ __('YUM') }}
                 </div>
             @endif
             
@@ -43,10 +43,10 @@
             <!-- Price Block -->
             <div class="flex items-baseline gap-2">
                 @if($item->has_discount)
-                    <span class="text-md font-extrabold text-amber-400">{{ $item->final_price }} ج.م</span>
-                    <span class="text-xs text-slate-500 line-through">{{ $item->price }} ج.م</span>
+                    <span class="text-md font-extrabold text-amber-400">{{ $item->final_price }} {{ __('EGP') }}</span>
+                    <span class="text-xs text-slate-500 line-through">{{ $item->price }} {{ __('EGP') }}</span>
                 @else
-                    <span class="text-md font-extrabold text-slate-200">{{ $item->price }} ج.م</span>
+                    <span class="text-md font-extrabold text-slate-200">{{ $item->price }} {{ __('EGP') }}</span>
                 @endif
             </div>
         </div>

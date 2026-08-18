@@ -27,7 +27,7 @@
                     x-model="searchQuery" 
                     @input.debounce.300ms="performSearch()"
                     @keydown.escape="clearSearch()"
-                    placeholder="e.g. 0501234567, Ali Mansour, Sarah..."
+                    placeholder="{{ __('e.g. 0501234567, Ali Mansour, Sarah...') }}"
                     class="w-full bg-slate-900/60 border border-slate-700/60 rounded-xl py-3 ltr:pl-10 ltr:pr-4 rtl:pr-10 rtl:pl-4 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500 transition-all text-sm"
                 />
                 <!-- Search Icon -->
@@ -92,7 +92,7 @@
                                     x-text="customer.customer_tier"
                                 ></span>
                                 <span class="text-xs text-slate-500 font-medium">
-                                    <span class="text-amber-500 font-bold" x-text="customer.loyalty_points"></span> pts
+                                    <span class="text-amber-500 font-bold" x-text="customer.loyalty_points"></span> {{ __('pts') }}
                                 </span>
                             </div>
                         </button>
@@ -268,7 +268,7 @@
                                 <template x-if="order.type === 'delivery'">
                                     <div class="flex justify-between"><span class="text-slate-400">{{ __('Delivery Fee:') }}</span> <span class="text-slate-300" x-text="formatCurrency(order.delivery_fee)"></span></div>
                                 </template>
-                                <div class="flex justify-between border-t border-slate-800 pt-1.5 font-bold text-sm text-slate-100"><span>Total:</span> <span x-text="formatCurrency(order.total_amount)"></span></div>
+                                <div class="flex justify-between border-t border-slate-800 pt-1.5 font-bold text-sm text-slate-100"><span>{{ __('Total:') }}</span> <span x-text="formatCurrency(order.total_amount)"></span></div>
                             </div>
                         </div>
                     </div>
@@ -296,11 +296,11 @@
                                         </div>
                                         <div class="text-[10px] text-slate-500 space-y-0.5 pl-2">
                                             <template x-if="item.size">
-                                                <p><span class="text-slate-400">Size:</span> <span x-text="item.size"></span></p>
+                                                <p><span class="text-slate-400">{{ __('Size:') }}</span> <span x-text="item.size"></span></p>
                                             </template>
                                             <template x-if="item.modifiers && item.modifiers.length > 0">
                                                 <div>
-                                                    <span class="text-slate-400">Add-ons:</span>
+                                                    <span class="text-slate-400">{{ __('Extras') }}:</span>
                                                     <ul class="list-disc list-inside pl-1 space-y-0.5">
                                                         <template x-for="mod in item.modifiers">
                                                             <li x-text="mod.name + ' (+' + formatCurrency(mod.price) + ')'"></li>
@@ -403,10 +403,10 @@
                     <template x-for="address in activeCustomer.addresses" :key="address.id">
                         <div class="p-3 rounded-xl bg-slate-900/50 border border-slate-800 hover:border-slate-700/60 transition-colors relative">
                             <template x-if="address.is_default">
-                                <span class="absolute top-3 right-3 text-[9px] px-1.5 py-0.5 rounded font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                                    DEFAULT
-                                </span>
-                            </template>
+                                                <span class="absolute top-3 right-3 text-[9px] px-1.5 py-0.5 rounded font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                                                    {{ __('DEFAULT') }}
+                                                </span>
+                                            </template>
                             <div class="pr-12">
                                 <p class="text-xs font-semibold text-slate-200" x-text="address.address_line"></p>
                                 <p class="text-[11px] text-slate-400 mt-1" x-text="[address.city, address.state, address.postal_code].filter(Boolean).join(', ')"></p>
@@ -627,7 +627,7 @@
                                         <template x-if="order.type === 'delivery'">
                                             <div class="flex justify-between"><span class="text-slate-400">{{ __('Delivery Fee:') }}</span> <span class="text-slate-300" x-text="formatCurrency(order.delivery_fee)"></span></div>
                                         </template>
-                                        <div class="flex justify-between border-t border-slate-800 pt-1.5 font-bold text-sm text-slate-100"><span>Total:</span> <span x-text="formatCurrency(order.total_amount)"></span></div>
+                                        <div class="flex justify-between border-t border-slate-800 pt-1.5 font-bold text-sm text-slate-100"><span>{{ __('Total:') }}</span> <span x-text="formatCurrency(order.total_amount)"></span></div>
                                     </div>
                                 </div>
                             </div>
@@ -656,11 +656,11 @@
                                                 <!-- Size & Modifiers -->
                                                 <div class="text-[10px] text-slate-500 space-y-0.5 pl-2">
                                                     <template x-if="item.size">
-                                                        <p><span class="text-slate-400">Size:</span> <span x-text="item.size"></span></p>
+                                                        <p><span class="text-slate-400">{{ __('Size:') }}</span> <span x-text="item.size"></span></p>
                                                     </template>
                                                     <template x-if="item.modifiers && item.modifiers.length > 0">
                                                         <div>
-                                                            <span class="text-slate-400">Add-ons:</span>
+                                                            <span class="text-slate-400">{{ __('Extras') }}:</span>
                                                             <ul class="list-disc list-inside pl-1 space-y-0.5">
                                                                 <template x-for="mod in item.modifiers">
                                                                     <li x-text="mod.name + ' (+' + formatCurrency(mod.price) + ')'"></li>
@@ -781,7 +781,7 @@
                                             'bg-slate-700/30 text-slate-400 border border-slate-700/50': feedback.resolution_status === 'ignored'
                                         }"
                                         @click="cycleResolution(feedback)"
-                                        title="Click to toggle resolution status (Simulated)"
+                                        title="{{ __('Click to toggle resolution status (Simulated)') }}"
                                         x-text="feedback.resolution_status"
                                     ></span>
                                 </div>
@@ -800,7 +800,7 @@
                                                 @click="openLightbox(photo)"
                                                 class="w-16 h-16 rounded-lg overflow-hidden border border-slate-800 hover:border-amber-500/40 cursor-pointer shadow transition-all relative group"
                                             >
-                                                <img :src="photo" class="w-full h-full object-cover transition-transform group-hover:scale-110 duration-200" alt="Review attachment">
+                                                <img :src="photo" class="w-full h-full object-cover transition-transform group-hover:scale-110 duration-200" alt="{{ __('Review attachment') }}">
                                                 <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
                                                     <span class="text-xs">👁️</span>
                                                 </div>
@@ -843,7 +843,7 @@
         >
             ✕
         </button>
-        <img :src="lightboxUrl" class="max-w-full max-h-full rounded-xl shadow-2xl border border-slate-800/80" alt="Fullscreen review attachment">
+        <img :src="lightboxUrl" class="max-w-full max-h-full rounded-xl shadow-2xl border border-slate-800/80" alt="{{ __('Fullscreen review attachment') }}">
     </div>
 </div>
 
