@@ -52,7 +52,7 @@
             color: #f1f5f9;
         }
         [dir="rtl"] {
-            font-family: 'Cairo', 'Outfit', sans-serif;
+            font-family: 'Cairo', sans-serif;
         }
         .glass {
             background: rgba(15, 23, 42, 0.65);

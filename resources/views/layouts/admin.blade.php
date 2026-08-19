@@ -37,7 +37,7 @@
             color: #e2e8f0;
         }
         [dir="rtl"] {
-            font-family: 'Cairo', 'Outfit', sans-serif;
+            font-family: 'Cairo', sans-serif;
         }
         .sidebar-glass {
             background: rgba(15, 23, 42, 0.75);
@@ -102,13 +102,13 @@
 
         <nav class="flex-grow p-4 space-y-1 overflow-y-auto max-h-[calc(100vh-140px)]" x-data="{ activeGroup: '{{ $activeGroup }}' }">
             @if(auth()->user()->role === 'kitchen')
-                <a href="{{ route('admin.kitchen.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.kitchen.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                <a href="{{ route('admin.kitchen.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.kitchen.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
                     👨‍🍳 {{ __('Kitchen Display') }}
                 </a>
             @else
                 <!-- Group 1: General (Single Link) -->
                 @if(auth()->user()->hasPermission('reports.financial_view'))
-                    <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.dashboard') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                    <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.dashboard') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
                         📊 {{ __('Dashboard') }}
                     </a>
                 @endif
@@ -116,7 +116,7 @@
                 <!-- Group 2: Operations [Collapsible] -->
                 @if(auth()->user()->hasPermission('pos.view') || auth()->user()->hasPermission('kitchen.view') || auth()->user()->hasPermission('tables.view'))
                     <div class="space-y-1">
-                        <button @click="activeGroup = (activeGroup === 'operations' ? '' : 'operations')" class="w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all hover:bg-slate-800/60 hover:text-slate-100 {{ (request()->routeIs('admin.pos.*') || request()->routeIs('admin.kitchen.*') || request()->routeIs('admin.tables.*')) ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
+                        <button @click="activeGroup = (activeGroup === 'operations' ? '' : 'operations')" class="w-full flex items-center justify-between gap-3 px-4 py-2 rounded-xl text-sm font-semibold transition-all hover:bg-slate-800/60 hover:text-slate-100 {{ (request()->routeIs('admin.pos.*') || request()->routeIs('admin.kitchen.*') || request()->routeIs('admin.tables.*')) ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
                             <div class="flex items-center gap-3">
                                 <span>🍽️</span>
                                 <span>{{ __('Restaurant & POS Operations') }}</span>
@@ -127,17 +127,17 @@
                         </button>
                         <div x-show="activeGroup === 'operations'" x-cloak class="ltr:pl-6 rtl:pr-6 space-y-1 mt-1 transition-all duration-200">
                             @if(auth()->user()->hasPermission('pos.view'))
-                                <a href="{{ route('admin.pos.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-medium transition-all {{ request()->routeIs('admin.pos.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
+                                <a href="{{ route('admin.pos.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.pos.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
                                     💻 {{ __('POS Cashier') }}
                                 </a>
                             @endif
                             @if(auth()->user()->hasPermission('kitchen.view'))
-                                <a href="{{ route('admin.kitchen.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-medium transition-all {{ request()->routeIs('admin.kitchen.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
+                                <a href="{{ route('admin.kitchen.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.kitchen.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
                                     👨‍🍳 {{ __('Kitchen Display') }}
                                 </a>
                             @endif
                             @if(auth()->user()->hasPermission('tables.view'))
-                                <a href="{{ route('admin.tables.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-medium transition-all {{ request()->routeIs('admin.tables.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
+                                <a href="{{ route('admin.tables.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.tables.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
                                     🍽️ {{ __('Table Management') }}
                                 </a>
                             @endif
@@ -148,7 +148,7 @@
                 <!-- Group 3: Menu & Digital QR [Collapsible] -->
                 @if(auth()->user()->hasPermission('inventory.recipes') || auth()->user()->hasPermission('tables.view'))
                     <div class="space-y-1">
-                        <button @click="activeGroup = (activeGroup === 'menu' ? '' : 'menu')" class="w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all hover:bg-slate-800/60 hover:text-slate-100 {{ (request()->routeIs('admin.categories.*') || request()->routeIs('admin.items.*') || request()->routeIs('admin.offers.*') || request()->routeIs('admin.qr-code.*')) ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
+                        <button @click="activeGroup = (activeGroup === 'menu' ? '' : 'menu')" class="w-full flex items-center justify-between gap-3 px-4 py-2 rounded-xl text-sm font-semibold transition-all hover:bg-slate-800/60 hover:text-slate-100 {{ (request()->routeIs('admin.categories.*') || request()->routeIs('admin.items.*') || request()->routeIs('admin.offers.*') || request()->routeIs('admin.qr-code.*')) ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
                             <div class="flex items-center gap-3">
                                 <span>📂</span>
                                 <span>{{ __('Menu & QR Management') }}</span>
@@ -159,22 +159,22 @@
                         </button>
                         <div x-show="activeGroup === 'menu'" x-cloak class="ltr:pl-6 rtl:pr-6 space-y-1 mt-1 transition-all duration-200">
                             @if(auth()->user()->hasPermission('inventory.recipes'))
-                                <a href="{{ route('admin.categories.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-medium transition-all {{ request()->routeIs('admin.categories.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
+                                <a href="{{ route('admin.categories.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.categories.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
                                     📁 {{ __('Categories') }}
                                 </a>
-                                <a href="{{ route('admin.items.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-medium transition-all {{ request()->routeIs('admin.items.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
+                                <a href="{{ route('admin.items.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.items.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
                                     🍔 {{ __('Menu Items') }}
                                 </a>
-                                <a href="{{ route('admin.offers.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-medium transition-all {{ request()->routeIs('admin.offers.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
+                                <a href="{{ route('admin.offers.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.offers.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
                                     🏷️ {{ __('Offers & Promo') }}
                                 </a>
                             @endif
                             @if(auth()->user()->hasPermission('tables.view'))
-                                <a href="{{ route('admin.qr-code.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-medium transition-all {{ request()->routeIs('admin.qr-code.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
+                                <a href="{{ route('admin.qr-code.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.qr-code.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
                                     📱 {{ __('QR Code') }}
                                 </a>
                             @endif
-                            <a href="{{ route('menu.index') }}" target="_blank" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 transition-all">
+                            <a href="{{ route('menu.index') }}" target="_blank" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 transition-all">
                                 👁️ {{ __('View QR Menu') }}
                             </a>
                         </div>
@@ -184,7 +184,7 @@
                 <!-- Group 4: Inventory & Procurement [Collapsible] -->
                 @if(auth()->user()->hasPermission('inventory.view') || auth()->user()->hasPermission('suppliers.view'))
                     <div class="space-y-1">
-                        <button @click="activeGroup = (activeGroup === 'inventory' ? '' : 'inventory')" class="w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all hover:bg-slate-800/60 hover:text-slate-100 {{ (request()->routeIs('admin.inventory.*') || request()->routeIs('admin.suppliers.*')) ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
+                        <button @click="activeGroup = (activeGroup === 'inventory' ? '' : 'inventory')" class="w-full flex items-center justify-between gap-3 px-4 py-2 rounded-xl text-sm font-semibold transition-all hover:bg-slate-800/60 hover:text-slate-100 {{ (request()->routeIs('admin.inventory.*') || request()->routeIs('admin.suppliers.*')) ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
                             <div class="flex items-center gap-3">
                                 <span>📦</span>
                                 <span>{{ __('Inventory & Suppliers') }}</span>
@@ -195,12 +195,12 @@
                         </button>
                         <div x-show="activeGroup === 'inventory'" x-cloak class="ltr:pl-6 rtl:pr-6 space-y-1 mt-1 transition-all duration-200">
                             @if(auth()->user()->hasPermission('inventory.view'))
-                                <a href="{{ route('admin.inventory.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-medium transition-all {{ request()->routeIs('admin.inventory.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
+                                <a href="{{ route('admin.inventory.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.inventory.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
                                     📦 {{ __('Inventory & Recipes') }}
                                 </a>
                             @endif
                             @if(auth()->user()->hasPermission('suppliers.view'))
-                                <a href="{{ route('admin.suppliers.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-medium transition-all {{ request()->routeIs('admin.suppliers.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
+                                <a href="{{ route('admin.suppliers.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.suppliers.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
                                     🚚 {{ __('Purchasing & Suppliers') }}
                                 </a>
                             @endif
@@ -211,7 +211,7 @@
                 <!-- Group 5: Finance & Treasury [Collapsible] -->
                 @if(auth()->user()->hasPermission('shifts.view_reports') || auth()->user()->hasPermission('reports.financial_view'))
                     <div class="space-y-1">
-                        <button @click="activeGroup = (activeGroup === 'finance' ? '' : 'finance')" class="w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all hover:bg-slate-800/60 hover:text-slate-100 {{ (request()->routeIs('admin.shifts.*') || request()->routeIs('admin.reports.*')) ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
+                        <button @click="activeGroup = (activeGroup === 'finance' ? '' : 'finance')" class="w-full flex items-center justify-between gap-3 px-4 py-2 rounded-xl text-sm font-semibold transition-all hover:bg-slate-800/60 hover:text-slate-100 {{ (request()->routeIs('admin.shifts.*') || request()->routeIs('admin.reports.*')) ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
                             <div class="flex items-center gap-3">
                                 <span>💵</span>
                                 <span>{{ __('Finance & Accounts') }}</span>
@@ -222,12 +222,12 @@
                         </button>
                         <div x-show="activeGroup === 'finance'" x-cloak class="ltr:pl-6 rtl:pr-6 space-y-1 mt-1 transition-all duration-200">
                             @if(auth()->user()->hasPermission('shifts.view_reports'))
-                                <a href="{{ route('admin.shifts.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-medium transition-all {{ request()->routeIs('admin.shifts.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
+                                <a href="{{ route('admin.shifts.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.shifts.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
                                     💵 {{ __('Shifts & Expenses') }}
                                 </a>
                             @endif
                             @if(auth()->user()->hasPermission('reports.financial_view'))
-                                <a href="{{ route('admin.reports.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-medium transition-all {{ request()->routeIs('admin.reports.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
+                                <a href="{{ route('admin.reports.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.reports.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
                                     📊 {{ __('Financial Reports & Accounting') }}
                                 </a>
                             @endif
@@ -238,7 +238,7 @@
                 <!-- Group 6: CRM & Staff [Collapsible] -->
                 @if(auth()->user()->hasPermission('crm.view') || auth()->user()->hasPermission('users.manage'))
                     <div class="space-y-1">
-                        <button @click="activeGroup = (activeGroup === 'crm' ? '' : 'crm')" class="w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all hover:bg-slate-800/60 hover:text-slate-100 {{ (request()->routeIs('admin.crm.*') || request()->routeIs('admin.users.*')) ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
+                        <button @click="activeGroup = (activeGroup === 'crm' ? '' : 'crm')" class="w-full flex items-center justify-between gap-3 px-4 py-2 rounded-xl text-sm font-semibold transition-all hover:bg-slate-800/60 hover:text-slate-100 {{ (request()->routeIs('admin.crm.*') || request()->routeIs('admin.users.*')) ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
                             <div class="flex items-center gap-3">
                                 <span>👥</span>
                                 <span>{{ __('Customers & Staff') }}</span>
@@ -249,12 +249,12 @@
                         </button>
                         <div x-show="activeGroup === 'crm'" x-cloak class="ltr:pl-6 rtl:pr-6 space-y-1 mt-1 transition-all duration-200">
                             @if(auth()->user()->hasPermission('crm.view'))
-                                <a href="{{ route('admin.crm.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-medium transition-all {{ request()->routeIs('admin.crm.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
+                                <a href="{{ route('admin.crm.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.crm.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
                                     👥 {{ __('Customer CRM') }}
                                 </a>
                             @endif
                             @if(auth()->user()->hasPermission('users.manage'))
-                                <a href="{{ route('admin.users.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-medium transition-all {{ request()->routeIs('admin.users.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
+                                <a href="{{ route('admin.users.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.users.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
                                     🔐 {{ __('Staff & Roles') }}
                                 </a>
                             @endif
@@ -264,7 +264,7 @@
 
                 <!-- Group 7: System Settings (Single Link) -->
                 @if(auth()->user()->hasPermission('users.manage'))
-                    <a href="{{ route('admin.settings.edit') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.settings.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                    <a href="{{ route('admin.settings.edit') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.settings.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
                         ⚙️ {{ __('Settings') }}
                     </a>
                 @endif
@@ -310,17 +310,17 @@
             </div>
             <nav class="flex-grow py-6 space-y-1 overflow-y-auto" x-data="{ activeGroup: '{{ $activeGroup }}' }">
                 @if(auth()->user()->role === 'kitchen')
-                    <a href="{{ route('admin.kitchen.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.kitchen.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">👨‍🍳 {{ __('Kitchen Display') }}</a>
+                    <a href="{{ route('admin.kitchen.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.kitchen.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">👨‍🍳 {{ __('Kitchen Display') }}</a>
                 @else
                     <!-- Group 1: General (Single Link) -->
                     @if(auth()->user()->hasPermission('reports.financial_view'))
-                        <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.dashboard') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">📊 {{ __('Dashboard') }}</a>
+                        <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.dashboard') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">📊 {{ __('Dashboard') }}</a>
                     @endif
 
                     <!-- Group 2: Operations [Collapsible] -->
                     @if(auth()->user()->hasPermission('pos.view') || auth()->user()->hasPermission('kitchen.view') || auth()->user()->hasPermission('tables.view'))
                         <div class="space-y-1">
-                            <button @click="activeGroup = (activeGroup === 'operations' ? '' : 'operations')" class="w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all hover:bg-slate-850/60 hover:text-slate-100 {{ (request()->routeIs('admin.pos.*') || request()->routeIs('admin.kitchen.*') || request()->routeIs('admin.tables.*')) ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
+                            <button @click="activeGroup = (activeGroup === 'operations' ? '' : 'operations')" class="w-full flex items-center justify-between gap-3 px-4 py-2 rounded-xl text-sm font-semibold transition-all hover:bg-slate-850/60 hover:text-slate-100 {{ (request()->routeIs('admin.pos.*') || request()->routeIs('admin.kitchen.*') || request()->routeIs('admin.tables.*')) ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
                                 <div class="flex items-center gap-3">
                                     <span>🍽️</span>
                                     <span>{{ __('Restaurant & POS Operations') }}</span>
@@ -331,13 +331,13 @@
                             </button>
                             <div x-show="activeGroup === 'operations'" x-cloak class="ltr:pl-6 rtl:pr-6 space-y-1 mt-1 transition-all duration-200">
                                 @if(auth()->user()->hasPermission('pos.view'))
-                                    <a href="{{ route('admin.pos.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-medium transition-all {{ request()->routeIs('admin.pos.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">💻 {{ __('POS Cashier') }}</a>
+                                    <a href="{{ route('admin.pos.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.pos.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">💻 {{ __('POS Cashier') }}</a>
                                 @endif
                                 @if(auth()->user()->hasPermission('kitchen.view'))
-                                    <a href="{{ route('admin.kitchen.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-medium transition-all {{ request()->routeIs('admin.kitchen.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">👨‍🍳 {{ __('Kitchen Display') }}</a>
+                                    <a href="{{ route('admin.kitchen.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.kitchen.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">👨‍🍳 {{ __('Kitchen Display') }}</a>
                                 @endif
                                 @if(auth()->user()->hasPermission('tables.view'))
-                                    <a href="{{ route('admin.tables.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-medium transition-all {{ request()->routeIs('admin.tables.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">🍽️ {{ __('Table Management') }}</a>
+                                    <a href="{{ route('admin.tables.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.tables.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">🍽️ {{ __('Table Management') }}</a>
                                 @endif
                             </div>
                         </div>
@@ -346,7 +346,7 @@
                     <!-- Group 3: Menu & Digital QR [Collapsible] -->
                     @if(auth()->user()->hasPermission('inventory.recipes') || auth()->user()->hasPermission('tables.view'))
                         <div class="space-y-1">
-                            <button @click="activeGroup = (activeGroup === 'menu' ? '' : 'menu')" class="w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all hover:bg-slate-850/60 hover:text-slate-100 {{ (request()->routeIs('admin.categories.*') || request()->routeIs('admin.items.*') || request()->routeIs('admin.offers.*') || request()->routeIs('admin.qr-code.*')) ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
+                            <button @click="activeGroup = (activeGroup === 'menu' ? '' : 'menu')" class="w-full flex items-center justify-between gap-3 px-4 py-2 rounded-xl text-sm font-semibold transition-all hover:bg-slate-850/60 hover:text-slate-100 {{ (request()->routeIs('admin.categories.*') || request()->routeIs('admin.items.*') || request()->routeIs('admin.offers.*') || request()->routeIs('admin.qr-code.*')) ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
                                 <div class="flex items-center gap-3">
                                     <span>📂</span>
                                     <span>{{ __('Menu & QR Management') }}</span>
@@ -357,14 +357,14 @@
                             </button>
                             <div x-show="activeGroup === 'menu'" x-cloak class="ltr:pl-6 rtl:pr-6 space-y-1 mt-1 transition-all duration-200">
                                 @if(auth()->user()->hasPermission('inventory.recipes'))
-                                    <a href="{{ route('admin.categories.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-medium transition-all {{ request()->routeIs('admin.categories.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">📁 {{ __('Categories') }}</a>
-                                    <a href="{{ route('admin.items.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-medium transition-all {{ request()->routeIs('admin.items.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">🍔 {{ __('Menu Items') }}</a>
-                                    <a href="{{ route('admin.offers.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-medium transition-all {{ request()->routeIs('admin.offers.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">🏷️ {{ __('Offers & Promo') }}</a>
+                                    <a href="{{ route('admin.categories.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.categories.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-850/45 hover:text-slate-100' }}">📁 {{ __('Categories') }}</a>
+                                    <a href="{{ route('admin.items.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.items.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-850/45 hover:text-slate-100' }}">🍔 {{ __('Menu Items') }}</a>
+                                    <a href="{{ route('admin.offers.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.offers.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-850/45 hover:text-slate-100' }}">🏷️ {{ __('Offers & Promo') }}</a>
                                 @endif
                                 @if(auth()->user()->hasPermission('tables.view'))
-                                    <a href="{{ route('admin.qr-code.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-medium transition-all {{ request()->routeIs('admin.qr-code.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">📱 {{ __('QR Code') }}</a>
+                                    <a href="{{ route('admin.qr-code.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.qr-code.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-850/45 hover:text-slate-100' }}">📱 {{ __('QR Code') }}</a>
                                 @endif
-                                <a href="{{ route('menu.index') }}" target="_blank" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 transition-all">👁️ {{ __('View QR Menu') }}</a>
+                                <a href="{{ route('menu.index') }}" target="_blank" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-850/45 transition-all">👁️ {{ __('View QR Menu') }}</a>
                             </div>
                         </div>
                     @endif
@@ -372,7 +372,7 @@
                     <!-- Group 4: Inventory & Procurement [Collapsible] -->
                     @if(auth()->user()->hasPermission('inventory.view') || auth()->user()->hasPermission('suppliers.view'))
                         <div class="space-y-1">
-                            <button @click="activeGroup = (activeGroup === 'inventory' ? '' : 'inventory')" class="w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all hover:bg-slate-855/60 hover:text-slate-100 {{ (request()->routeIs('admin.inventory.*') || request()->routeIs('admin.suppliers.*')) ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
+                            <button @click="activeGroup = (activeGroup === 'inventory' ? '' : 'inventory')" class="w-full flex items-center justify-between gap-3 px-4 py-2 rounded-xl text-sm font-semibold transition-all hover:bg-slate-855/60 hover:text-slate-100 {{ (request()->routeIs('admin.inventory.*') || request()->routeIs('admin.suppliers.*')) ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
                                 <div class="flex items-center gap-3">
                                     <span>📦</span>
                                     <span>{{ __('Inventory & Suppliers') }}</span>
@@ -383,10 +383,10 @@
                             </button>
                             <div x-show="activeGroup === 'inventory'" x-cloak class="ltr:pl-6 rtl:pr-6 space-y-1 mt-1 transition-all duration-200">
                                 @if(auth()->user()->hasPermission('inventory.view'))
-                                    <a href="{{ route('admin.inventory.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-medium transition-all {{ request()->routeIs('admin.inventory.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">📦 {{ __('Inventory & Recipes') }}</a>
+                                    <a href="{{ route('admin.inventory.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.inventory.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-850/45 hover:text-slate-100' }}">📦 {{ __('Inventory & Recipes') }}</a>
                                 @endif
                                 @if(auth()->user()->hasPermission('suppliers.view'))
-                                    <a href="{{ route('admin.suppliers.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-medium transition-all {{ request()->routeIs('admin.suppliers.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">🚚 {{ __('Purchasing & Suppliers') }}</a>
+                                    <a href="{{ route('admin.suppliers.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.suppliers.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-855/45 hover:text-slate-100' }}">🚚 {{ __('Purchasing & Suppliers') }}</a>
                                 @endif
                             </div>
                         </div>
@@ -395,7 +395,7 @@
                     <!-- Group 5: Finance & Treasury [Collapsible] -->
                     @if(auth()->user()->hasPermission('shifts.view_reports') || auth()->user()->hasPermission('reports.financial_view'))
                         <div class="space-y-1">
-                            <button @click="activeGroup = (activeGroup === 'finance' ? '' : 'finance')" class="w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all hover:bg-slate-850/60 hover:text-slate-100 {{ (request()->routeIs('admin.shifts.*') || request()->routeIs('admin.reports.*')) ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
+                            <button @click="activeGroup = (activeGroup === 'finance' ? '' : 'finance')" class="w-full flex items-center justify-between gap-3 px-4 py-2 rounded-xl text-sm font-semibold transition-all hover:bg-slate-850/60 hover:text-slate-100 {{ (request()->routeIs('admin.shifts.*') || request()->routeIs('admin.reports.*')) ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
                                 <div class="flex items-center gap-3">
                                     <span>💵</span>
                                     <span>{{ __('Finance & Accounts') }}</span>
@@ -406,10 +406,10 @@
                             </button>
                             <div x-show="activeGroup === 'finance'" x-cloak class="ltr:pl-6 rtl:pr-6 space-y-1 mt-1 transition-all duration-200">
                                 @if(auth()->user()->hasPermission('shifts.view_reports'))
-                                    <a href="{{ route('admin.shifts.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-medium transition-all {{ request()->routeIs('admin.shifts.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">💵 {{ __('Shifts & Expenses') }}</a>
+                                    <a href="{{ route('admin.shifts.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.shifts.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-850/45 hover:text-slate-100' }}">💵 {{ __('Shifts & Expenses') }}</a>
                                 @endif
                                 @if(auth()->user()->hasPermission('reports.financial_view'))
-                                     <a href="{{ route('admin.reports.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-medium transition-all {{ request()->routeIs('admin.reports.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">📊 {{ __('Financial Reports & Accounting') }}</a>
+                                     <a href="{{ route('admin.reports.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.reports.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-850/45 hover:text-slate-100' }}">📊 {{ __('Financial Reports & Accounting') }}</a>
                                 @endif
                             </div>
                         </div>
@@ -418,7 +418,7 @@
                     <!-- Group 6: CRM & Staff [Collapsible] -->
                     @if(auth()->user()->hasPermission('crm.view') || auth()->user()->hasPermission('users.manage'))
                         <div class="space-y-1">
-                            <button @click="activeGroup = (activeGroup === 'crm' ? '' : 'crm')" class="w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all hover:bg-slate-850/60 hover:text-slate-100 {{ (request()->routeIs('admin.crm.*') || request()->routeIs('admin.users.*')) ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
+                            <button @click="activeGroup = (activeGroup === 'crm' ? '' : 'crm')" class="w-full flex items-center justify-between gap-3 px-4 py-2 rounded-xl text-sm font-semibold transition-all hover:bg-slate-850/60 hover:text-slate-100 {{ (request()->routeIs('admin.crm.*') || request()->routeIs('admin.users.*')) ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
                                 <div class="flex items-center gap-3">
                                     <span>👥</span>
                                     <span>{{ __('Customers & Staff') }}</span>
@@ -429,10 +429,10 @@
                             </button>
                             <div x-show="activeGroup === 'crm'" x-cloak class="ltr:pl-6 rtl:pr-6 space-y-1 mt-1 transition-all duration-200">
                                 @if(auth()->user()->hasPermission('crm.view'))
-                                    <a href="{{ route('admin.crm.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-medium transition-all {{ request()->routeIs('admin.crm.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">👥 {{ __('Customer CRM') }}</a>
+                                    <a href="{{ route('admin.crm.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.crm.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-850/45 hover:text-slate-100' }}">👥 {{ __('Customer CRM') }}</a>
                                 @endif
                                 @if(auth()->user()->hasPermission('users.manage'))
-                                    <a href="{{ route('admin.users.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-medium transition-all {{ request()->routeIs('admin.users.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">🔐 {{ __('Staff & Roles') }}</a>
+                                    <a href="{{ route('admin.users.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.users.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-850/45 hover:text-slate-100' }}">🔐 {{ __('Staff & Roles') }}</a>
                                 @endif
                             </div>
                         </div>
@@ -440,7 +440,7 @@
 
                     <!-- Group 7: System Settings (Single Link) -->
                     @if(auth()->user()->hasPermission('users.manage'))
-                        <a href="{{ route('admin.settings.edit') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all {{ request()->routeIs('admin.settings.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">⚙️ {{ __('Settings') }}</a>
+                        <a href="{{ route('admin.settings.edit') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.settings.*') ? 'bg-amber-500 text-slate-900' : 'text-slate-400 hover:bg-slate-800' }}">⚙️ {{ __('Settings') }}</a>
                     @endif
                 @endif
             </nav>
