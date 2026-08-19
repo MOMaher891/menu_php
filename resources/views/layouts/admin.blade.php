@@ -82,7 +82,7 @@
                     @else
                         🍔
                     @endif
-                    <span x-show="sidebarExpanded" x-cloak class="transition-all duration-200 whitespace-nowrap">{{ $settings['site_name'] ?? 'Gourmet QR' }}</span>
+                    <span x-show="sidebarExpanded" x-cloak class="transition-all duration-200 whitespace-nowrap">{{ auth()->user()->name ?? 'Admin' }}</span>
                 </a>
                 
                 <button @click="toggleSidebarExpanded()" class="text-slate-400 hover:text-amber-400 transition-colors p-1.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/50 shadow-sm flex items-center justify-center">
@@ -368,7 +368,7 @@
                     @if(!empty($settings['site_logo']))
                         <img src="{{ asset('storage/' . $settings['site_logo']) }}" class="w-6 h-6 rounded-full object-cover" alt="{{ __('Logo') }}">
                     @endif
-                    {{ $settings['site_name'] ?? 'Gourmet QR' }}
+                    {{ auth()->user()->name ?? 'Admin' }}
                 </a>
                 <button @click="sidebarOpen = false" class="text-slate-400 hover:text-slate-100">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">

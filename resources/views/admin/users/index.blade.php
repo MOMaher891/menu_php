@@ -322,7 +322,6 @@
                                         >
                                         <div>
                                             <div class="font-semibold">{{ __($perm->name) }}</div>
-                                            <div class="text-[10px] text-slate-500 font-mono">{{ $perm->slug }}</div>
                                         </div>
                                     </label>
                                 @endforeach
@@ -372,7 +371,6 @@
                                         >
                                         <div>
                                             <div class="font-semibold">{{ __($perm->name) }}</div>
-                                            <div class="text-[10px] text-slate-500 font-mono">{{ $perm->slug }}</div>
                                         </div>
                                     </label>
                                 @endforeach

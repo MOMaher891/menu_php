@@ -133,7 +133,7 @@
                         <th class="px-6 py-4 text-start">{{ __('Timestamp') }}</th>
                         <th class="px-6 py-4 text-start">{{ __('Title / Description') }}</th>
                         <th class="px-6 py-4 text-start">{{ __('Category') }}</th>
-                        <th class="px-6 py-4 text-start">{{ __('Amount') }}</th>
+                        <th class="px-6 py-4 text-start">{{ __('Expense Amount') }}</th>
                         <th class="px-6 py-4 text-start">{{ __('Shift ID') }}</th>
                         <th class="px-6 py-4 text-start">{{ __('Logged By') }}</th>
                     </tr>
@@ -144,7 +144,7 @@
                             <td class="px-6 py-4 text-slate-400 font-mono">{{ $exp->created_at->format('Y-m-d H:i') }}</td>
                             <td class="px-6 py-4 font-bold text-slate-100">{{ $exp->title }}</td>
                             <td class="px-6 py-4">
-                                <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-bold">{{ $exp->category }}</span>
+                                <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-bold">{{ __($exp->category) }}</span>
                             </td>
                             <td class="px-6 py-4 font-extrabold text-rose-400">${{ number_format($exp->amount, 2) }}</td>
                             <td class="px-6 py-4 text-amber-400 font-mono">#{{ $exp->shift_id ?? 'N/A' }}</td>
@@ -233,7 +233,7 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Amount') }} ({{ __('EGP') }})</label>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Expense Amount') }} ({{ __('EGP') }})</label>
                         <input type="number" step="0.01" name="amount" required placeholder="0.00" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
                     </div>
                 </div>
