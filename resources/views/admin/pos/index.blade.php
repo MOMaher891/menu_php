@@ -36,7 +36,7 @@
         </div>
 
         <!-- Touchscreen Item Grid -->
-        <div class="flex-grow overflow-y-auto grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 pr-1">
+        <div class="flex-grow overflow-y-auto grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 pr-1 content-start">
             <template x-for="item in filteredItems()" :key="item.id">
                 <button 
                     @click="handleItemClick(item)"
@@ -46,24 +46,29 @@
                         <img :src="'/storage/' + item.image" class="w-full h-24 object-cover rounded-xl mb-2 group-hover:scale-105 transition-transform" alt="{{ __('Item') }}">
                     </template>
                     <template x-if="!item.image">
-                        <div class="w-full h-20 rounded-xl bg-slate-800/50 flex items-center justify-center text-2xl mb-2">🍔</div>
+                        <div class="w-full h-24 rounded-xl bg-slate-800/50 flex items-center justify-center text-2xl mb-2">🍔</div>
                     </template>
 
                     <div>
-                        <span class="block font-bold text-xs text-slate-100 line-clamp-1" x-text="getItemName(item)"></span>
-                        <div class="flex items-center justify-between mt-0.5">
-                            <span class="text-[10px] text-slate-400 font-mono" x-text="parseFloat(item.price).toFixed(2) + ' {{ __('EGP') }}'"></span>
+                        <span class="block font-bold text-sm text-slate-100 line-clamp-1 mb-1" x-text="getItemName(item)"></span>
+                        <div class="flex items-center justify-between mt-1">
+                            <div class="flex items-center gap-1">
+                                <template x-if="item.has_discount">
+                                    <span class="text-[10px] line-through text-slate-500 font-mono" x-text="parseFloat(item.price).toFixed(2)"></span>
+                                </template>
+                                <span class="text-xs font-bold text-amber-400 font-mono" x-text="(item.final_price ? parseFloat(item.final_price) : parseFloat(item.price)).toFixed(2) + ' {{ __('EGP') }}'"></span>
+                            </div>
                             <template x-if="hasOptions(item)">
-                                <span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30">
+                                <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30">
                                     {{ __('Options') }} ✨
                                 </span>
                             </template>
                         </div>
                     </div>
 
-                    <div class="mt-2 flex items-center justify-between">
-                        <span class="text-[10px] font-bold text-amber-400 group-hover:underline">+ {{ __('Add') }}</span>
-                        <span class="text-xs">🛒</span>
+                    <div class="mt-3 flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-300 group-hover:text-amber-400 transition-colors">+ {{ __('Add') }}</span>
+                        <span class="text-sm">🛒</span>
                     </div>
                 </button>
             </template>
@@ -213,7 +218,7 @@
             <div class="flex items-start justify-between border-b border-slate-800 pb-3">
                 <div>
                     <h3 class="text-base font-extrabold text-slate-100" x-text="modalItem ? getItemName(modalItem) : ''"></h3>
-                    <p class="text-xs text-amber-400 font-mono mt-0.5" x-text="'{{ __('Base Price:') }} ' + (modalItem ? parseFloat(modalItem.price).toFixed(2) : '0.00') + ' {{ __('EGP') }}'"></p>
+                    <p class="text-xs text-amber-400 font-mono mt-0.5" x-text="'{{ __('Base Price:') }} ' + (modalItem ? (modalItem.final_price ? parseFloat(modalItem.final_price) : parseFloat(modalItem.price)).toFixed(2) : '0.00') + ' {{ __('EGP') }}'"></p>
                 </div>
                 <button @click="optionsModal = false" class="text-slate-400 hover:text-slate-100 text-lg font-bold">✕</button>
             </div>
@@ -231,7 +236,7 @@
                                 :class="selectedSize === sz ? 'bg-amber-500/20 border-amber-500 text-amber-300' : 'bg-slate-900/60 border-slate-800 text-slate-300 hover:border-slate-700'"
                             >
                                 <span class="text-xs font-bold" x-text="getOptionLabel(sz)"></span>
-                                <span class="text-[11px] text-amber-400 font-mono mt-1" x-text="parseFloat(sz.price).toFixed(2) + ' {{ __('EGP') }}'"></span>
+                                <span class="text-[11px] text-amber-400 font-mono mt-1" x-text="'+' + parseFloat(sz.price).toFixed(2) + ' {{ __('EGP') }}'"></span>
                             </button>
                         </template>
                     </div>
@@ -373,9 +378,10 @@ function posApp() {
 
         calculateModalTotalPrice() {
             if (!this.modalItem) return 0;
-            let price = this.selectedSize ? parseFloat(this.selectedSize.price) : parseFloat(this.modalItem.price);
+            let basePrice = parseFloat(this.modalItem.final_price || this.modalItem.price);
+            let sizePrice = this.selectedSize ? parseFloat(this.selectedSize.price) : 0;
             let extrasTotal = this.selectedExtras.reduce((sum, e) => sum + parseFloat(e.price || 0), 0);
-            return price + extrasTotal;
+            return basePrice + sizePrice + extrasTotal;
         },
 
         confirmAddCustomizedItem() {
@@ -412,7 +418,7 @@ function posApp() {
                 this.cart.push({
                     item_id: item.id,
                     name: this.getItemName(item),
-                    price: parseFloat(item.price),
+                    price: parseFloat(item.final_price || item.price),
                     quantity: 1,
                     size: null,
                     modifiers: []

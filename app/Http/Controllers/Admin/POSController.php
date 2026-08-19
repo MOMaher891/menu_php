@@ -21,10 +21,10 @@ class POSController extends Controller
     public function index()
     {
         $categories = Category::with(['items' => function ($q) {
-            $q->where('is_available', true);
+            $q->where('is_available', true)->with('offers');
         }])->get();
 
-        $allActiveItems = Item::where('is_available', true)->get();
+        $allActiveItems = Item::with('offers')->where('is_available', true)->get();
         $floors = Floor::with('tables')->get();
         $customers = Customer::orderBy('name')->get();
         
