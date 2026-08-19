@@ -708,5 +708,15 @@
     "Menu & QR Management": "إدارة المنيو والـ QR",
     "Inventory & Suppliers": "المخازن والموردين",
     "Finance & Accounts": "المالية والحسابات",
-    "Customers & Staff": "العملاء والموظفون"
+    "Customers & Staff": "العملاء والموظفون",
+    "Profile": "الملف الشخصي",
+    "Edit Profile": "تعديل الملف الشخصي",
+    "Current Password": "كلمة المرور الحالية",
+    "New Password": "كلمة المرور الجديدة",
+    "Confirm New Password": "تأكيد كلمة المرور الجديدة",
+    "Profile updated successfully": "تم تحديث الملف الشخصي بنجاح",
+    "Update your personal information and password": "تحديث معلوماتك الشخصية وكلمة المرور",
+    "Personal Details": "البيانات الشخصية",
+    "Update Password": "تحديث كلمة المرور",
+    "Saving...": "جاري الحفظ..."
 }

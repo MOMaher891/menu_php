@@ -75,14 +75,14 @@
     <!-- Sidebar for Desktop -->
     <aside class="w-64 fixed inset-y-0 ltr:left-0 rtl:right-0 z-30 hidden md:flex flex-col sidebar-glass">
         <div class="p-6 border-b border-slate-800 flex items-center justify-between">
-            <span class="text-md font-extrabold bg-gradient-to-r from-amber-400 to-amber-200 bg-clip-text text-transparent flex items-center gap-2">
+            <a href="{{ route('admin.dashboard') }}" class="text-md font-extrabold bg-gradient-to-r from-amber-400 to-amber-200 bg-clip-text text-transparent flex items-center gap-2 hover:opacity-90 transition-opacity">
                 @if(!empty($settings['site_logo']))
                     <img src="{{ asset('storage/' . $settings['site_logo']) }}" class="w-8 h-8 rounded-full object-cover shadow border border-amber-500/20" alt="{{ __('Logo') }}">
                 @else
                     🍔
                 @endif
                 {{ $settings['site_name'] ?? 'Gourmet QR' }}
-            </span>
+            </a>
             <div class="text-[9px] uppercase font-bold text-slate-400 tracking-wider bg-slate-800/80 px-2 py-0.5 rounded border border-slate-700/50">
                 @if(auth()->user()->role === 'admin')
                     👑 {{ __('Super Admin') }}
@@ -273,7 +273,9 @@
 
         <div class="p-4 border-t border-slate-800 space-y-3">
             <div class="flex items-center justify-between">
-                <span class="text-xs text-slate-400 truncate">{{ auth()->user()->name ?? 'Admin' }}</span>
+                <a href="{{ route('admin.profile.edit') }}" class="text-xs text-slate-400 hover:text-amber-400 transition-colors truncate flex items-center gap-1">
+                    👤 {{ auth()->user()->name ?? 'Admin' }}
+                </a>
                 @if(app()->getLocale() == 'ar')
                     <a href="{{ route('lang.switch', 'en') }}" class="text-[10px] font-bold py-1 px-2 rounded bg-slate-800 hover:bg-slate-700 text-amber-400">{{ __('EN') }}</a>
                 @else
@@ -294,12 +296,12 @@
         <div @click="sidebarOpen = false" class="fixed inset-0 bg-black/60 backdrop-blur-sm"></div>
         <aside class="w-64 fixed inset-y-0 ltr:left-0 rtl:right-0 z-50 flex flex-col bg-slate-900 ltr:border-r rtl:border-l border-slate-800 p-6 shadow-2xl">
             <div class="flex items-center justify-between pb-6 border-b border-slate-800">
-                <span class="text-md font-extrabold bg-gradient-to-r from-amber-400 to-amber-200 bg-clip-text text-transparent flex items-center gap-2">
+                <a href="{{ route('admin.dashboard') }}" class="text-md font-extrabold bg-gradient-to-r from-amber-400 to-amber-200 bg-clip-text text-transparent flex items-center gap-2 hover:opacity-90 transition-opacity">
                     @if(!empty($settings['site_logo']))
                         <img src="{{ asset('storage/' . $settings['site_logo']) }}" class="w-6 h-6 rounded-full object-cover" alt="{{ __('Logo') }}">
                     @endif
                     {{ $settings['site_name'] ?? 'Gourmet QR' }}
-                </span>
+                </a>
                 <button @click="sidebarOpen = false" class="text-slate-400 hover:text-slate-100">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -444,7 +446,9 @@
             </nav>
             <div class="border-t border-slate-800 pt-4 space-y-3">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs text-slate-400 truncate">{{ auth()->user()->name ?? 'Admin' }}</span>
+                    <a href="{{ route('admin.profile.edit') }}" class="text-xs text-slate-400 hover:text-amber-400 transition-colors truncate flex items-center gap-1">
+                        👤 {{ auth()->user()->name ?? 'Admin' }}
+                    </a>
                     @if(app()->getLocale() == 'ar')
                         <a href="{{ route('lang.switch', 'en') }}" class="text-[10px] font-bold py-1 px-2 rounded bg-slate-800 text-amber-400">{{ __('EN') }}</a>
                     @else
@@ -509,7 +513,9 @@
                 </div>
 
                 <div class="hidden sm:flex items-center gap-2 border-l rtl:border-r ltr:border-l border-slate-800 pl-3 rtl:pr-3">
-                    <span class="text-xs font-bold text-slate-300">{{ auth()->user()->name ?? 'Admin' }}</span>
+                    <a href="{{ route('admin.profile.edit') }}" class="text-xs font-bold text-slate-300 hover:text-amber-400 transition-colors flex items-center gap-1">
+                        👤 {{ auth()->user()->name ?? 'Admin' }}
+                    </a>
                 </div>
             </div>
         </header>

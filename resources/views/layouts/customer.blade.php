@@ -71,7 +71,7 @@
         
         <!-- Header -->
         <header class="sticky top-0 z-40 glass shadow-md px-4 py-3 flex items-center justify-between">
-            <div class="flex items-center gap-2">
+            <a href="{{ route('customer.menu') }}" class="flex items-center gap-2 hover:opacity-90 transition-opacity">
                 @if(!empty($settings['site_logo']))
                     <img src="{{ asset('storage/' . $settings['site_logo']) }}" class="w-10 h-10 rounded-full object-cover shadow border border-amber-500/20" alt="{{ __('Logo') }}">
                 @else
@@ -80,10 +80,10 @@
                     </div>
                 @endif
                 <div>
-                    <h1 class="text-md font-bold tracking-tight bg-gradient-to-r from-amber-400 to-primary-300 bg-clip-text text-transparent">{{ $settings['site_name'] ?? 'Gourmet QR' }}</h1>
+                    <h1 class="text-md font-bold tracking-tight bg-gradient-to-r from-amber-400 to-primary-300 bg-clip-text text-transparent">{{ $settings['site_name'] ?? config('app.name', 'Gourmet') }} 🍔</h1>
                     <p class="text-[10px] text-slate-400 font-light">{{ __('Digital Culinary Menu') }}</p>
                 </div>
-            </div>
+            </a>
             
             <div class="flex items-center gap-2.5">
                 @if(request()->routeIs('menu.index'))

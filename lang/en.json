@@ -676,5 +676,15 @@
     "Menu & QR Management": "Menu & QR Management",
     "Inventory & Suppliers": "Inventory & Suppliers",
     "Finance & Accounts": "Finance & Accounts",
-    "Customers & Staff": "Customers & Staff"
+    "Customers & Staff": "Customers & Staff",
+    "Profile": "Profile",
+    "Edit Profile": "Edit Profile",
+    "Current Password": "Current Password",
+    "New Password": "New Password",
+    "Confirm New Password": "Confirm New Password",
+    "Profile updated successfully": "Profile updated successfully",
+    "Update your personal information and password": "Update your personal information and password",
+    "Personal Details": "Personal Details",
+    "Update Password": "Update Password",
+    "Saving...": "Saving..."
 }
