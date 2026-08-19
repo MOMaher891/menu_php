@@ -36,7 +36,7 @@
         </div>
 
         <!-- Touchscreen Item Grid -->
-        <div class="flex-grow overflow-y-auto grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 pr-1">
+        <div class="flex-grow overflow-y-auto grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 pr-1 content-start">
             <template x-for="item in filteredItems()" :key="item.id">
                 <button 
                     @click="handleItemClick(item)"
@@ -46,24 +46,29 @@
                         <img :src="'/storage/' + item.image" class="w-full h-24 object-cover rounded-xl mb-2 group-hover:scale-105 transition-transform" alt="{{ __('Item') }}">
                     </template>
                     <template x-if="!item.image">
-                        <div class="w-full h-20 rounded-xl bg-slate-800/50 flex items-center justify-center text-2xl mb-2">🍔</div>
+                        <div class="w-full h-24 rounded-xl bg-slate-800/50 flex items-center justify-center text-2xl mb-2">🍔</div>
                     </template>
 
                     <div>
-                        <span class="block font-bold text-xs text-slate-100 line-clamp-1" x-text="getItemName(item)"></span>
-                        <div class="flex items-center justify-between mt-0.5">
-                            <span class="text-[10px] text-slate-400 font-mono" x-text="parseFloat(item.price).toFixed(2) + ' {{ __('EGP') }}'"></span>
+                        <span class="block font-bold text-sm text-slate-100 line-clamp-1 mb-1" x-text="getItemName(item)"></span>
+                        <div class="flex items-center justify-between mt-1">
+                            <div class="flex items-center gap-1">
+                                <template x-if="item.has_discount">
+                                    <span class="text-[10px] line-through text-slate-500 font-mono" x-text="parseFloat(item.price).toFixed(2)"></span>
+                                </template>
+                                <span class="text-xs font-bold text-amber-400 font-mono" x-text="(item.final_price ? parseFloat(item.final_price) : parseFloat(item.price)).toFixed(2) + ' {{ __('EGP') }}'"></span>
+                            </div>
                             <template x-if="hasOptions(item)">
-                                <span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30">
+                                <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30">
                                     {{ __('Options') }} ✨
                                 </span>
                             </template>
                         </div>
                     </div>
 
-                    <div class="mt-2 flex items-center justify-between">
-                        <span class="text-[10px] font-bold text-amber-400 group-hover:underline">+ {{ __('Add') }}</span>
-                        <span class="text-xs">🛒</span>
+                    <div class="mt-3 flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-300 group-hover:text-amber-400 transition-colors">+ {{ __('Add') }}</span>
+                        <span class="text-sm">🛒</span>
                     </div>
                 </button>
             </template>
@@ -88,8 +93,33 @@
 
         <!-- Conditional Context: Table / Customer -->
         <div class="space-y-2 text-xs">
-            <template x-if="orderType === 'dine_in'">
+            <!-- Customer Search (Always Visible) -->
+            <div class="space-y-2">
                 <div>
+                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">{{ __('Customer Phone (Optional)') }}</label>
+                    <input type="text" x-model="customerPhoneInput" @input="searchCustomer" placeholder="{{ __('Search or add phone...') }}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                </div>
+                
+                <template x-if="customerPhoneInput && !customerFound">
+                    <div class="mt-2 animate-fade-in">
+                        <label class="block text-[11px] font-semibold text-amber-400 mb-1">✨ {{ __('New Customer Name') }}</label>
+                        <input type="text" x-model="customerNameInput" placeholder="{{ __('Enter customer name...') }}" class="w-full bg-slate-900 border border-amber-500/50 rounded-xl px-3 py-2 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500 shadow-[0_0_10px_rgba(245,158,11,0.1)]">
+                    </div>
+                </template>
+                
+                <template x-if="customerFound">
+                    <div class="mt-2 p-2 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center gap-2 animate-fade-in">
+                        <div class="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400 text-lg">👤</div>
+                        <div>
+                            <span class="text-xs text-emerald-400 font-bold block" x-text="customerFound.name"></span>
+                            <span class="text-[10px] text-slate-400 block">{{ __('Existing Customer') }}</span>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <template x-if="orderType === 'dine_in'">
+                <div class="mt-2">
                     <label class="block text-[11px] font-semibold text-slate-400 mb-1">{{ __('Select Dining Table') }}</label>
                     <select x-model="selectedTableId" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-slate-100">
                         <option value="">-- {{ __('Choose Table') }} --</option>
@@ -104,22 +134,10 @@
                 </div>
             </template>
 
-            <template x-if="orderType === 'delivery' || orderType === 'takeaway'">
-                <div class="space-y-2">
-                    <div>
-                        <label class="block text-[11px] font-semibold text-slate-400 mb-1">{{ __('Customer (Optional)') }}</label>
-                        <select x-model="selectedCustomerId" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-slate-100">
-                            <option value="">-- {{ __('Guest Customer') }} --</option>
-                            @foreach($customers as $c)
-                                <option value="{{ $c->id }}">{{ $c->name }} ({{ $c->phone }})</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <template x-if="orderType === 'delivery'">
-                        <div>
-                            <input type="text" x-model="deliveryAddress" placeholder="{{ __('Delivery Address...') }}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 placeholder-slate-500">
-                        </div>
-                    </template>
+            <template x-if="orderType === 'delivery'">
+                <div class="mt-2">
+                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">{{ __('Delivery Address') }}</label>
+                    <input type="text" x-model="deliveryAddress" placeholder="{{ __('Delivery Address...') }}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 placeholder-slate-500">
                 </div>
             </template>
         </div>
@@ -201,7 +219,7 @@
                 class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 transition-all flex items-center justify-center gap-2"
             >
                 <span x-show="!submitting">⚡ {{ __('Place Order & Send to Kitchen') }}</span>
-                <span x-show="submitting" class="animate-spin">⏳ {{ __('Submitting...') }}</span>
+                <span x-show="submitting">⏳ {{ __('Submitting...') }}</span>
             </button>
         </div>
     </div>
@@ -213,7 +231,7 @@
             <div class="flex items-start justify-between border-b border-slate-800 pb-3">
                 <div>
                     <h3 class="text-base font-extrabold text-slate-100" x-text="modalItem ? getItemName(modalItem) : ''"></h3>
-                    <p class="text-xs text-amber-400 font-mono mt-0.5" x-text="'{{ __('Base Price:') }} ' + (modalItem ? parseFloat(modalItem.price).toFixed(2) : '0.00') + ' {{ __('EGP') }}'"></p>
+                    <p class="text-xs text-amber-400 font-mono mt-0.5" x-text="'{{ __('Base Price:') }} ' + (modalItem ? (modalItem.final_price ? parseFloat(modalItem.final_price) : parseFloat(modalItem.price)).toFixed(2) : '0.00') + ' {{ __('EGP') }}'"></p>
                 </div>
                 <button @click="optionsModal = false" class="text-slate-400 hover:text-slate-100 text-lg font-bold">✕</button>
             </div>
@@ -231,7 +249,7 @@
                                 :class="selectedSize === sz ? 'bg-amber-500/20 border-amber-500 text-amber-300' : 'bg-slate-900/60 border-slate-800 text-slate-300 hover:border-slate-700'"
                             >
                                 <span class="text-xs font-bold" x-text="getOptionLabel(sz)"></span>
-                                <span class="text-[11px] text-amber-400 font-mono mt-1" x-text="parseFloat(sz.price).toFixed(2) + ' {{ __('EGP') }}'"></span>
+                                <span class="text-[11px] text-amber-400 font-mono mt-1" x-text="'+' + parseFloat(sz.price).toFixed(2) + ' {{ __('EGP') }}'"></span>
                             </button>
                         </template>
                     </div>
@@ -287,16 +305,34 @@ function posApp() {
     return {
         categories: @json($categories),
         allItems: @json($allActiveItems),
+        customers: @json($customers),
         selectedCategory: null,
         searchQuery: '',
         cart: [],
         orderType: 'dine_in',
         selectedTableId: '',
         selectedCustomerId: '',
+        customerPhoneInput: '',
+        customerNameInput: '',
+        customerFound: null,
         deliveryAddress: '',
         orderNotes: '',
         paymentMethod: 'Cash',
         submitting: false,
+
+        searchCustomer() {
+            if (!this.customerPhoneInput || !this.customerPhoneInput.trim()) {
+                this.customerFound = null;
+                this.selectedCustomerId = '';
+                return;
+            }
+            this.customerFound = this.customers.find(c => c.phone === this.customerPhoneInput.trim());
+            if (this.customerFound) {
+                this.selectedCustomerId = this.customerFound.id;
+            } else {
+                this.selectedCustomerId = '';
+            }
+        },
 
         // Options Modal State
         optionsModal: false,
@@ -373,9 +409,10 @@ function posApp() {
 
         calculateModalTotalPrice() {
             if (!this.modalItem) return 0;
-            let price = this.selectedSize ? parseFloat(this.selectedSize.price) : parseFloat(this.modalItem.price);
+            let basePrice = parseFloat(this.modalItem.final_price || this.modalItem.price);
+            let sizePrice = this.selectedSize ? parseFloat(this.selectedSize.price) : 0;
             let extrasTotal = this.selectedExtras.reduce((sum, e) => sum + parseFloat(e.price || 0), 0);
-            return price + extrasTotal;
+            return basePrice + sizePrice + extrasTotal;
         },
 
         confirmAddCustomizedItem() {
@@ -412,7 +449,7 @@ function posApp() {
                 this.cart.push({
                     item_id: item.id,
                     name: this.getItemName(item),
-                    price: parseFloat(item.price),
+                    price: parseFloat(item.final_price || item.price),
                     quantity: 1,
                     size: null,
                     modifiers: []
@@ -454,6 +491,8 @@ function posApp() {
                     body: JSON.stringify({
                         type: this.orderType,
                         customer_id: this.selectedCustomerId || null,
+                        customer_phone: this.customerPhoneInput || null,
+                        customer_name: this.customerNameInput || null,
                         table_id: this.selectedTableId || null,
                         delivery_address: this.deliveryAddress || null,
                         special_instructions: this.orderNotes || null,
@@ -470,6 +509,14 @@ function posApp() {
                     this.selectedTableId = '';
                     this.deliveryAddress = '';
                     this.orderNotes = '';
+                    this.customerPhoneInput = '';
+                    this.customerNameInput = '';
+                    this.customerFound = null;
+                    this.selectedCustomerId = '';
+                    
+                    if (data.customer && !this.customers.find(c => c.id === data.customer.id)) {
+                        this.customers.push(data.customer);
+                    }
                 } else {
                     alert('⚠️ Error: ' + (data.message || 'Could not complete order'));
                 }

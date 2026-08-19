@@ -21,10 +21,10 @@ class POSController extends Controller
     public function index()
     {
         $categories = Category::with(['items' => function ($q) {
-            $q->where('is_available', true);
+            $q->where('is_available', true)->with('offers');
         }])->get();
 
-        $allActiveItems = Item::where('is_available', true)->get();
+        $allActiveItems = Item::with('offers')->where('is_available', true)->get();
         $floors = Floor::with('tables')->get();
         $customers = Customer::orderBy('name')->get();
         
@@ -46,6 +46,8 @@ class POSController extends Controller
         $validated = $request->validate([
             'type' => 'required|in:dine_in,takeaway,delivery',
             'customer_id' => 'nullable|exists:customers,id',
+            'customer_phone' => 'nullable|string',
+            'customer_name' => 'nullable|string',
             'table_id' => 'nullable|exists:tables,id',
             'delivery_address' => 'nullable|string',
             'assigned_driver' => 'nullable|string',
@@ -63,7 +65,20 @@ class POSController extends Controller
             'items.*.modifiers' => 'nullable|array',
         ]);
 
-        DB::transaction(function () use ($validated, $request, &$order) {
+        $createdCustomer = null;
+
+        DB::transaction(function () use ($validated, $request, &$order, &$createdCustomer) {
+            $customerId = $validated['customer_id'] ?? null;
+            
+            if (!$customerId && !empty($validated['customer_phone']) && !empty($validated['customer_name'])) {
+                $customer = Customer::firstOrCreate(
+                    ['phone' => $validated['customer_phone']],
+                    ['name' => $validated['customer_name']]
+                );
+                $customerId = $customer->id;
+                $createdCustomer = $customer;
+            }
+
             $subtotal = 0;
             foreach ($validated['items'] as $itemData) {
                 $subtotal += ($itemData['price'] * $itemData['quantity']);
@@ -86,7 +101,7 @@ class POSController extends Controller
             }
 
             $order = Order::create([
-                'customer_id' => !empty($validated['customer_id']) ? $validated['customer_id'] : null,
+                'customer_id' => $customerId,
                 'type' => $validated['type'],
                 'status' => 'in_kitchen',
                 'total_amount' => $totalAmount,
@@ -144,7 +159,8 @@ class POSController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => __('Order #') . $order->id . __(' completed successfully!'),
-                'order' => $order
+                'order' => $order,
+                'customer' => $createdCustomer
             ]);
         }
 

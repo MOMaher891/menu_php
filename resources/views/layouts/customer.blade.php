@@ -71,7 +71,7 @@
         
         <!-- Header -->
         <header class="sticky top-0 z-40 glass shadow-md px-4 py-3 flex items-center justify-between">
-            <a href="{{ route('customer.menu') }}" class="flex items-center gap-2 hover:opacity-90 transition-opacity">
+            <a href="{{ route('menu.index') }}" class="flex items-center gap-2 hover:opacity-90 transition-opacity">
                 @if(!empty($settings['site_logo']))
                     <img src="{{ asset('storage/' . $settings['site_logo']) }}" class="w-10 h-10 rounded-full object-cover shadow border border-amber-500/20" alt="{{ __('Logo') }}">
                 @else

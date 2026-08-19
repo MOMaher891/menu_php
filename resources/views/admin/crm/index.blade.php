@@ -144,9 +144,9 @@
         <template x-for="order in allOrders" :key="order.id">
             <div class="card-glass rounded-xl overflow-hidden border border-slate-800 hover:border-slate-700/60 transition-all">
                 <!-- Accordion Header -->
-                <button 
+                <div 
                     @click="toggleOrder(order.id)"
-                    class="w-full p-4 flex flex-col lg:flex-row lg:items-center justify-between text-left gap-4 hover:bg-slate-800/20 transition-colors"
+                    class="w-full p-4 flex flex-col lg:flex-row lg:items-center justify-between text-left gap-4 hover:bg-slate-800/20 transition-colors cursor-pointer"
                 >
                     <!-- Order Info -->
                     <div class="flex items-center gap-3">
@@ -169,17 +169,16 @@
                     </div>
 
                     <!-- Customer Info Action -->
-                    <div @click.stop="" class="flex items-center gap-3 bg-slate-900/40 py-2 px-3 rounded-xl border border-slate-850 min-w-[220px]">
-                        <div class="w-7 h-7 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center font-bold text-[10px] text-amber-400">
+                    <div @click.stop="order.customer ? selectCustomer(order.customer) : null" class="flex items-center gap-3 bg-slate-900/40 py-2 px-3 rounded-xl border border-slate-850 min-w-[220px] cursor-pointer hover:bg-slate-800/80 hover:border-slate-700 transition-all group">
+                        <div class="w-7 h-7 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center font-bold text-[10px] text-amber-400 group-hover:bg-slate-700 transition-colors">
                             <span x-text="getInitials(order.customer ? order.customer.name : '')"></span>
                         </div>
                         <div class="flex-grow ltr:text-left rtl:text-right">
-                            <span class="block text-xs font-semibold text-slate-300" x-text="order.customer ? order.customer.name : 'Unknown'"></span>
+                            <span class="block text-xs font-semibold text-slate-300 group-hover:text-amber-400 transition-colors" x-text="order.customer ? order.customer.name : 'Unknown'"></span>
                             <span class="block text-[10px] text-slate-400" x-text="order.customer ? order.customer.phone : ''"></span>
                         </div>
                         <button 
-                            @click.stop="selectCustomer(order.customer)" 
-                            class="text-[10px] px-2 py-1 rounded bg-amber-500/15 text-amber-400 border border-amber-500/25 hover:bg-amber-500 hover:text-slate-950 transition-all font-bold"
+                            class="text-[10px] px-2 py-1 rounded bg-amber-500/15 text-amber-400 border border-amber-500/25 group-hover:bg-amber-500 group-hover:text-slate-950 transition-all font-bold"
                             title="{{ __('View Customer CRM Profile') }}"
                         >
                             👤 360°
@@ -217,7 +216,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                         </svg>
                     </div>
-                </button>
+                </div>
 
                 <!-- Accordion Content -->
                 <div 
@@ -303,7 +302,7 @@
                                                     <span class="text-slate-400">{{ __('Extras') }}:</span>
                                                     <ul class="list-disc list-inside pl-1 space-y-0.5">
                                                         <template x-for="mod in item.modifiers">
-                                                            <li x-text="mod.name + ' (+' + formatCurrency(mod.price) + ')'"></li>
+                                                            <li x-text="typeof mod === 'object' ? ((mod.name ? (mod.name.ar || mod.name.en || mod.name) : JSON.stringify(mod)) + ' (+' + formatCurrency(mod.price) + ')') : mod"></li>
                                                         </template>
                                                     </ul>
                                                 </div>
@@ -663,7 +662,7 @@
                                                             <span class="text-slate-400">{{ __('Extras') }}:</span>
                                                             <ul class="list-disc list-inside pl-1 space-y-0.5">
                                                                 <template x-for="mod in item.modifiers">
-                                                                    <li x-text="mod.name + ' (+' + formatCurrency(mod.price) + ')'"></li>
+                                                                    <li x-text="typeof mod === 'object' ? ((mod.name ? (mod.name.ar || mod.name.en || mod.name) : JSON.stringify(mod)) + ' (+' + formatCurrency(mod.price) + ')') : mod"></li>
                                                                 </template>
                                                             </ul>
                                                         </div>
@@ -904,8 +903,18 @@
 
                 if (!customer.kpis) {
                     this.searching = true;
-                    fetch('{{ url("admin/crm/customer") }}/' + customer.id)
-                        .then(response => response.json())
+                    fetch('{{ url("admin/crm/customer") }}/' + customer.id, {
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    })
+                        .then(response => {
+                            if (!response.ok) {
+                                throw new Error('Network response was not ok');
+                            }
+                            return response.json();
+                        })
                         .then(fullCustomer => {
                             this.activeCustomer = fullCustomer;
                             this.searchResults = [];
@@ -953,7 +962,7 @@
             },
 
             formatCurrency(amount) {
-                const currency = '{{ $settings['currency'] ?? 'SR' }}';
+                const currency = '{{ $settings['currency'] ?? __('EGP') }}';
                 const isRtl = document.documentElement.dir === 'rtl';
                 let value = parseFloat(amount).toFixed(2);
                 return isRtl ? `${value} ${currency}` : `${currency} ${value}`;

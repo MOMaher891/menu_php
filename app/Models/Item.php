@@ -30,7 +30,7 @@ class Item extends Model
         'price' => 'decimal:2',
     ];
 
-    protected $appends = ['translated_name', 'translated_description'];
+    protected $appends = ['translated_name', 'translated_description', 'final_price', 'has_discount'];
 
     public function category(): BelongsTo
     {

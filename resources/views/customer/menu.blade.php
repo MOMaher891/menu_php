@@ -466,7 +466,7 @@ x-data="{
                         class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-extrabold text-xs shadow-lg shadow-amber-500/20 transition-all flex items-center gap-2"
                     >
                         <span x-show="!submittingOrder">⚡ {{ __('Send Order to Kitchen') }}</span>
-                        <span x-show="submittingOrder" class="animate-spin">⏳ {{ __('Submitting...') }}</span>
+                        <span x-show="submittingOrder">⏳ {{ __('Submitting...') }}</span>
                     </button>
                 </div>
 
