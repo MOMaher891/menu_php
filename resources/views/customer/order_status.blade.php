@@ -296,7 +296,7 @@
                 class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-primary-500 to-amber-500 text-slate-950 font-extrabold text-xs shadow-lg hover:shadow-primary-500/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
             >
                 <span x-show="!submittingFeedback">⚡ {{ __('Submit Feedback') }}</span>
-                <span x-show="submittingFeedback" class="animate-spin">⏳ {{ __('Submitting...') }}</span>
+                <span x-show="submittingFeedback">⏳ {{ __('Submitting...') }}</span>
             </button>
         </div>
     </div>

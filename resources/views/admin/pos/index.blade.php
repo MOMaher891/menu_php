@@ -206,7 +206,7 @@
                 class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 transition-all flex items-center justify-center gap-2"
             >
                 <span x-show="!submitting">⚡ {{ __('Place Order & Send to Kitchen') }}</span>
-                <span x-show="submitting" class="animate-spin">⏳ {{ __('Submitting...') }}</span>
+                <span x-show="submitting">⏳ {{ __('Submitting...') }}</span>
             </button>
         </div>
     </div>
