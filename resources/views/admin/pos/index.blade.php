@@ -93,8 +93,33 @@
 
         <!-- Conditional Context: Table / Customer -->
         <div class="space-y-2 text-xs">
-            <template x-if="orderType === 'dine_in'">
+            <!-- Customer Search (Always Visible) -->
+            <div class="space-y-2">
                 <div>
+                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">{{ __('Customer Phone (Optional)') }}</label>
+                    <input type="text" x-model="customerPhoneInput" @input="searchCustomer" placeholder="{{ __('Search or add phone...') }}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                </div>
+                
+                <template x-if="customerPhoneInput && !customerFound">
+                    <div class="mt-2 animate-fade-in">
+                        <label class="block text-[11px] font-semibold text-amber-400 mb-1">✨ {{ __('New Customer Name') }}</label>
+                        <input type="text" x-model="customerNameInput" placeholder="{{ __('Enter customer name...') }}" class="w-full bg-slate-900 border border-amber-500/50 rounded-xl px-3 py-2 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500 shadow-[0_0_10px_rgba(245,158,11,0.1)]">
+                    </div>
+                </template>
+                
+                <template x-if="customerFound">
+                    <div class="mt-2 p-2 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center gap-2 animate-fade-in">
+                        <div class="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400 text-lg">👤</div>
+                        <div>
+                            <span class="text-xs text-emerald-400 font-bold block" x-text="customerFound.name"></span>
+                            <span class="text-[10px] text-slate-400 block">{{ __('Existing Customer') }}</span>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <template x-if="orderType === 'dine_in'">
+                <div class="mt-2">
                     <label class="block text-[11px] font-semibold text-slate-400 mb-1">{{ __('Select Dining Table') }}</label>
                     <select x-model="selectedTableId" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-slate-100">
                         <option value="">-- {{ __('Choose Table') }} --</option>
@@ -109,22 +134,10 @@
                 </div>
             </template>
 
-            <template x-if="orderType === 'delivery' || orderType === 'takeaway'">
-                <div class="space-y-2">
-                    <div>
-                        <label class="block text-[11px] font-semibold text-slate-400 mb-1">{{ __('Customer (Optional)') }}</label>
-                        <select x-model="selectedCustomerId" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-slate-100">
-                            <option value="">-- {{ __('Guest Customer') }} --</option>
-                            @foreach($customers as $c)
-                                <option value="{{ $c->id }}">{{ $c->name }} ({{ $c->phone }})</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <template x-if="orderType === 'delivery'">
-                        <div>
-                            <input type="text" x-model="deliveryAddress" placeholder="{{ __('Delivery Address...') }}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 placeholder-slate-500">
-                        </div>
-                    </template>
+            <template x-if="orderType === 'delivery'">
+                <div class="mt-2">
+                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">{{ __('Delivery Address') }}</label>
+                    <input type="text" x-model="deliveryAddress" placeholder="{{ __('Delivery Address...') }}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 placeholder-slate-500">
                 </div>
             </template>
         </div>
@@ -292,16 +305,34 @@ function posApp() {
     return {
         categories: @json($categories),
         allItems: @json($allActiveItems),
+        customers: @json($customers),
         selectedCategory: null,
         searchQuery: '',
         cart: [],
         orderType: 'dine_in',
         selectedTableId: '',
         selectedCustomerId: '',
+        customerPhoneInput: '',
+        customerNameInput: '',
+        customerFound: null,
         deliveryAddress: '',
         orderNotes: '',
         paymentMethod: 'Cash',
         submitting: false,
+
+        searchCustomer() {
+            if (!this.customerPhoneInput || !this.customerPhoneInput.trim()) {
+                this.customerFound = null;
+                this.selectedCustomerId = '';
+                return;
+            }
+            this.customerFound = this.customers.find(c => c.phone === this.customerPhoneInput.trim());
+            if (this.customerFound) {
+                this.selectedCustomerId = this.customerFound.id;
+            } else {
+                this.selectedCustomerId = '';
+            }
+        },
 
         // Options Modal State
         optionsModal: false,
@@ -460,6 +491,8 @@ function posApp() {
                     body: JSON.stringify({
                         type: this.orderType,
                         customer_id: this.selectedCustomerId || null,
+                        customer_phone: this.customerPhoneInput || null,
+                        customer_name: this.customerNameInput || null,
                         table_id: this.selectedTableId || null,
                         delivery_address: this.deliveryAddress || null,
                         special_instructions: this.orderNotes || null,
@@ -476,6 +509,14 @@ function posApp() {
                     this.selectedTableId = '';
                     this.deliveryAddress = '';
                     this.orderNotes = '';
+                    this.customerPhoneInput = '';
+                    this.customerNameInput = '';
+                    this.customerFound = null;
+                    this.selectedCustomerId = '';
+                    
+                    if (data.customer && !this.customers.find(c => c.id === data.customer.id)) {
+                        this.customers.push(data.customer);
+                    }
                 } else {
                     alert('⚠️ Error: ' + (data.message || 'Could not complete order'));
                 }
