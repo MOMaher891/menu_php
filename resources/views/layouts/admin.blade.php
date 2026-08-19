@@ -70,20 +70,33 @@
     }
 @endphp
 
-<body class="font-sans antialiased min-h-screen flex" x-data="{ sidebarOpen: false }">
+<body class="font-sans antialiased min-h-screen flex" x-data="{ sidebarOpen: false, sidebarExpanded: localStorage.getItem('sidebar_expanded') !== 'false', toggleSidebarExpanded() { this.sidebarExpanded = !this.sidebarExpanded; localStorage.setItem('sidebar_expanded', this.sidebarExpanded); } }">
 
     <!-- Sidebar for Desktop -->
-    <aside class="w-64 fixed inset-y-0 ltr:left-0 rtl:right-0 z-30 hidden md:flex flex-col sidebar-glass">
-        <div class="p-6 border-b border-slate-800 flex items-center justify-between">
-            <a href="{{ route('admin.dashboard') }}" class="text-md font-extrabold bg-gradient-to-r from-amber-400 to-amber-200 bg-clip-text text-transparent flex items-center gap-2 hover:opacity-90 transition-opacity">
-                @if(!empty($settings['site_logo']))
-                    <img src="{{ asset('storage/' . $settings['site_logo']) }}" class="w-8 h-8 rounded-full object-cover shadow border border-amber-500/20" alt="{{ __('Logo') }}">
-                @else
-                    🍔
-                @endif
-                {{ $settings['site_name'] ?? 'Gourmet QR' }}
-            </a>
-            <div class="text-[9px] uppercase font-bold text-slate-400 tracking-wider bg-slate-800/80 px-2 py-0.5 rounded border border-slate-700/50">
+    <aside :class="sidebarExpanded ? 'w-64' : 'w-20'" class="fixed inset-y-0 ltr:left-0 rtl:right-0 z-30 hidden md:flex flex-col sidebar-glass transition-all duration-300">
+        <div class="border-b border-slate-850 flex flex-col transition-all duration-300" :class="sidebarExpanded ? 'p-5 gap-3' : 'p-4 gap-4 items-center'">
+            <div class="flex items-center justify-between w-full" :class="sidebarExpanded ? 'flex-row' : 'flex-col gap-3'">
+                <a href="{{ route('admin.dashboard') }}" class="text-md font-extrabold bg-gradient-to-r from-amber-400 to-amber-200 bg-clip-text text-transparent flex items-center gap-2 hover:opacity-90 transition-opacity">
+                    @if(!empty($settings['site_logo']))
+                        <img src="{{ asset('storage/' . $settings['site_logo']) }}" class="w-8 h-8 rounded-full object-cover shadow border border-amber-500/20" alt="{{ __('Logo') }}">
+                    @else
+                        🍔
+                    @endif
+                    <span x-show="sidebarExpanded" x-cloak class="transition-all duration-200 whitespace-nowrap">{{ $settings['site_name'] ?? 'Gourmet QR' }}</span>
+                </a>
+                
+                <button @click="toggleSidebarExpanded()" class="text-slate-400 hover:text-amber-400 transition-colors p-1.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/50 shadow-sm flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transition-transform duration-300" :class="sidebarExpanded ? 'rotate-0' : 'rotate-180'" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        @if(app()->getLocale() == 'ar')
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                        @else
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                        @endif
+                    </svg>
+                </button>
+            </div>
+            
+            <div x-show="sidebarExpanded" x-cloak class="text-[9px] uppercase font-bold text-slate-400 tracking-wider bg-slate-800/80 px-2 py-0.5 rounded border border-slate-700/50 self-start">
                 @if(auth()->user()->role === 'admin')
                     👑 {{ __('Super Admin') }}
                 @elseif(auth()->user()->role === 'manager')
@@ -100,45 +113,65 @@
             </div>
         </div>
 
-        <nav class="flex-grow p-4 space-y-1 overflow-y-auto max-h-[calc(100vh-140px)]" x-data="{ activeGroup: '{{ $activeGroup }}' }">
+        <nav class="flex-grow p-4 space-y-1 transition-all duration-300" :class="sidebarExpanded ? 'overflow-y-auto max-h-[calc(100vh-140px)]' : 'overflow-y-visible'" x-data="{ activeGroup: '{{ $activeGroup }}' }">
             @if(auth()->user()->role === 'kitchen')
-                <a href="{{ route('admin.kitchen.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.kitchen.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
-                    👨‍🍳 {{ __('Kitchen Display') }}
+                <a href="{{ route('admin.kitchen.index') }}"
+                    :class="sidebarExpanded ? 'justify-start px-4' : 'justify-center px-0'"
+                    class="relative group flex items-center gap-3 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.kitchen.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                    <span class="text-base flex-shrink-0">👨‍🍳</span>
+                    <span x-show="sidebarExpanded" x-cloak class="transition-all duration-200 whitespace-nowrap">{{ __('Kitchen Display') }}</span>
+                    <!-- Tooltip -->
+                    <div x-show="!sidebarExpanded" class="absolute hidden group-hover:block z-50 bg-slate-900/95 backdrop-blur-md text-slate-200 text-xs font-semibold px-3 py-2 rounded-xl border border-slate-700/50 shadow-2xl pointer-events-none whitespace-nowrap ltr:left-full ltr:ml-4 rtl:right-full rtl:mr-4 top-1/2 -translate-y-1/2">
+                        {{ __('Kitchen Display') }}
+                    </div>
                 </a>
             @else
                 <!-- Group 1: General (Single Link) -->
                 @if(auth()->user()->hasPermission('reports.financial_view'))
-                    <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.dashboard') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
-                        📊 {{ __('Dashboard') }}
+                    <a href="{{ route('admin.dashboard') }}"
+                        :class="sidebarExpanded ? 'justify-start px-4' : 'justify-center px-0'"
+                        class="relative group flex items-center gap-3 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.dashboard') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                        <span class="text-base flex-shrink-0">📊</span>
+                        <span x-show="sidebarExpanded" x-cloak class="transition-all duration-200 whitespace-nowrap">{{ __('Dashboard') }}</span>
+                        <!-- Tooltip -->
+                        <div x-show="!sidebarExpanded" class="absolute hidden group-hover:block z-50 bg-slate-900/95 backdrop-blur-md text-slate-200 text-xs font-semibold px-3 py-2 rounded-xl border border-slate-700/50 shadow-2xl pointer-events-none whitespace-nowrap ltr:left-full ltr:ml-4 rtl:right-full rtl:mr-4 top-1/2 -translate-y-1/2">
+                            {{ __('Dashboard') }}
+                        </div>
                     </a>
                 @endif
 
                 <!-- Group 2: Operations [Collapsible] -->
                 @if(auth()->user()->hasPermission('pos.view') || auth()->user()->hasPermission('kitchen.view') || auth()->user()->hasPermission('tables.view'))
                     <div class="space-y-1">
-                        <button @click="activeGroup = (activeGroup === 'operations' ? '' : 'operations')" class="w-full flex items-center justify-between gap-3 px-4 py-2 rounded-xl text-sm font-semibold transition-all hover:bg-slate-800/60 hover:text-slate-100 {{ (request()->routeIs('admin.pos.*') || request()->routeIs('admin.kitchen.*') || request()->routeIs('admin.tables.*')) ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
-                            <div class="flex items-center gap-3">
-                                <span>🍽️</span>
-                                <span>{{ __('Restaurant & POS Operations') }}</span>
+                        <button @click="if (!sidebarExpanded) { sidebarExpanded = true; activeGroup = 'operations'; localStorage.setItem('sidebar_expanded', 'true'); } else { activeGroup = (activeGroup === 'operations' ? '' : 'operations'); }"
+                            :class="sidebarExpanded ? 'justify-between px-4' : 'justify-center px-0'"
+                            class="relative group w-full flex items-center gap-3 py-2 rounded-xl text-sm font-semibold transition-all hover:bg-slate-800/60 hover:text-slate-100 {{ (request()->routeIs('admin.pos.*') || request()->routeIs('admin.kitchen.*') || request()->routeIs('admin.tables.*')) ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
+                            <div class="flex items-center" :class="sidebarExpanded ? 'gap-3' : ''">
+                                <span class="text-base flex-shrink-0">🍽️</span>
+                                <span x-show="sidebarExpanded" x-cloak class="transition-all duration-200 whitespace-nowrap">{{ __('Restaurant & POS Operations') }}</span>
                             </div>
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-slate-400 transition-transform duration-200" :class="activeGroup === 'operations' ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <svg x-show="sidebarExpanded" x-cloak xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-slate-400 transition-transform duration-200" :class="activeGroup === 'operations' ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                             </svg>
+                            <!-- Tooltip -->
+                            <div x-show="!sidebarExpanded" class="absolute hidden group-hover:block z-50 bg-slate-900/95 backdrop-blur-md text-slate-200 text-xs font-semibold px-3 py-2 rounded-xl border border-slate-700/50 shadow-2xl pointer-events-none whitespace-nowrap ltr:left-full ltr:ml-4 rtl:right-full rtl:mr-4 top-1/2 -translate-y-1/2">
+                                {{ __('Restaurant & POS Operations') }}
+                            </div>
                         </button>
-                        <div x-show="activeGroup === 'operations'" x-cloak class="ltr:pl-6 rtl:pr-6 space-y-1 mt-1 transition-all duration-200">
+                        <div x-show="activeGroup === 'operations' && sidebarExpanded" x-cloak class="ltr:pl-6 rtl:pr-6 space-y-1 mt-1 transition-all duration-200">
                             @if(auth()->user()->hasPermission('pos.view'))
                                 <a href="{{ route('admin.pos.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.pos.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
-                                    💻 {{ __('POS Cashier') }}
+                                    <span class="whitespace-nowrap">💻 {{ __('POS Cashier') }}</span>
                                 </a>
                             @endif
                             @if(auth()->user()->hasPermission('kitchen.view'))
                                 <a href="{{ route('admin.kitchen.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.kitchen.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
-                                    👨‍🍳 {{ __('Kitchen Display') }}
+                                    <span class="whitespace-nowrap">👨‍🍳 {{ __('Kitchen Display') }}</span>
                                 </a>
                             @endif
                             @if(auth()->user()->hasPermission('tables.view'))
                                 <a href="{{ route('admin.tables.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.tables.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
-                                    🍽️ {{ __('Table Management') }}
+                                    <span class="whitespace-nowrap">🍽️ {{ __('Table Management') }}</span>
                                 </a>
                             @endif
                         </div>
@@ -148,34 +181,40 @@
                 <!-- Group 3: Menu & Digital QR [Collapsible] -->
                 @if(auth()->user()->hasPermission('inventory.recipes') || auth()->user()->hasPermission('tables.view'))
                     <div class="space-y-1">
-                        <button @click="activeGroup = (activeGroup === 'menu' ? '' : 'menu')" class="w-full flex items-center justify-between gap-3 px-4 py-2 rounded-xl text-sm font-semibold transition-all hover:bg-slate-800/60 hover:text-slate-100 {{ (request()->routeIs('admin.categories.*') || request()->routeIs('admin.items.*') || request()->routeIs('admin.offers.*') || request()->routeIs('admin.qr-code.*')) ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
-                            <div class="flex items-center gap-3">
-                                <span>📂</span>
-                                <span>{{ __('Menu & QR Management') }}</span>
+                        <button @click="if (!sidebarExpanded) { sidebarExpanded = true; activeGroup = 'menu'; localStorage.setItem('sidebar_expanded', 'true'); } else { activeGroup = (activeGroup === 'menu' ? '' : 'menu'); }"
+                            :class="sidebarExpanded ? 'justify-between px-4' : 'justify-center px-0'"
+                            class="relative group w-full flex items-center gap-3 py-2 rounded-xl text-sm font-semibold transition-all hover:bg-slate-800/60 hover:text-slate-100 {{ (request()->routeIs('admin.categories.*') || request()->routeIs('admin.items.*') || request()->routeIs('admin.offers.*') || request()->routeIs('admin.qr-code.*')) ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
+                            <div class="flex items-center" :class="sidebarExpanded ? 'gap-3' : ''">
+                                <span class="text-base flex-shrink-0">📂</span>
+                                <span x-show="sidebarExpanded" x-cloak class="transition-all duration-200 whitespace-nowrap">{{ __('Menu & QR Management') }}</span>
                             </div>
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-slate-400 transition-transform duration-200" :class="activeGroup === 'menu' ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <svg x-show="sidebarExpanded" x-cloak xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-slate-400 transition-transform duration-200" :class="activeGroup === 'menu' ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                             </svg>
+                            <!-- Tooltip -->
+                            <div x-show="!sidebarExpanded" class="absolute hidden group-hover:block z-50 bg-slate-900/95 backdrop-blur-md text-slate-200 text-xs font-semibold px-3 py-2 rounded-xl border border-slate-700/50 shadow-2xl pointer-events-none whitespace-nowrap ltr:left-full ltr:ml-4 rtl:right-full rtl:mr-4 top-1/2 -translate-y-1/2">
+                                {{ __('Menu & QR Management') }}
+                            </div>
                         </button>
-                        <div x-show="activeGroup === 'menu'" x-cloak class="ltr:pl-6 rtl:pr-6 space-y-1 mt-1 transition-all duration-200">
+                        <div x-show="activeGroup === 'menu' && sidebarExpanded" x-cloak class="ltr:pl-6 rtl:pr-6 space-y-1 mt-1 transition-all duration-200">
                             @if(auth()->user()->hasPermission('inventory.recipes'))
                                 <a href="{{ route('admin.categories.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.categories.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
-                                    📁 {{ __('Categories') }}
+                                    <span class="whitespace-nowrap">📁 {{ __('Categories') }}</span>
                                 </a>
                                 <a href="{{ route('admin.items.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.items.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
-                                    🍔 {{ __('Menu Items') }}
+                                    <span class="whitespace-nowrap">🍔 {{ __('Menu Items') }}</span>
                                 </a>
                                 <a href="{{ route('admin.offers.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.offers.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
-                                    🏷️ {{ __('Offers & Promo') }}
+                                    <span class="whitespace-nowrap">🏷️ {{ __('Offers & Promo') }}</span>
                                 </a>
                             @endif
                             @if(auth()->user()->hasPermission('tables.view'))
                                 <a href="{{ route('admin.qr-code.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.qr-code.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
-                                    📱 {{ __('QR Code') }}
+                                    <span class="whitespace-nowrap">📱 {{ __('QR Code') }}</span>
                                 </a>
                             @endif
                             <a href="{{ route('menu.index') }}" target="_blank" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 transition-all">
-                                👁️ {{ __('View QR Menu') }}
+                                <span class="whitespace-nowrap">👁️ {{ __('View QR Menu') }}</span>
                             </a>
                         </div>
                     </div>
@@ -184,24 +223,30 @@
                 <!-- Group 4: Inventory & Procurement [Collapsible] -->
                 @if(auth()->user()->hasPermission('inventory.view') || auth()->user()->hasPermission('suppliers.view'))
                     <div class="space-y-1">
-                        <button @click="activeGroup = (activeGroup === 'inventory' ? '' : 'inventory')" class="w-full flex items-center justify-between gap-3 px-4 py-2 rounded-xl text-sm font-semibold transition-all hover:bg-slate-800/60 hover:text-slate-100 {{ (request()->routeIs('admin.inventory.*') || request()->routeIs('admin.suppliers.*')) ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
-                            <div class="flex items-center gap-3">
-                                <span>📦</span>
-                                <span>{{ __('Inventory & Suppliers') }}</span>
+                        <button @click="if (!sidebarExpanded) { sidebarExpanded = true; activeGroup = 'inventory'; localStorage.setItem('sidebar_expanded', 'true'); } else { activeGroup = (activeGroup === 'inventory' ? '' : 'inventory'); }"
+                            :class="sidebarExpanded ? 'justify-between px-4' : 'justify-center px-0'"
+                            class="relative group w-full flex items-center gap-3 py-2 rounded-xl text-sm font-semibold transition-all hover:bg-slate-800/60 hover:text-slate-100 {{ (request()->routeIs('admin.inventory.*') || request()->routeIs('admin.suppliers.*')) ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
+                            <div class="flex items-center" :class="sidebarExpanded ? 'gap-3' : ''">
+                                <span class="text-base flex-shrink-0">📦</span>
+                                <span x-show="sidebarExpanded" x-cloak class="transition-all duration-200 whitespace-nowrap">{{ __('Inventory & Suppliers') }}</span>
                             </div>
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-slate-400 transition-transform duration-200" :class="activeGroup === 'inventory' ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <svg x-show="sidebarExpanded" x-cloak xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-slate-400 transition-transform duration-200" :class="activeGroup === 'inventory' ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                             </svg>
+                            <!-- Tooltip -->
+                            <div x-show="!sidebarExpanded" class="absolute hidden group-hover:block z-50 bg-slate-900/95 backdrop-blur-md text-slate-200 text-xs font-semibold px-3 py-2 rounded-xl border border-slate-700/50 shadow-2xl pointer-events-none whitespace-nowrap ltr:left-full ltr:ml-4 rtl:right-full rtl:mr-4 top-1/2 -translate-y-1/2">
+                                {{ __('Inventory & Suppliers') }}
+                            </div>
                         </button>
-                        <div x-show="activeGroup === 'inventory'" x-cloak class="ltr:pl-6 rtl:pr-6 space-y-1 mt-1 transition-all duration-200">
+                        <div x-show="activeGroup === 'inventory' && sidebarExpanded" x-cloak class="ltr:pl-6 rtl:pr-6 space-y-1 mt-1 transition-all duration-200">
                             @if(auth()->user()->hasPermission('inventory.view'))
                                 <a href="{{ route('admin.inventory.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.inventory.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
-                                    📦 {{ __('Inventory & Recipes') }}
+                                    <span class="whitespace-nowrap">📦 {{ __('Inventory & Recipes') }}</span>
                                 </a>
                             @endif
                             @if(auth()->user()->hasPermission('suppliers.view'))
                                 <a href="{{ route('admin.suppliers.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.suppliers.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
-                                    🚚 {{ __('Purchasing & Suppliers') }}
+                                    <span class="whitespace-nowrap">🚚 {{ __('Purchasing & Suppliers') }}</span>
                                 </a>
                             @endif
                         </div>
@@ -211,24 +256,30 @@
                 <!-- Group 5: Finance & Treasury [Collapsible] -->
                 @if(auth()->user()->hasPermission('shifts.view_reports') || auth()->user()->hasPermission('reports.financial_view'))
                     <div class="space-y-1">
-                        <button @click="activeGroup = (activeGroup === 'finance' ? '' : 'finance')" class="w-full flex items-center justify-between gap-3 px-4 py-2 rounded-xl text-sm font-semibold transition-all hover:bg-slate-800/60 hover:text-slate-100 {{ (request()->routeIs('admin.shifts.*') || request()->routeIs('admin.reports.*')) ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
-                            <div class="flex items-center gap-3">
-                                <span>💵</span>
-                                <span>{{ __('Finance & Accounts') }}</span>
+                        <button @click="if (!sidebarExpanded) { sidebarExpanded = true; activeGroup = 'finance'; localStorage.setItem('sidebar_expanded', 'true'); } else { activeGroup = (activeGroup === 'finance' ? '' : 'finance'); }"
+                            :class="sidebarExpanded ? 'justify-between px-4' : 'justify-center px-0'"
+                            class="relative group w-full flex items-center gap-3 py-2 rounded-xl text-sm font-semibold transition-all hover:bg-slate-800/60 hover:text-slate-100 {{ (request()->routeIs('admin.shifts.*') || request()->routeIs('admin.reports.*')) ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
+                            <div class="flex items-center" :class="sidebarExpanded ? 'gap-3' : ''">
+                                <span class="text-base flex-shrink-0">💵</span>
+                                <span x-show="sidebarExpanded" x-cloak class="transition-all duration-200 whitespace-nowrap">{{ __('Finance & Accounts') }}</span>
                             </div>
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-slate-400 transition-transform duration-200" :class="activeGroup === 'finance' ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <svg x-show="sidebarExpanded" x-cloak xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-slate-400 transition-transform duration-200" :class="activeGroup === 'finance' ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                             </svg>
+                            <!-- Tooltip -->
+                            <div x-show="!sidebarExpanded" class="absolute hidden group-hover:block z-50 bg-slate-900/95 backdrop-blur-md text-slate-200 text-xs font-semibold px-3 py-2 rounded-xl border border-slate-700/50 shadow-2xl pointer-events-none whitespace-nowrap ltr:left-full ltr:ml-4 rtl:right-full rtl:mr-4 top-1/2 -translate-y-1/2">
+                                {{ __('Finance & Accounts') }}
+                            </div>
                         </button>
-                        <div x-show="activeGroup === 'finance'" x-cloak class="ltr:pl-6 rtl:pr-6 space-y-1 mt-1 transition-all duration-200">
+                        <div x-show="activeGroup === 'finance' && sidebarExpanded" x-cloak class="ltr:pl-6 rtl:pr-6 space-y-1 mt-1 transition-all duration-200">
                             @if(auth()->user()->hasPermission('shifts.view_reports'))
                                 <a href="{{ route('admin.shifts.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.shifts.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
-                                    💵 {{ __('Shifts & Expenses') }}
+                                    <span class="whitespace-nowrap">💵 {{ __('Shifts & Expenses') }}</span>
                                 </a>
                             @endif
                             @if(auth()->user()->hasPermission('reports.financial_view'))
                                 <a href="{{ route('admin.reports.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.reports.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
-                                    📊 {{ __('Financial Reports & Accounting') }}
+                                    <span class="whitespace-nowrap">📊 {{ __('Financial Reports & Accounting') }}</span>
                                 </a>
                             @endif
                         </div>
@@ -238,24 +289,30 @@
                 <!-- Group 6: CRM & Staff [Collapsible] -->
                 @if(auth()->user()->hasPermission('crm.view') || auth()->user()->hasPermission('users.manage'))
                     <div class="space-y-1">
-                        <button @click="activeGroup = (activeGroup === 'crm' ? '' : 'crm')" class="w-full flex items-center justify-between gap-3 px-4 py-2 rounded-xl text-sm font-semibold transition-all hover:bg-slate-800/60 hover:text-slate-100 {{ (request()->routeIs('admin.crm.*') || request()->routeIs('admin.users.*')) ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
-                            <div class="flex items-center gap-3">
-                                <span>👥</span>
-                                <span>{{ __('Customers & Staff') }}</span>
+                        <button @click="if (!sidebarExpanded) { sidebarExpanded = true; activeGroup = 'crm'; localStorage.setItem('sidebar_expanded', 'true'); } else { activeGroup = (activeGroup === 'crm' ? '' : 'crm'); }"
+                            :class="sidebarExpanded ? 'justify-between px-4' : 'justify-center px-0'"
+                            class="relative group w-full flex items-center gap-3 py-2 rounded-xl text-sm font-semibold transition-all hover:bg-slate-800/60 hover:text-slate-100 {{ (request()->routeIs('admin.crm.*') || request()->routeIs('admin.users.*')) ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
+                            <div class="flex items-center" :class="sidebarExpanded ? 'gap-3' : ''">
+                                <span class="text-base flex-shrink-0">👥</span>
+                                <span x-show="sidebarExpanded" x-cloak class="transition-all duration-200 whitespace-nowrap">{{ __('Customers & Staff') }}</span>
                             </div>
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-slate-400 transition-transform duration-200" :class="activeGroup === 'crm' ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <svg x-show="sidebarExpanded" x-cloak xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-slate-400 transition-transform duration-200" :class="activeGroup === 'crm' ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                             </svg>
+                            <!-- Tooltip -->
+                            <div x-show="!sidebarExpanded" class="absolute hidden group-hover:block z-50 bg-slate-900/95 backdrop-blur-md text-slate-200 text-xs font-semibold px-3 py-2 rounded-xl border border-slate-700/50 shadow-2xl pointer-events-none whitespace-nowrap ltr:left-full ltr:ml-4 rtl:right-full rtl:mr-4 top-1/2 -translate-y-1/2">
+                                {{ __('Customers & Staff') }}
+                            </div>
                         </button>
-                        <div x-show="activeGroup === 'crm'" x-cloak class="ltr:pl-6 rtl:pr-6 space-y-1 mt-1 transition-all duration-200">
+                        <div x-show="activeGroup === 'crm' && sidebarExpanded" x-cloak class="ltr:pl-6 rtl:pr-6 space-y-1 mt-1 transition-all duration-200">
                             @if(auth()->user()->hasPermission('crm.view'))
                                 <a href="{{ route('admin.crm.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.crm.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
-                                    👥 {{ __('Customer CRM') }}
+                                    <span class="whitespace-nowrap">👥 {{ __('Customer CRM') }}</span>
                                 </a>
                             @endif
                             @if(auth()->user()->hasPermission('users.manage'))
                                 <a href="{{ route('admin.users.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.users.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
-                                    🔐 {{ __('Staff & Roles') }}
+                                    <span class="whitespace-nowrap">🔐 {{ __('Staff & Roles') }}</span>
                                 </a>
                             @endif
                         </div>
@@ -264,15 +321,22 @@
 
                 <!-- Group 7: System Settings (Single Link) -->
                 @if(auth()->user()->hasPermission('users.manage'))
-                    <a href="{{ route('admin.settings.edit') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.settings.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
-                        ⚙️ {{ __('Settings') }}
+                    <a href="{{ route('admin.settings.edit') }}"
+                        :class="sidebarExpanded ? 'justify-start px-4' : 'justify-center px-0'"
+                        class="relative group flex items-center gap-3 py-2 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.settings.*') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100' }}">
+                        <span class="text-base flex-shrink-0">⚙️</span>
+                        <span x-show="sidebarExpanded" x-cloak class="transition-all duration-200 whitespace-nowrap">{{ __('Settings') }}</span>
+                        <!-- Tooltip -->
+                        <div x-show="!sidebarExpanded" class="absolute hidden group-hover:block z-50 bg-slate-900/95 backdrop-blur-md text-slate-200 text-xs font-semibold px-3 py-2 rounded-xl border border-slate-700/50 shadow-2xl pointer-events-none whitespace-nowrap ltr:left-full ltr:ml-4 rtl:right-full rtl:mr-4 top-1/2 -translate-y-1/2">
+                            {{ __('Settings') }}
+                        </div>
                     </a>
                 @endif
             @endif
         </nav>
 
-        <div class="p-4 border-t border-slate-800 space-y-3">
-            <div class="flex items-center justify-between">
+        <div class="p-4 border-t border-slate-800 space-y-3 transition-all duration-300" :class="sidebarExpanded ? '' : 'flex flex-col items-center justify-center'">
+            <div x-show="sidebarExpanded" x-cloak class="flex items-center justify-between w-full">
                 <a href="{{ route('admin.profile.edit') }}" class="text-xs text-slate-400 hover:text-amber-400 transition-colors truncate flex items-center gap-1">
                     👤 {{ auth()->user()->name ?? 'Admin' }}
                 </a>
@@ -282,11 +346,15 @@
                     <a href="{{ route('lang.switch', 'ar') }}" class="text-[10px] font-bold py-1 px-2 rounded bg-slate-800 hover:bg-slate-700 text-amber-400">العربية</a>
                 @endif
             </div>
-            <form action="{{ route('admin.logout') }}" method="POST">
+            <form action="{{ route('admin.logout') }}" method="POST" class="relative group w-full flex justify-center">
                 @csrf
-                <button type="submit" class="w-full text-center text-xs font-semibold py-2 px-4 rounded-xl border border-rose-500/30 hover:bg-rose-500 hover:text-white transition-all text-rose-400">
-                    {{ __('Logout') }}
+                <button type="submit" :class="sidebarExpanded ? 'w-full px-4 py-2' : 'w-10 h-10 py-0 px-0 flex items-center justify-center'" class="text-center text-xs font-semibold rounded-xl border border-rose-500/30 hover:bg-rose-500 hover:text-white transition-all text-rose-400 flex items-center justify-center">
+                    <span class="text-base flex-shrink-0">🚪</span>
+                    <span x-show="sidebarExpanded" x-cloak class="ltr:ml-2 rtl:mr-2 whitespace-nowrap">{{ __('Logout') }}</span>
                 </button>
+                <div x-show="!sidebarExpanded" class="absolute hidden group-hover:block z-50 bg-slate-900/95 backdrop-blur-md text-slate-200 text-xs font-semibold px-3 py-2 rounded-xl border border-slate-700/50 shadow-2xl pointer-events-none whitespace-nowrap ltr:left-full ltr:ml-4 rtl:right-full rtl:mr-4 top-1/2 -translate-y-1/2">
+                    {{ __('Logout') }}
+                </div>
             </form>
         </div>
     </aside>
@@ -464,7 +532,7 @@
     </div>
 
     <!-- Layout Main Wrapper -->
-    <div class="flex-grow ltr:md:pl-64 rtl:md:pr-64 flex flex-col min-w-0 min-h-screen">
+    <div :class="sidebarExpanded ? 'ltr:md:pl-64 rtl:md:pr-64' : 'ltr:md:pl-20 rtl:md:pr-20'" class="flex-grow flex flex-col min-w-0 min-h-screen transition-all duration-300">
         
         <!-- Admin Top Navigation Bar -->
         <header class="sidebar-glass px-6 py-3.5 flex items-center justify-between shadow-md sticky top-0 z-30">
