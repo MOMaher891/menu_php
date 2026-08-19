@@ -43,7 +43,7 @@
                     class="group p-3 rounded-2xl bg-slate-900/60 border border-slate-800/80 hover:border-amber-500/50 hover:bg-slate-800/60 transition-all flex flex-col justify-between text-start relative overflow-hidden active:scale-95"
                 >
                     <template x-if="item.image">
-                        <img :src="'/storage/' + item.image" class="w-full h-24 object-cover rounded-xl mb-2 group-hover:scale-105 transition-transform" alt="Item">
+                        <img :src="'/storage/' + item.image" class="w-full h-24 object-cover rounded-xl mb-2 group-hover:scale-105 transition-transform" alt="{{ __('Item') }}">
                     </template>
                     <template x-if="!item.image">
                         <div class="w-full h-20 rounded-xl bg-slate-800/50 flex items-center justify-center text-2xl mb-2">🍔</div>
@@ -185,10 +185,13 @@
             </div>
 
             <!-- Payment Method Buttons -->
-            <div class="grid grid-cols-3 gap-2 text-xs font-bold">
-                <button @click="paymentMethod = 'cash'" :class="paymentMethod === 'cash' ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40' : 'bg-slate-900 text-slate-400 border-slate-800'" class="py-2 border rounded-xl transition-all">💵 {{ __('Cash') }}</button>
-                <button @click="paymentMethod = 'card'" :class="paymentMethod === 'card' ? 'bg-blue-500/20 text-blue-400 border-blue-500/40' : 'bg-slate-900 text-slate-400 border-slate-800'" class="py-2 border rounded-xl transition-all">💳 {{ __('Card') }}</button>
-                <button @click="paymentMethod = 'wallet'" :class="paymentMethod === 'wallet' ? 'bg-purple-500/20 text-purple-400 border-purple-500/40' : 'bg-slate-900 text-slate-400 border-slate-800'" class="py-2 border rounded-xl transition-all">📱 {{ __('Wallet') }}</button>
+            <div class="grid grid-cols-2 gap-2 text-[10px] font-bold">
+                <button @click="paymentMethod = 'Cash'" :class="paymentMethod === 'Cash' ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40' : 'bg-slate-900 text-slate-400 border-slate-800'" class="py-2 border rounded-xl transition-all">💵 {{ __('Cash') }}</button>
+                <button @click="paymentMethod = 'Visa/Mastercard'" :class="paymentMethod === 'Visa/Mastercard' ? 'bg-blue-500/20 text-blue-400 border-blue-500/40' : 'bg-slate-900 text-slate-400 border-slate-800'" class="py-2 border rounded-xl transition-all">💳 {{ __('Visa/Mastercard') }}</button>
+                <button @click="paymentMethod = 'Paymob'" :class="paymentMethod === 'Paymob' ? 'bg-indigo-500/20 text-indigo-400 border-indigo-500/40' : 'bg-slate-900 text-slate-400 border-slate-800'" class="py-2 border rounded-xl transition-all">💳 {{ __('Paymob') }}</button>
+                <button @click="paymentMethod = 'Fawry'" :class="paymentMethod === 'Fawry' ? 'bg-amber-500/20 text-amber-400 border-amber-500/40' : 'bg-slate-900 text-slate-400 border-slate-800'" class="py-2 border rounded-xl transition-all">🧾 {{ __('Fawry') }}</button>
+                <button @click="paymentMethod = 'Vodafone Cash/E-Wallets'" :class="paymentMethod === 'Vodafone Cash/E-Wallets' ? 'bg-red-500/20 text-red-400 border-red-500/40' : 'bg-slate-900 text-slate-400 border-slate-800'" class="py-2 border rounded-xl transition-all">📱 {{ __('Vodafone Cash') }}</button>
+                <button @click="paymentMethod = 'InstaPay'" :class="paymentMethod === 'InstaPay' ? 'bg-violet-500/20 text-violet-400 border-violet-500/40' : 'bg-slate-900 text-slate-400 border-slate-800'" class="py-2 border rounded-xl transition-all">⚡ {{ __('InstaPay') }}</button>
             </div>
 
             <!-- Submit Button -->
@@ -292,7 +295,7 @@ function posApp() {
         selectedCustomerId: '',
         deliveryAddress: '',
         orderNotes: '',
-        paymentMethod: 'cash',
+        paymentMethod: 'Cash',
         submitting: false,
 
         // Options Modal State

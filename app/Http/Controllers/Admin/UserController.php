@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Models\Role;
+use App\Models\Permission;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
@@ -12,8 +14,10 @@ class UserController extends Controller
 {
     public function index()
     {
-        $users = User::orderBy('id', 'desc')->get();
-        return view('admin.users.index', compact('users'));
+        $users = User::with('permissions')->orderBy('id', 'desc')->get();
+        $roles = Role::with('permissions')->get();
+        $permissionsByModule = Permission::all()->groupBy('module');
+        return view('admin.users.index', compact('users', 'roles', 'permissionsByModule'));
     }
 
     public function store(Request $request)
@@ -68,5 +72,29 @@ class UserController extends Controller
         $user->delete();
 
         return redirect()->route('admin.users.index')->with('success', __('Staff member deleted successfully!'));
+    }
+
+    public function updateRolePermissions(Request $request, Role $role)
+    {
+        $validated = $request->validate([
+            'permissions' => 'nullable|array',
+            'permissions.*' => 'exists:permissions,id',
+        ]);
+
+        $role->permissions()->sync($validated['permissions'] ?? []);
+
+        return redirect()->route('admin.users.index')->with('success', __('Role permissions updated successfully!'));
+    }
+
+    public function updateUserPermissions(Request $request, User $user)
+    {
+        $validated = $request->validate([
+            'permissions' => 'nullable|array',
+            'permissions.*' => 'exists:permissions,id',
+        ]);
+
+        $user->permissions()->sync($validated['permissions'] ?? []);
+
+        return redirect()->route('admin.users.index')->with('success', __('Direct user permissions updated successfully!'));
     }
 }

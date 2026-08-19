@@ -53,7 +53,7 @@ class POSController extends Controller
             'discount_amount' => 'nullable|numeric|min:0',
             'tax_amount' => 'nullable|numeric|min:0',
             'delivery_fee' => 'nullable|numeric|min:0',
-            'payment_method' => 'required|in:cash,card,wallet',
+            'payment_method' => 'required|in:cash,card,wallet,Cash,Visa/Mastercard,Paymob,Fawry,Vodafone Cash/E-Wallets,InstaPay',
             'items' => 'required|array|min:1',
             'items.*.item_id' => 'required|exists:items,id',
             'items.*.name' => 'required|string',
@@ -131,12 +131,12 @@ class POSController extends Controller
                 ->first();
 
             if ($activeShift) {
-                if ($validated['payment_method'] === 'cash') {
+                if ($validated['payment_method'] === 'cash' || $validated['payment_method'] === 'Cash') {
                     $activeShift->increment('cash_sales', $totalAmount);
+                    $activeShift->increment('expected_cash', $totalAmount);
                 } else {
                     $activeShift->increment('card_sales', $totalAmount);
                 }
-                $activeShift->increment('expected_cash', ($validated['payment_method'] === 'cash' ? $totalAmount : 0));
             }
         });
 

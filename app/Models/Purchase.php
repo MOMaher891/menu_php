@@ -16,6 +16,7 @@ class Purchase extends Model
         'paid_amount',
         'payment_status',
         'purchase_date',
+        'due_date',
         'notes',
     ];
 
@@ -23,6 +24,7 @@ class Purchase extends Model
         'total_amount' => 'float',
         'paid_amount' => 'float',
         'purchase_date' => 'date',
+        'due_date' => 'date',
     ];
 
     public function supplier()

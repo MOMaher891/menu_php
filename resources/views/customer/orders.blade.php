@@ -232,7 +232,7 @@ async function logoutCustomer() {
             window.location.href = '{{ route('menu.index') }}';
         }
     } catch (err) {
-        alert('⚠️ Logout failed');
+        alert('⚠️ ' + '{{ __('Logout failed') }}');
     }
 }
 </script>

@@ -171,10 +171,10 @@ x-data="{
                 this.cart = [];
                 window.location.href = data.redirect_url;
             } else {
-                alert('⚠️ Error: ' + (data.message || 'Could not submit order'));
+                alert('⚠️ ' + '{{ __('Error:') }} ' + (data.message || '{{ __('Could not submit order') }}'));
             }
         } catch (err) {
-            alert('⚠️ Server connection error');
+            alert('⚠️ ' + '{{ __('Server connection error') }}');
         } finally {
             this.submittingOrder = false;
         }

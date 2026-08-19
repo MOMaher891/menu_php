@@ -36,26 +36,26 @@
                     <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold uppercase animate-pulse">
                         🟢 {{ __('ACTIVE OPEN SHIFT') }} #{{ $activeShift->id }}
                     </span>
-                    <h3 class="text-lg font-bold text-slate-100">Opened at {{ $activeShift->opened_at->format('Y-m-d H:i') }} by {{ $activeShift->user->name ?? 'Admin' }}</h3>
-                    <p class="text-xs text-slate-400">Opening Float: <span class="font-bold text-amber-400">${{ number_format($activeShift->opening_float, 2) }}</span></p>
+                    <h3 class="text-lg font-bold text-slate-100">{{ __('Opened at') }} {{ $activeShift->opened_at->format('Y-m-d H:i') }} {{ __('by') }} {{ $activeShift->user->name ?? __('Admin') }}</h3>
+                    <p class="text-xs text-slate-400">{{ __('Opening Float:') }} <span class="font-bold text-amber-400">{{ number_format($activeShift->opening_float, 2) }} {{ __('EGP') }}</span></p>
                 </div>
 
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs font-semibold bg-slate-900/60 p-4 rounded-xl border border-slate-800">
                     <div>
-                        <span class="text-slate-400 block text-[10px] uppercase">Cash Sales</span>
-                        <span class="text-emerald-400 font-bold text-sm">${{ number_format($activeShift->cash_sales, 2) }}</span>
+                        <span class="text-slate-400 block text-[10px] uppercase">{{ __('Cash Sales') }}</span>
+                        <span class="text-emerald-400 font-bold text-sm">{{ number_format($activeShift->cash_sales, 2) }} {{ __('EGP') }}</span>
                     </div>
                     <div>
-                        <span class="text-slate-400 block text-[10px] uppercase">Card Sales</span>
-                        <span class="text-blue-400 font-bold text-sm">${{ number_format($activeShift->card_sales, 2) }}</span>
+                        <span class="text-slate-400 block text-[10px] uppercase">{{ __('Card Sales') }}</span>
+                        <span class="text-blue-400 font-bold text-sm">{{ number_format($activeShift->card_sales, 2) }} {{ __('EGP') }}</span>
                     </div>
                     <div>
-                        <span class="text-slate-400 block text-[10px] uppercase">Expenses</span>
-                        <span class="text-rose-400 font-bold text-sm">${{ number_format($activeShift->total_expenses, 2) }}</span>
+                        <span class="text-slate-400 block text-[10px] uppercase">{{ __('Expenses') }}</span>
+                        <span class="text-rose-400 font-bold text-sm">{{ number_format($activeShift->total_expenses, 2) }} {{ __('EGP') }}</span>
                     </div>
                     <div>
-                        <span class="text-slate-400 block text-[10px] uppercase">Expected Cash</span>
-                        <span class="text-amber-400 font-extrabold text-sm">${{ number_format($activeShift->expected_cash, 2) }}</span>
+                        <span class="text-slate-400 block text-[10px] uppercase">{{ __('Expected Cash') }}</span>
+                        <span class="text-amber-400 font-extrabold text-sm">{{ number_format($activeShift->expected_cash, 2) }} {{ __('EGP') }}</span>
                     </div>
                 </div>
             </div>
@@ -133,7 +133,7 @@
                         <th class="px-6 py-4 text-start">{{ __('Timestamp') }}</th>
                         <th class="px-6 py-4 text-start">{{ __('Title / Description') }}</th>
                         <th class="px-6 py-4 text-start">{{ __('Category') }}</th>
-                        <th class="px-6 py-4 text-start">{{ __('Amount') }}</th>
+                        <th class="px-6 py-4 text-start">{{ __('Expense Amount') }}</th>
                         <th class="px-6 py-4 text-start">{{ __('Shift ID') }}</th>
                         <th class="px-6 py-4 text-start">{{ __('Logged By') }}</th>
                     </tr>
@@ -144,7 +144,7 @@
                             <td class="px-6 py-4 text-slate-400 font-mono">{{ $exp->created_at->format('Y-m-d H:i') }}</td>
                             <td class="px-6 py-4 font-bold text-slate-100">{{ $exp->title }}</td>
                             <td class="px-6 py-4">
-                                <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-bold">{{ $exp->category }}</span>
+                                <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-bold">{{ __($exp->category) }}</span>
                             </td>
                             <td class="px-6 py-4 font-extrabold text-rose-400">${{ number_format($exp->amount, 2) }}</td>
                             <td class="px-6 py-4 text-amber-400 font-mono">#{{ $exp->shift_id ?? 'N/A' }}</td>
@@ -167,12 +167,12 @@
             <form action="{{ route('admin.shifts.open') }}" method="POST" class="space-y-4">
                 @csrf
                 <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Opening Float Cash Amount ($)') }}</label>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Opening Float Cash Amount') }} ({{ __('EGP') }})</label>
                     <input type="number" step="0.01" name="opening_float" value="100.00" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Shift Notes') }}</label>
-                    <input type="text" name="notes" placeholder="e.g. Morning Shift" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
+                    <input type="text" name="notes" placeholder="{{ __('e.g. Morning Shift') }}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
                 </div>
                 <div class="flex justify-end gap-2 pt-4 border-t border-slate-800">
                     <button type="button" @click="openModal = false" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">{{ __('Cancel') }}</button>
@@ -190,18 +190,18 @@
                 <form action="{{ route('admin.shifts.close', $activeShift->id) }}" method="POST" class="space-y-4">
                     @csrf
                     <div class="p-4 rounded-xl bg-slate-900/60 border border-slate-800 space-y-2 text-xs">
-                        <div class="flex justify-between text-slate-400"><span>Opening Float:</span> <span>${{ number_format($activeShift->opening_float, 2) }}</span></div>
-                        <div class="flex justify-between text-emerald-400"><span>Cash Sales:</span> <span>+${{ number_format($activeShift->cash_sales, 2) }}</span></div>
-                        <div class="flex justify-between text-rose-400"><span>Total Expenses:</span> <span>-${{ number_format($activeShift->total_expenses, 2) }}</span></div>
-                        <div class="flex justify-between border-t border-slate-800 pt-2 font-bold text-amber-400 text-sm"><span>Expected Cash in Drawer:</span> <span>${{ number_format($activeShift->expected_cash, 2) }}</span></div>
+                        <div class="flex justify-between text-slate-400"><span>{{ __('Opening Float:') }}</span> <span>{{ number_format($activeShift->opening_float, 2) }} {{ __('EGP') }}</span></div>
+                        <div class="flex justify-between text-emerald-400"><span>{{ __('Cash Sales:') }}</span> <span>+{{ number_format($activeShift->cash_sales, 2) }} {{ __('EGP') }}</span></div>
+                        <div class="flex justify-between text-rose-400"><span>{{ __('Total Expenses:') }}</span> <span>-{{ number_format($activeShift->total_expenses, 2) }} {{ __('EGP') }}</span></div>
+                        <div class="flex justify-between border-t border-slate-800 pt-2 font-bold text-amber-400 text-sm"><span>{{ __('Expected Cash in Drawer:') }}</span> <span>{{ number_format($activeShift->expected_cash, 2) }} {{ __('EGP') }}</span></div>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Actual Cash Counted ($)') }}</label>
-                        <input type="number" step="0.01" name="closing_cash_actual" required placeholder="Enter drawer count" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Actual Cash Counted') }} ({{ __('EGP') }})</label>
+                        <input type="number" step="0.01" name="closing_cash_actual" required placeholder="{{ __('Enter drawer count') }}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Closing Notes / Reason for Variance') }}</label>
-                        <input type="text" name="notes" placeholder="Notes..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
+                        <input type="text" name="notes" placeholder="{{ __('Notes...') }}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
                     </div>
                     <div class="flex justify-end gap-2 pt-4 border-t border-slate-800">
                         <button type="button" @click="closeModal = false" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">{{ __('Cancel') }}</button>
@@ -220,26 +220,26 @@
                 @csrf
                 <div>
                     <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Expense Title') }}</label>
-                    <input type="text" name="title" required placeholder="e.g. Cleaning Supplies, Fresh Mint" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
+                    <input type="text" name="title" required placeholder="{{ __('e.g. Cleaning Supplies, Fresh Mint') }}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
                 </div>
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Category') }}</label>
                         <select name="category" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
-                            <option value="Supplies">Supplies</option>
-                            <option value="Maintenance">Maintenance</option>
-                            <option value="Utilities">Utilities</option>
-                            <option value="Miscellaneous">Miscellaneous</option>
+                            <option value="Supplies">{{ __('Supplies') }}</option>
+                            <option value="Maintenance">{{ __('Maintenance') }}</option>
+                            <option value="Utilities">{{ __('Utilities') }}</option>
+                            <option value="Miscellaneous">{{ __('Miscellaneous') }}</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Amount ($)') }}</label>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Expense Amount') }} ({{ __('EGP') }})</label>
                         <input type="number" step="0.01" name="amount" required placeholder="0.00" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
                     </div>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Notes') }}</label>
-                    <input type="text" name="notes" placeholder="Receipt info or details" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
+                    <input type="text" name="notes" placeholder="{{ __('Receipt info or details') }}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
                 </div>
                 <div class="flex justify-end gap-2 pt-4 border-t border-slate-800">
                     <button type="button" @click="expenseModal = false" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">{{ __('Cancel') }}</button>

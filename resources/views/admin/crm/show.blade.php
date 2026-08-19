@@ -64,7 +64,7 @@
                     @forelse($customer->addresses as $address)
                         <div class="p-3 rounded-xl bg-slate-900/50 border border-slate-800 relative">
                             @if($address->is_default)
-                                <span class="absolute top-3 right-3 text-[9px] px-1.5 py-0.5 rounded font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">DEFAULT</span>
+                                <span class="absolute top-3 right-3 text-[9px] px-1.5 py-0.5 rounded font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">{{ __('DEFAULT') }}</span>
                             @endif
                             <p class="text-xs font-semibold text-slate-200">{{ $address->address_line }}</p>
                             <p class="text-[11px] text-slate-400 mt-1">{{ implode(', ', array_filter([$address->city, $address->state, $address->postal_code])) }}</p>
@@ -162,17 +162,17 @@
                                 <div>
                                     <span class="block text-xs text-slate-400 font-mono">{{ $order->created_at->format('Y-m-d H:i') }}</span>
                                     <span class="block text-sm font-bold text-slate-100">
-                                        Order #{{ $order->id }} - {{ strtoupper($order->type) }}
-                                        @if($order->table_number) (Table {{ $order->table_number }}) @endif
+                                        {{ __('Order') }} #{{ $order->id }} - {{ __($order->type === 'dine_in' ? 'Dine-in' : ($order->type === 'delivery' ? 'Delivery' : 'Takeaway')) }}
+                                        @if($order->table_number) ({{ __('Table') }} {{ $order->table_number }}) @endif
                                     </span>
                                 </div>
                             </div>
                             <div class="flex items-center gap-3">
                                 <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase
                                     {{ $order->status === 'completed' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : ($order->status === 'cancelled' ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30' : 'bg-amber-500/20 text-amber-400 border border-amber-500/30') }}">
-                                    {{ $order->status }}
+                                    {{ __($order->status) }}
                                 </span>
-                                <span class="text-base font-extrabold text-slate-100">${{ number_format($order->total_amount, 2) }}</span>
+                                <span class="text-base font-extrabold text-slate-100">{{ number_format($order->total_amount, 2) }} {{ __('EGP') }}</span>
                             </div>
                         </div>
 

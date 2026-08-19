@@ -23,6 +23,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'manager_pin',
     ];
 
     /**
@@ -47,4 +48,32 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function permissions()
+    {
+        return $this->belongsToMany(Permission::class, 'user_permission');
+    }
+
+    public function roleRelation()
+    {
+        return $this->belongsTo(Role::class, 'role', 'slug');
+    }
+
+    public function hasPermission($permissionSlug): bool
+    {
+        if ($this->role === 'admin') {
+            return true;
+        }
+
+        if ($this->permissions()->where('slug', $permissionSlug)->exists()) {
+            return true;
+        }
+
+        if ($this->roleRelation) {
+            return $this->roleRelation->permissions()->where('slug', $permissionSlug)->exists();
+        }
+
+        return false;
+    }
 }
+

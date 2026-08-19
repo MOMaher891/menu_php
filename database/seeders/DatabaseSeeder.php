@@ -700,6 +700,8 @@ class DatabaseSeeder extends Seeder
             'amount' => 30.00,
             'notes' => 'Bought from local market for drinks bar.',
         ]);
+
+        $this->call(FinancialSeeder::class);
     }
 }
 

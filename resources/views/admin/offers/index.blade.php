@@ -39,7 +39,7 @@
                             <!-- Target Item -->
                             <td class="py-4 px-6 text-slate-300 font-medium">
                                 {{ $offer->item->translated_name }}
-                                <span class="block text-[10px] text-slate-500 mt-0.5">Base: {{ number_format($offer->item->price, 2) }} ج.م</span>
+                                <span class="block text-[10px] text-slate-500 mt-0.5">{{ __('Base:') }} {{ number_format($offer->item->price, 2) }} {{ __('EGP') }}</span>
                             </td>
                             <!-- Discount Details -->
                             <td class="py-4 px-6">
