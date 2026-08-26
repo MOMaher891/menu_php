@@ -14,6 +14,7 @@ class Table extends Model
         'table_number',
         'capacity',
         'status',
+        'calling_staff',
     ];
 
     public function floor()

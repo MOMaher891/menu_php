@@ -178,7 +178,7 @@
     <!-- Supplier Modal -->
     <div x-show="supplierModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" style="display: none;">
         <div class="card-glass w-full max-w-lg p-6 rounded-2xl border border-slate-700 shadow-2xl relative" @click.outside="supplierModal = false">
-            <h3 class="text-lg font-bold text-slate-100 mb-4" x-text="editSupplier ? '✏️ Edit Supplier' : '➕ Add Supplier'"></h3>
+            <h3 class="text-lg font-bold text-slate-100 mb-4" x-text="editSupplier ? '✏️ {{ __('Edit Supplier') }}' : '➕ {{ __('Add Supplier') }}'"></h3>
             <form :action="editSupplier ? '/admin/suppliers/' + editSupplier.id : '{{ route('admin.suppliers.store') }}'" method="POST" class="space-y-4">
                 @csrf
                 <template x-if="editSupplier">

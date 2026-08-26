@@ -28,6 +28,23 @@ x-data="{
     init() {
         this.$watch('searchQuery', () => this.fetchItems());
         this.$watch('activeCategory', () => this.fetchItems());
+        
+        // Prevent body scroll when drawers are open
+        this.$watch('isDrawerOpen', value => {
+            if (value) {
+                document.body.classList.add('overflow-hidden');
+            } else if (!this.checkoutDrawerOpen) {
+                document.body.classList.remove('overflow-hidden');
+            }
+        });
+        
+        this.$watch('checkoutDrawerOpen', value => {
+            if (value) {
+                document.body.classList.add('overflow-hidden');
+            } else if (!this.isDrawerOpen) {
+                document.body.classList.remove('overflow-hidden');
+            }
+        });
     },
 
     async fetchItems() {
@@ -267,7 +284,7 @@ x-data="{
             >
                 <div class="h-1.5 w-12 bg-slate-700/80 rounded-full mx-auto my-3 cursor-pointer" @click="isDrawerOpen = false"></div>
 
-                <div class="overflow-y-auto px-6 space-y-5 pb-20">
+                <div class="flex-1 min-h-0 overflow-y-auto px-6 space-y-5 pb-20">
                     <div class="relative w-full h-56 rounded-2xl overflow-hidden bg-slate-800 shadow-md">
                         <template x-if="selectedItem && selectedItem.image">
                             <img :src="selectedItem.image" :alt="selectedItem.translated_name" class="w-full h-full object-cover">
