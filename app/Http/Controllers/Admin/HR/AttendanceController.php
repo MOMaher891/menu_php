@@ -245,8 +245,8 @@ class AttendanceController extends Controller
                 'success' => true,
                 'type' => 'check_out',
                 'employee' => $employee->name,
-                'time' => $now->format('H:i'),
-                'message' => __(':name checked out successfully at :time.', ['name' => $employee->name, 'time' => $now->format('H:i')])
+                'time' => $now->format('g:i A'),
+                'message' => __(':name checked out successfully at :time.', ['name' => $employee->name, 'time' => $now->format('g:i A')])
             ]);
         } else {
             // Check in
@@ -295,8 +295,8 @@ class AttendanceController extends Controller
                 'success' => true,
                 'type' => 'check_in',
                 'employee' => $employee->name,
-                'time' => $now->format('H:i'),
-                'message' => __(':name checked in successfully at :time.', ['name' => $employee->name, 'time' => $now->format('H:i')])
+                'time' => $now->format('g:i A'),
+                'message' => __(':name checked in successfully at :time.', ['name' => $employee->name, 'time' => $now->format('g:i A')])
             ]);
         }
     }

@@ -123,17 +123,17 @@
                                     @if($att->workShift)
                                         <div class="text-sm font-bold text-slate-100">{{ $att->workShift->name }}</div>
                                         <div class="text-xs font-mono text-slate-400 mt-0.5" dir="ltr" style="text-align: inherit;">
-                                            <span class="inline-block">{{ substr($att->workShift->start_time, 0, 5) }} - {{ substr($att->workShift->end_time, 0, 5) }}</span>
+                                            <span class="inline-block">{{ \Carbon\Carbon::parse($att->workShift->start_time)->format('g:i A') }} - {{ \Carbon\Carbon::parse($att->workShift->end_time)->format('g:i A') }}</span>
                                         </div>
                                     @else
                                         <span class="text-slate-500 italic text-[11px]">{{ __('Manual Override') }}</span>
                                     @endif
                                 </td>
                                 <td class="p-4 font-mono font-bold text-slate-100 text-sm">
-                                    <span dir="ltr" class="inline-block">{{ $att->check_in ? substr($att->check_in, 0, 5) : '--:--' }}</span>
+                                    <span dir="ltr" class="inline-block">{{ $att->check_in ? \Carbon\Carbon::parse($att->check_in)->format('g:i A') : '--:--' }}</span>
                                 </td>
                                 <td class="p-4 font-mono font-bold text-slate-100 text-sm">
-                                    <span dir="ltr" class="inline-block">{{ $att->check_out ? substr($att->check_out, 0, 5) : '--:--' }}</span>
+                                    <span dir="ltr" class="inline-block">{{ $att->check_out ? \Carbon\Carbon::parse($att->check_out)->format('g:i A') : '--:--' }}</span>
                                 </td>
                                 <td class="p-4 font-mono text-sm font-bold text-slate-100">
                                     @if($att->late_minutes > 0)
