@@ -77,4 +77,26 @@ class TableManagementController extends Controller
         $table->delete();
         return redirect()->route('admin.tables.index')->with('success', __('Table deleted!'));
     }
+
+    public function activeCalls()
+    {
+        $tables = Table::with('floor')
+            ->where('calling_staff', true)
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'tables' => $tables
+        ]);
+    }
+
+    public function dismissCall(Table $table)
+    {
+        $table->update(['calling_staff' => false]);
+
+        return response()->json([
+            'success' => true,
+            'message' => __('Service request dismissed.')
+        ]);
+    }
 }

@@ -147,6 +147,127 @@
         <main class="flex-grow px-4 py-4">
             @yield('content')
         </main>
+ 
+        @if(!empty($layoutTableNumber))
+            <!-- Floating Call Staff Widget -->
+            <div x-data="callStaffWidget()" class="fixed bottom-6 {{ app()->getLocale() == 'ar' ? 'left-6' : 'right-6' }} z-30">
+                <button 
+                    @click="callStaff()" 
+                    :disabled="isCalling || isCooldown"
+                    :class="{
+                        'bg-amber-500 hover:bg-amber-600 text-slate-950 shadow-lg shadow-amber-500/20 active:scale-95': !isCooldown,
+                        'bg-emerald-600 text-slate-100 cursor-not-allowed shadow-md shadow-emerald-600/10': isCooldown
+                    }"
+                    class="flex items-center gap-2 px-5 py-3 rounded-full font-extrabold text-sm shadow-xl transition-all duration-300 border border-white/10"
+                >
+                    <span class="text-base" :class="isCalling ? 'animate-spin' : ''" x-text="isCalling ? '🔄' : '🔔'"></span>
+                    <span x-text="buttonText()"></span>
+                </button>
+            </div>
+ 
+            <script>
+                function callStaffWidget() {
+                    return {
+                        isCalling: false,
+                        isCooldown: false,
+                        cooldownSeconds: 0,
+                        cooldownTimer: null,
+                        
+                        init() {
+                            const expires = localStorage.getItem('call_staff_cooldown_expires');
+                            if (expires) {
+                                const diff = Math.ceil((parseInt(expires) - Date.now()) / 1000);
+                                if (diff > 0) {
+                                    this.startCooldown(diff);
+                                } else {
+                                    localStorage.removeItem('call_staff_cooldown_expires');
+                                }
+                            }
+                        },
+                        
+                        buttonText() {
+                            if (this.isCalling) {
+                                return "{{ __('Calling Staff...') }}";
+                            }
+                            if (this.isCooldown) {
+                                return "{{ __('Called') }} (" + this.cooldownSeconds + "s)";
+                            }
+                            return "{{ __('Call Staff') }}";
+                        },
+                        
+                        async callStaff() {
+                            if (this.isCalling || this.isCooldown) return;
+                            
+                            this.isCalling = true;
+                            try {
+                                let response = await fetch("{{ route('customer.call_staff') }}", {
+                                    method: 'POST',
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                                        'Accept': 'application/json'
+                                    },
+                                    body: JSON.stringify({
+                                        table_number: '{{ $layoutTableNumber }}'
+                                    })
+                                });
+                                
+                                let data = await response.json();
+                                if (data.success) {
+                                    this.showToast(data.message || "{{ __('Staff called successfully!') }}");
+                                    this.startCooldown(30);
+                                } else {
+                                    alert(data.message || 'Error calling staff');
+                                }
+                            } catch (error) {
+                                console.error('Error calling staff:', error);
+                                alert('Network error. Please try again.');
+                            } finally {
+                                this.isCalling = false;
+                            }
+                        },
+                        
+                        startCooldown(seconds) {
+                            this.isCooldown = true;
+                            this.cooldownSeconds = seconds;
+                            
+                            if (!localStorage.getItem('call_staff_cooldown_expires')) {
+                                localStorage.setItem('call_staff_cooldown_expires', Date.now() + (seconds * 1000));
+                            }
+                            
+                            if (this.cooldownTimer) clearInterval(this.cooldownTimer);
+                            
+                            this.cooldownTimer = setInterval(() => {
+                                this.cooldownSeconds--;
+                                if (this.cooldownSeconds <= 0) {
+                                    clearInterval(this.cooldownTimer);
+                                    this.isCooldown = false;
+                                    localStorage.removeItem('call_staff_cooldown_expires');
+                                }
+                            }, 1000);
+                        },
+                        
+                        showToast(message) {
+                            const toast = document.createElement('div');
+                            toast.className = 'fixed top-6 left-1/2 transform -translate-x-1/2 z-[9999] px-6 py-3.5 rounded-2xl bg-emerald-500 text-slate-950 text-sm font-bold shadow-2xl flex items-center gap-2 border border-emerald-400/20 transition-all duration-300 opacity-0 translate-y-[-20px]';
+                            toast.innerHTML = '<span>✅</span> ' + message;
+                            document.body.appendChild(toast);
+                            
+                            setTimeout(() => {
+                                toast.classList.remove('opacity-0', 'translate-y-[-20px]');
+                                toast.classList.add('opacity-100', 'translate-y-0');
+                            }, 10);
+                            
+                            setTimeout(() => {
+                                toast.classList.remove('opacity-100', 'translate-y-0');
+                                toast.classList.add('opacity-0', 'translate-y-[-20px]');
+                                setTimeout(() => toast.remove(), 300);
+                            }, 4000);
+                        }
+                    };
+                }
+            </script>
+        @endif
 
     </div>
 </body>

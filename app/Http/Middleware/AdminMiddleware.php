@@ -33,8 +33,8 @@ class AdminMiddleware
             ]);
         }
 
-        // Kitchen Chef Role Restriction: automatically redirect to kitchen display
-        if ($user->role === 'kitchen' && !$request->routeIs('admin.kitchen.*') && !$request->routeIs('admin.logout')) {
+        // Kitchen Chef Role Restriction: automatically redirect to kitchen display (except for AJAX/JSON requests)
+        if ($user->role === 'kitchen' && !$request->routeIs('admin.kitchen.*') && !$request->routeIs('admin.logout') && !$request->expectsJson()) {
             return redirect()->route('admin.kitchen.index');
         }
 

@@ -200,14 +200,14 @@
                             <td class="px-6 py-4">
                                 <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase
                                     {{ $adj->type === 'waste' || $adj->type === 'loss' ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30' : ($adj->type === 'order_deduction' ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30' : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30') }}">
-                                    {{ $adj->type }}
+                                    {{ __($adj->type) }}
                                 </span>
                             </td>
                             <td class="px-6 py-4 font-extrabold font-mono {{ $adj->quantity < 0 ? 'text-rose-400' : 'text-emerald-400' }}">
                                 {{ $adj->quantity > 0 ? '+' : '' }}{{ number_format($adj->quantity, 3) }} {{ $adj->rawMaterial->unit ?? '' }}
                             </td>
-                            <td class="px-6 py-4 text-slate-300 italic">{{ $adj->reason }}</td>
-                            <td class="px-6 py-4 text-slate-400">{{ $adj->adjusted_by }}</td>
+                            <td class="px-6 py-4 text-slate-300 italic">{{ str_replace(['Automatic deduction for Order', 'add-on'], [__('Automatic deduction for Order'), __('add-on')], $adj->reason) }}</td>
+                            <td class="px-6 py-4 text-slate-400">{{ __($adj->adjusted_by) }}</td>
                         </tr>
                     @empty
                         <tr>

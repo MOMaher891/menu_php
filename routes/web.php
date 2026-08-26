@@ -29,6 +29,7 @@ Route::post('menu/order', [CustomerMenuController::class, 'submitOrder'])->name(
 Route::get('order-status/{token}', [CustomerMenuController::class, 'trackOrder'])->name('menu.order.status');
 Route::get('order-status-data/{token}', [CustomerMenuController::class, 'getOrderStatusData'])->name('menu.order.status_data');
 Route::post('order/{order}/feedback', [CustomerMenuController::class, 'submitFeedback'])->name('menu.order.feedback');
+Route::post('menu/call-staff', [CustomerMenuController::class, 'callStaff'])->name('customer.call_staff');
 
 // Customer Passwordless Login & Orders History
 Route::post('customer/login-phone', [CustomerMenuController::class, 'loginWithPhone'])->name('customer.login_phone');
@@ -76,6 +77,8 @@ Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function ()
 
     // 🍽️ Table Management Routes
     Route::get('tables', [TableManagementController::class, 'index'])->name('tables.index')->middleware('check_permission:tables.view');
+    Route::get('tables/active-calls', [TableManagementController::class, 'activeCalls'])->name('tables.active_calls');
+    Route::post('tables/{table}/dismiss-call', [TableManagementController::class, 'dismissCall'])->name('tables.dismiss_call');
     Route::post('floors', [TableManagementController::class, 'storeFloor'])->name('floors.store')->middleware('check_permission:tables.manage');
     Route::post('tables', [TableManagementController::class, 'storeTable'])->name('tables.store')->middleware('check_permission:tables.manage');
     Route::post('tables/{table}/status', [TableManagementController::class, 'updateTableStatus'])->name('tables.status')->middleware('check_permission:tables.manage');

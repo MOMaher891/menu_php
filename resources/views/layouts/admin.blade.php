@@ -580,6 +580,69 @@
                     </div>
                 </div>
 
+                <!-- Table Call Alerts Dropdown -->
+                <div x-data="adminTableCalls()" class="relative">
+                    <button @click="open = !open" 
+                        class="relative p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700/80 border border-slate-700/60 text-slate-300 hover:text-amber-400 transition-all shadow-md active:scale-95 flex items-center justify-center"
+                        :class="activeCalls.length > 0 ? 'border-rose-500/40 text-rose-400 shadow-lg shadow-rose-500/10' : ''"
+                        title="{{ __('Active Service Requests') }}"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" :class="activeCalls.length > 0 ? 'animate-bounce text-rose-400' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                        </svg>
+                        <span x-show="activeCalls.length > 0" 
+                            class="absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1.5 rounded-full bg-rose-500 text-white font-extrabold text-[10px] flex items-center justify-center border border-slate-900 shadow animate-pulse"
+                            x-text="activeCalls.length"
+                            x-cloak
+                        ></span>
+                    </button>
+
+                    <!-- Dropdown Panel -->
+                    <div x-show="open" @click.outside="open = false" x-cloak 
+                        class="absolute ltr:right-0 rtl:left-0 mt-2 w-80 bg-slate-900/95 backdrop-blur-md border border-slate-800 rounded-2xl shadow-2xl overflow-hidden z-50 text-xs transition-all duration-300"
+                        style="display: none;"
+                    >
+                        <div class="px-4 py-3 bg-slate-850/50 border-b border-slate-800 flex items-center justify-between">
+                            <span class="font-bold text-slate-200">{{ __('Active Service Requests') }}</span>
+                            <span class="px-2 py-0.5 rounded-full bg-slate-800 text-[10px] text-slate-400 font-medium" x-text="activeCalls.length + ' ' + '{{ __('request(s)') }}'"></span>
+                        </div>
+                        
+                        <div class="max-h-72 overflow-y-auto divide-y divide-slate-850">
+                            <!-- Empty State -->
+                            <template x-if="activeCalls.length === 0">
+                                <div class="p-6 text-center text-slate-500 space-y-1">
+                                    <span class="text-2xl">🎉</span>
+                                    <p class="font-medium">{{ __('No active service requests') }}</p>
+                                    <p class="text-[10px] text-slate-600">{{ __('Everything is running smoothly') }}</p>
+                                </div>
+                            </template>
+                            
+                            <!-- List Items -->
+                            <template x-for="call in activeCalls" :key="call.id">
+                                <div class="p-3.5 flex items-center justify-between gap-3 hover:bg-slate-850/30 transition-colors">
+                                    <div class="flex items-start gap-2.5 min-w-0">
+                                        <span class="text-lg mt-0.5">🛎️</span>
+                                        <div class="min-w-0">
+                                            <p class="font-bold text-slate-100">
+                                                {{ __('Table') }} #<span x-text="call.table_number"></span>
+                                            </p>
+                                            <p class="text-[10px] text-slate-400 truncate">
+                                                <span x-text="call.floor ? call.floor.name : '{{ __('Main Floor') }}'"></span>
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <button @click="dismissCall(call.id)" 
+                                        class="px-2.5 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500 text-emerald-400 hover:text-slate-950 font-bold transition-all border border-emerald-500/20 flex items-center gap-1 shrink-0 active:scale-95"
+                                    >
+                                        <span>✓</span>
+                                        <span>{{ __('Done') }}</span>
+                                    </button>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="hidden sm:flex items-center gap-2 border-l rtl:border-r ltr:border-l border-slate-800 pl-3 rtl:pr-3">
                     <a href="{{ route('admin.profile.edit') }}" class="text-xs font-bold text-slate-300 hover:text-amber-400 transition-colors flex items-center gap-1">
                         👤 {{ auth()->user()->name ?? 'Admin' }}
@@ -639,6 +702,110 @@
                         let el = this.$el.querySelector('input[type="hidden"]');
                         if (el) el.dispatchEvent(new Event('change', { bubbles: true }));
                     });
+                }
+            };
+        }
+
+        function adminTableCalls() {
+            return {
+                open: false,
+                activeCalls: [],
+                lastCallIds: [],
+                pollInterval: null,
+                
+                init() {
+                    this.fetchActiveCalls();
+                    
+                    // Poll every 5 seconds
+                    this.pollInterval = setInterval(() => {
+                        this.fetchActiveCalls();
+                    }, 5000);
+                },
+                
+                async fetchActiveCalls() {
+                    try {
+                        let response = await fetch("{{ route('admin.tables.active_calls') }}", {
+                            headers: {
+                                'Accept': 'application/json'
+                            }
+                        });
+                        if (response.ok) {
+                            let data = await response.json();
+                            if (data.success) {
+                                this.activeCalls = data.tables;
+                                
+                                // Check if there are any new calls to play sound
+                                const currentIds = this.activeCalls.map(c => c.id);
+                                const hasNew = currentIds.some(id => !this.lastCallIds.includes(id));
+                                
+                                if (hasNew) {
+                                    this.playNotificationSound();
+                                }
+                                
+                                this.lastCallIds = currentIds;
+                            }
+                        }
+                    } catch (error) {
+                        console.error("Error fetching active table calls:", error);
+                    }
+                },
+                
+                async dismissCall(tableId) {
+                    try {
+                        let response = await fetch(`/admin/tables/${tableId}/dismiss-call`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                                'Accept': 'application/json'
+                            }
+                        });
+                        
+                        if (response.ok) {
+                            let data = await response.json();
+                            if (data.success) {
+                                this.activeCalls = this.activeCalls.filter(c => c.id !== tableId);
+                                this.lastCallIds = this.activeCalls.map(c => c.id);
+                            }
+                        }
+                    } catch (error) {
+                        console.error("Error dismissing table call:", error);
+                    }
+                },
+                
+                playNotificationSound() {
+                    try {
+                        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                        const now = audioCtx.currentTime;
+                        
+                        // Note 1
+                        const osc1 = audioCtx.createOscillator();
+                        const gain1 = audioCtx.createGain();
+                        osc1.type = 'sine';
+                        osc1.frequency.setValueAtTime(587.33, now); // D5
+                        gain1.gain.setValueAtTime(0, now);
+                        gain1.gain.linearRampToValueAtTime(0.15, now + 0.05);
+                        gain1.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
+                        osc1.connect(gain1);
+                        gain1.connect(audioCtx.destination);
+                        osc1.start(now);
+                        osc1.stop(now + 0.4);
+                        
+                        // Note 2
+                        const osc2 = audioCtx.createOscillator();
+                        const gain2 = audioCtx.createGain();
+                        osc2.type = 'sine';
+                        osc2.frequency.setValueAtTime(880.00, now + 0.12); // A5
+                        gain2.gain.setValueAtTime(0, now + 0.12);
+                        gain2.gain.linearRampToValueAtTime(0.15, now + 0.17);
+                        gain2.gain.exponentialRampToValueAtTime(0.0001, now + 0.6);
+                        osc2.connect(gain2);
+                        gain2.connect(audioCtx.destination);
+                        osc2.start(now + 0.12);
+                        osc2.stop(now + 0.6);
+                    } catch (e) {
+                        console.error("Audio Context error:", e);
+                    }
                 }
             };
         }

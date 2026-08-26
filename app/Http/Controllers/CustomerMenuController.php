@@ -325,4 +325,27 @@ class CustomerMenuController extends Controller
             'message' => __('Thank you for your feedback!')
         ]);
     }
+
+    /**
+     * Set table status calling_staff to true.
+     */
+    public function callStaff(Request $request)
+    {
+        $tableNum = session('table_number') ?? $request->input('table_number');
+        if (!$tableNum) {
+            return response()->json(['success' => false, 'message' => __('No table associated with this session.')], 400);
+        }
+
+        $table = Table::where('table_number', $tableNum)->first();
+        if (!$table) {
+            return response()->json(['success' => false, 'message' => __('Table not found.')], 404);
+        }
+
+        $table->update(['calling_staff' => true]);
+
+        return response()->json([
+            'success' => true,
+            'message' => __('Staff called successfully!')
+        ]);
+    }
 }
