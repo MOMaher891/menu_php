@@ -67,6 +67,8 @@
         $activeGroup = 'finance';
     } elseif (request()->routeIs('admin.crm.*') || request()->routeIs('admin.users.*')) {
         $activeGroup = 'crm';
+    } elseif (request()->routeIs('admin.hr.*')) {
+        $activeGroup = 'hr';
     }
 @endphp
 
@@ -286,6 +288,49 @@
                     </div>
                 @endif
 
+                <!-- Group 5.5: HR & Payroll [Collapsible] -->
+                @if(auth()->user()->hasPermission('hr.employees') || auth()->user()->hasPermission('hr.attendance') || auth()->user()->hasPermission('hr.adjustments') || auth()->user()->hasPermission('hr.payroll'))
+                    <div class="space-y-1">
+                        <button @click="if (!sidebarExpanded) { sidebarExpanded = true; activeGroup = 'hr'; localStorage.setItem('sidebar_expanded', 'true'); } else { activeGroup = (activeGroup === 'hr' ? '' : 'hr'); }"
+                            :class="sidebarExpanded ? 'justify-between px-4' : 'justify-center px-0'"
+                            class="relative group w-full flex items-center gap-3 py-2 rounded-xl text-sm font-semibold transition-all hover:bg-slate-800/60 hover:text-slate-100 {{ request()->routeIs('admin.hr.*') ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
+                            <div class="flex items-center" :class="sidebarExpanded ? 'gap-3' : ''">
+                                <span class="text-base flex-shrink-0">💼</span>
+                                <span x-show="sidebarExpanded" x-cloak class="transition-all duration-200 whitespace-nowrap">{{ __('HR & Payroll') }}</span>
+                            </div>
+                            <svg x-show="sidebarExpanded" x-cloak xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-slate-400 transition-transform duration-200" :class="activeGroup === 'hr' ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                            </svg>
+                            <!-- Tooltip -->
+                            <div x-show="!sidebarExpanded" class="absolute hidden group-hover:block z-50 bg-slate-900/95 backdrop-blur-md text-slate-200 text-xs font-semibold px-3 py-2 rounded-xl border border-slate-700/50 shadow-2xl pointer-events-none whitespace-nowrap ltr:left-full ltr:ml-4 rtl:right-full rtl:mr-4 top-1/2 -translate-y-1/2">
+                                {{ __('HR & Payroll') }}
+                            </div>
+                        </button>
+                        <div x-show="activeGroup === 'hr' && sidebarExpanded" x-cloak class="ltr:pl-6 rtl:pr-6 space-y-1 mt-1 transition-all duration-200">
+                            @if(auth()->user()->hasPermission('hr.employees'))
+                                <a href="{{ route('admin.hr.employees.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.hr.employees.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
+                                    <span class="whitespace-nowrap">👤 {{ __('Employee Directory') }}</span>
+                                </a>
+                            @endif
+                            @if(auth()->user()->hasPermission('hr.attendance'))
+                                <a href="{{ route('admin.hr.attendance.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.hr.attendance.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
+                                    <span class="whitespace-nowrap">📅 {{ __('Attendance & Shifts') }}</span>
+                                </a>
+                            @endif
+                            @if(auth()->user()->hasPermission('hr.adjustments'))
+                                <a href="{{ route('admin.hr.adjustments.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.hr.adjustments.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
+                                    <span class="whitespace-nowrap">💸 {{ __('Advances & Adjustments') }}</span>
+                                </a>
+                            @endif
+                            @if(auth()->user()->hasPermission('hr.payroll'))
+                                <a href="{{ route('admin.hr.payroll.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.hr.payroll.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
+                                    <span class="whitespace-nowrap">🧾 {{ __('Payroll Ledger') }}</span>
+                                </a>
+                            @endif
+                        </div>
+                    </div>
+                @endif
+
                 <!-- Group 6: CRM & Staff [Collapsible] -->
                 @if(auth()->user()->hasPermission('crm.view') || auth()->user()->hasPermission('users.manage'))
                     <div class="space-y-1">
@@ -478,6 +523,35 @@
                                 @endif
                                 @if(auth()->user()->hasPermission('reports.financial_view'))
                                      <a href="{{ route('admin.reports.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.reports.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-850/45 hover:text-slate-100' }}">📊 {{ __('Financial Reports & Accounting') }}</a>
+                                @endif
+                            </div>
+                        </div>
+                    @endif
+
+                    <!-- Group 5.5: HR & Payroll [Collapsible] -->
+                    @if(auth()->user()->hasPermission('hr.employees') || auth()->user()->hasPermission('hr.attendance') || auth()->user()->hasPermission('hr.adjustments') || auth()->user()->hasPermission('hr.payroll'))
+                        <div class="space-y-1">
+                            <button @click="activeGroup = (activeGroup === 'hr' ? '' : 'hr')" class="w-full flex items-center justify-between gap-3 px-4 py-2 rounded-xl text-sm font-semibold transition-all hover:bg-slate-850/60 hover:text-slate-100 {{ request()->routeIs('admin.hr.*') ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
+                                <div class="flex items-center gap-3">
+                                    <span>💼</span>
+                                    <span>{{ __('HR & Payroll') }}</span>
+                                </div>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-slate-400 transition-transform duration-200" :class="activeGroup === 'hr' ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+                            <div x-show="activeGroup === 'hr'" x-cloak class="ltr:pl-6 rtl:pr-6 space-y-1 mt-1 transition-all duration-200">
+                                @if(auth()->user()->hasPermission('hr.employees'))
+                                    <a href="{{ route('admin.hr.employees.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.hr.employees.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-850/45 hover:text-slate-100' }}">👤 {{ __('Employee Directory') }}</a>
+                                @endif
+                                @if(auth()->user()->hasPermission('hr.attendance'))
+                                    <a href="{{ route('admin.hr.attendance.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.hr.attendance.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-850/45 hover:text-slate-100' }}">📅 {{ __('Attendance & Shifts') }}</a>
+                                 @endif
+                                @if(auth()->user()->hasPermission('hr.adjustments'))
+                                    <a href="{{ route('admin.hr.adjustments.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.hr.adjustments.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-850/45 hover:text-slate-100' }}">💸 {{ __('Advances & Adjustments') }}</a>
+                                @endif
+                                @if(auth()->user()->hasPermission('hr.payroll'))
+                                    <a href="{{ route('admin.hr.payroll.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.hr.payroll.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-850/45 hover:text-slate-100' }}">🧾 {{ __('Payroll Ledger') }}</a>
                                 @endif
                             </div>
                         </div>
