@@ -45,13 +45,13 @@ Route::post('admin/logout', [AuthController::class, 'logout'])->name('admin.logo
 Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     
-    // Resource Controllers for Categories, Items, Offers (mapped to inventory.recipes / inventory.view)
-    Route::resource('categories', CategoryController::class)->except(['show'])->middleware('check_permission:inventory.recipes');
-    Route::resource('items', ItemController::class)->except(['show'])->middleware('check_permission:inventory.recipes');
-    Route::resource('offers', OfferController::class)->except(['show'])->middleware('check_permission:inventory.recipes');
+    // Resource Controllers for Categories, Items, Offers (mapped to split permissions)
+    Route::resource('categories', CategoryController::class)->except(['show'])->middleware('check_permission:menu.categories');
+    Route::resource('items', ItemController::class)->except(['show'])->middleware('check_permission:menu.items');
+    Route::resource('offers', OfferController::class)->except(['show'])->middleware('check_permission:menu.offers');
 
-    // QR Code Route (mapped to tables.view)
-    Route::get('qr-code', [App\Http\Controllers\Admin\QrCodeController::class, 'index'])->name('qr-code.index')->middleware('check_permission:tables.view');
+    // QR Code Route (mapped to menu.qr_manage)
+    Route::get('qr-code', [App\Http\Controllers\Admin\QrCodeController::class, 'index'])->name('qr-code.index')->middleware('check_permission:menu.qr_manage');
 
     // CRM Routes
     Route::get('crm', [CustomerCRMController::class, 'index'])->name('crm.index')->middleware('check_permission:crm.view');
@@ -119,4 +119,41 @@ Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function ()
     // Profile Routes
     Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
+
+    // 👥 HR & Payroll Module Routes
+    Route::prefix('hr')->name('hr.')->group(function () {
+        // Employees CRUD (perm: hr.employees)
+        Route::resource('employees', App\Http\Controllers\Admin\HR\EmployeeController::class)->except(['show'])->middleware('check_permission:hr.employees');
+        
+        // Attendance Routes (perm: hr.attendance)
+        Route::get('attendance', [App\Http\Controllers\Admin\HR\AttendanceController::class, 'index'])->name('attendance.index')->middleware('check_permission:hr.attendance');
+        Route::post('attendance/manual', [App\Http\Controllers\Admin\HR\AttendanceController::class, 'manualAttendance'])->name('attendance.manual')->middleware('check_permission:hr.attendance');
+        Route::post('attendance/bulk-absent', [App\Http\Controllers\Admin\HR\AttendanceController::class, 'bulkMarkAbsent'])->name('attendance.bulk-absent')->middleware('check_permission:hr.attendance');
+        
+        // Work Shifts CRUD inside Attendance
+        Route::post('shifts', [App\Http\Controllers\Admin\HR\AttendanceController::class, 'storeShift'])->name('shifts.store')->middleware('check_permission:hr.attendance');
+        Route::put('shifts/{shift}', [App\Http\Controllers\Admin\HR\AttendanceController::class, 'updateShift'])->name('shifts.update')->middleware('check_permission:hr.attendance');
+        Route::delete('shifts/{shift}', [App\Http\Controllers\Admin\HR\AttendanceController::class, 'destroyShift'])->name('shifts.destroy')->middleware('check_permission:hr.attendance');
+        
+        // Adjustments & Advances (perm: hr.adjustments)
+        Route::get('adjustments', [App\Http\Controllers\Admin\HR\AdjustmentController::class, 'index'])->name('adjustments.index')->middleware('check_permission:hr.adjustments');
+        Route::post('adjustments/advances', [App\Http\Controllers\Admin\HR\AdjustmentController::class, 'storeAdvance'])->name('adjustments.advances.store')->middleware('check_permission:hr.adjustments');
+        Route::post('adjustments/advances/{advance}/approve', [App\Http\Controllers\Admin\HR\AdjustmentController::class, 'approveAdvance'])->name('adjustments.advances.approve')->middleware('check_permission:hr.adjustments');
+        Route::delete('adjustments/advances/{advance}', [App\Http\Controllers\Admin\HR\AdjustmentController::class, 'destroyAdvance'])->name('adjustments.advances.destroy')->middleware('check_permission:hr.adjustments');
+        Route::post('adjustments/penalties-bonuses', [App\Http\Controllers\Admin\HR\AdjustmentController::class, 'storeAdjustment'])->name('adjustments.store')->middleware('check_permission:hr.adjustments');
+        Route::delete('adjustments/penalties-bonuses/{adjustment}', [App\Http\Controllers\Admin\HR\AdjustmentController::class, 'destroyAdjustment'])->name('adjustments.destroy')->middleware('check_permission:hr.adjustments');
+        
+        // Payroll (perm: hr.payroll)
+        Route::get('payroll', [App\Http\Controllers\Admin\HR\PayrollController::class, 'index'])->name('payroll.index')->middleware('check_permission:hr.payroll');
+        Route::post('payroll/generate', [App\Http\Controllers\Admin\HR\PayrollController::class, 'generate'])->name('payroll.generate')->middleware('check_permission:hr.payroll');
+        Route::post('payroll/{payroll}/pay', [App\Http\Controllers\Admin\HR\PayrollController::class, 'pay'])->name('payroll.pay')->middleware('check_permission:hr.payroll');
+        Route::delete('payroll/{payroll}', [App\Http\Controllers\Admin\HR\PayrollController::class, 'destroy'])->name('payroll.destroy')->middleware('check_permission:hr.payroll');
+    });
 });
+
+// Fullscreen Punch Clock Views & API Endpoint (Exempt from CSRF)
+Route::post('api/hr/punch-clock', [App\Http\Controllers\Admin\HR\AttendanceController::class, 'punchClock'])->name('api.hr.punch_clock');
+Route::get('hr/punch-clock', function () {
+    return view('admin.hr.attendance.punch_clock');
+})->name('hr.punch_clock.view');
+
