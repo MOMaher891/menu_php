@@ -45,13 +45,13 @@ Route::post('admin/logout', [AuthController::class, 'logout'])->name('admin.logo
 Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     
-    // Resource Controllers for Categories, Items, Offers (mapped to inventory.recipes / inventory.view)
-    Route::resource('categories', CategoryController::class)->except(['show'])->middleware('check_permission:inventory.recipes');
-    Route::resource('items', ItemController::class)->except(['show'])->middleware('check_permission:inventory.recipes');
-    Route::resource('offers', OfferController::class)->except(['show'])->middleware('check_permission:inventory.recipes');
+    // Resource Controllers for Categories, Items, Offers (mapped to menu.manage)
+    Route::resource('categories', CategoryController::class)->except(['show'])->middleware('check_permission:menu.manage');
+    Route::resource('items', ItemController::class)->except(['show'])->middleware('check_permission:menu.manage');
+    Route::resource('offers', OfferController::class)->except(['show'])->middleware('check_permission:menu.manage');
 
-    // QR Code Route (mapped to tables.view)
-    Route::get('qr-code', [App\Http\Controllers\Admin\QrCodeController::class, 'index'])->name('qr-code.index')->middleware('check_permission:tables.view');
+    // QR Code Route (mapped to menu.qr_manage)
+    Route::get('qr-code', [App\Http\Controllers\Admin\QrCodeController::class, 'index'])->name('qr-code.index')->middleware('check_permission:menu.qr_manage');
 
     // CRM Routes
     Route::get('crm', [CustomerCRMController::class, 'index'])->name('crm.index')->middleware('check_permission:crm.view');

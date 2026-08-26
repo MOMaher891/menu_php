@@ -1009,5 +1009,12 @@
     "HR & Payroll": "الموارد البشرية والرواتب",
     "Employee user account provisioned successfully (Email: :email, Password: :password).": "تم إنشاء حساب مستخدم للموظف بنجاح (البريد الإلكتروني: :email، وكلمة المرور: :password).",
     "Login Email (Optional)": "البريد الإلكتروني لتسجيل الدخول (اختياري)",
-    "If left empty, a user account will be auto-generated with fallback email using their National ID and default password (their National ID).": "إذا تُرك فارغاً، سيتم إنشاء حساب مستخدم تلقائياً ببريد إلكتروني احتياطي باستخدام الرقم القومي للموظف، وستكون كلمة المرور الافتراضية هي رقمه القومي أيضاً."
+    "If left empty, a user account will be auto-generated with fallback email using their National ID and default password (their National ID).": "إذا تُرك فارغاً، سيتم إنشاء حساب مستخدم تلقائياً ببريد إلكتروني احتياطي باستخدام الرقم القومي للموظف، وستكون كلمة المرور الافتراضية هي رقمه القومي أيضاً.",
+    "Manage Employees": "إدارة الموظفين",
+    "Manage Attendance": "إدارة الحضور والانصراف",
+    "Manage Adjustments": "إدارة التسويات والجزاءات",
+    "Manage Payroll": "إدارة مسير الرواتب",
+    "Menu & QR": "إدارة المنيو والـ QR",
+    "Manage Menu & Categories": "إدارة المنيو والأقسام والأصناف",
+    "Manage QR Codes": "إدارة رموز الـ QR"
 }

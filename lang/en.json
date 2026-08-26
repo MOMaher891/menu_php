@@ -865,5 +865,12 @@
     "HR & Payroll": "HR & Payroll",
     "Employee user account provisioned successfully (Email: :email, Password: :password).": "Employee user account provisioned successfully (Email: :email, Password: :password).",
     "Login Email (Optional)": "Login Email (Optional)",
-    "If left empty, a user account will be auto-generated with fallback email using their National ID and default password (their National ID).": "If left empty, a user account will be auto-generated with fallback email using their National ID and default password (their National ID)."
+    "If left empty, a user account will be auto-generated with fallback email using their National ID and default password (their National ID).": "If left empty, a user account will be auto-generated with fallback email using their National ID and default password (their National ID).",
+    "Manage Employees": "Manage Employees",
+    "Manage Attendance": "Manage Attendance",
+    "Manage Adjustments": "Manage Adjustments",
+    "Manage Payroll": "Manage Payroll",
+    "Menu & QR": "Menu & QR",
+    "Manage Menu & Categories": "Manage Menu & Categories",
+    "Manage QR Codes": "Manage QR Codes"
 }

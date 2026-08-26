@@ -181,7 +181,7 @@
                 @endif
 
                 <!-- Group 3: Menu & Digital QR [Collapsible] -->
-                @if(auth()->user()->hasPermission('inventory.recipes') || auth()->user()->hasPermission('tables.view'))
+                @if(auth()->user()->hasPermission('menu.manage') || auth()->user()->hasPermission('menu.qr_manage'))
                     <div class="space-y-1">
                         <button @click="if (!sidebarExpanded) { sidebarExpanded = true; activeGroup = 'menu'; localStorage.setItem('sidebar_expanded', 'true'); } else { activeGroup = (activeGroup === 'menu' ? '' : 'menu'); }"
                             :class="sidebarExpanded ? 'justify-between px-4' : 'justify-center px-0'"
@@ -199,7 +199,7 @@
                             </div>
                         </button>
                         <div x-show="activeGroup === 'menu' && sidebarExpanded" x-cloak class="ltr:pl-6 rtl:pr-6 space-y-1 mt-1 transition-all duration-200">
-                            @if(auth()->user()->hasPermission('inventory.recipes'))
+                            @if(auth()->user()->hasPermission('menu.manage'))
                                 <a href="{{ route('admin.categories.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.categories.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
                                     <span class="whitespace-nowrap">📁 {{ __('Categories') }}</span>
                                 </a>
@@ -210,7 +210,7 @@
                                     <span class="whitespace-nowrap">🏷️ {{ __('Offers & Promo') }}</span>
                                 </a>
                             @endif
-                            @if(auth()->user()->hasPermission('tables.view'))
+                            @if(auth()->user()->hasPermission('menu.qr_manage'))
                                 <a href="{{ route('admin.qr-code.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.qr-code.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
                                     <span class="whitespace-nowrap">📱 {{ __('QR Code') }}</span>
                                 </a>
@@ -457,7 +457,7 @@
                     @endif
 
                     <!-- Group 3: Menu & Digital QR [Collapsible] -->
-                    @if(auth()->user()->hasPermission('inventory.recipes') || auth()->user()->hasPermission('tables.view'))
+                    @if(auth()->user()->hasPermission('menu.manage') || auth()->user()->hasPermission('menu.qr_manage'))
                         <div class="space-y-1">
                             <button @click="activeGroup = (activeGroup === 'menu' ? '' : 'menu')" class="w-full flex items-center justify-between gap-3 px-4 py-2 rounded-xl text-sm font-semibold transition-all hover:bg-slate-850/60 hover:text-slate-100 {{ (request()->routeIs('admin.categories.*') || request()->routeIs('admin.items.*') || request()->routeIs('admin.offers.*') || request()->routeIs('admin.qr-code.*')) ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
                                 <div class="flex items-center gap-3">
@@ -469,12 +469,12 @@
                                 </svg>
                             </button>
                             <div x-show="activeGroup === 'menu'" x-cloak class="ltr:pl-6 rtl:pr-6 space-y-1 mt-1 transition-all duration-200">
-                                @if(auth()->user()->hasPermission('inventory.recipes'))
+                                @if(auth()->user()->hasPermission('menu.manage'))
                                     <a href="{{ route('admin.categories.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.categories.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-850/45 hover:text-slate-100' }}">📁 {{ __('Categories') }}</a>
                                     <a href="{{ route('admin.items.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.items.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-850/45 hover:text-slate-100' }}">🍔 {{ __('Menu Items') }}</a>
                                     <a href="{{ route('admin.offers.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.offers.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-850/45 hover:text-slate-100' }}">🏷️ {{ __('Offers & Promo') }}</a>
-                                @endif
-                                @if(auth()->user()->hasPermission('tables.view'))
+                                 @endif
+                                @if(auth()->user()->hasPermission('menu.qr_manage'))
                                     <a href="{{ route('admin.qr-code.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.qr-code.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-850/45 hover:text-slate-100' }}">📱 {{ __('QR Code') }}</a>
                                 @endif
                                 <a href="{{ route('menu.index') }}" target="_blank" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-850/45 transition-all">👁️ {{ __('View QR Menu') }}</a>

@@ -43,37 +43,37 @@
     <!-- Employees Directory Table -->
     <div class="card-glass rounded-2xl border border-slate-800 overflow-hidden shadow-xl">
         <div class="overflow-x-auto">
-            <table class="w-full text-start text-xs text-slate-300">
-                <thead class="bg-slate-900/80 text-slate-400 uppercase text-[10px] font-bold border-b border-slate-800">
+            <table class="w-full text-start">
+                <thead class="bg-slate-900/80 border-b border-slate-800 text-slate-400 uppercase text-[10px] font-bold">
                     <tr>
-                        <th class="p-4 text-start">{{ __('PIN') }}</th>
-                        <th class="p-4 text-start">{{ __('Employee Name') }}</th>
-                        <th class="p-4 text-start">{{ __('Contact Info') }}</th>
-                        <th class="p-4 text-start">{{ __('Department') }}</th>
-                        <th class="p-4 text-start">{{ __('Salary Structure') }}</th>
-                        <th class="p-4 text-start">{{ __('Hire Date') }}</th>
-                        <th class="p-4 text-start">{{ __('Status') }}</th>
-                        <th class="p-4 text-center">{{ __('Actions') }}</th>
+                        <th class="py-3 px-4 text-start">{{ __('PIN') }}</th>
+                        <th class="py-3 px-4 text-start">{{ __('Employee Name') }}</th>
+                        <th class="py-3 px-4 text-start">{{ __('Contact Info') }}</th>
+                        <th class="py-3 px-4 text-start">{{ __('Department') }}</th>
+                        <th class="py-3 px-4 text-start">{{ __('Salary Structure') }}</th>
+                        <th class="py-3 px-4 text-start">{{ __('Hire Date') }}</th>
+                        <th class="py-3 px-4 text-start">{{ __('Status') }}</th>
+                        <th class="py-3 px-4 text-center">{{ __('Actions') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-800/60">
                     @forelse($employees as $emp)
                         <tr class="hover:bg-slate-900/40 transition-colors">
                             <td class="p-4">
-                                <span class="px-2.5 py-1 rounded bg-slate-800 text-[11px] font-mono font-extrabold text-amber-400 border border-slate-700">
+                                <span dir="ltr" class="inline-block px-2.5 py-0.5 rounded bg-slate-800 text-xs font-mono font-bold text-amber-400 border border-slate-700">
                                     {{ $emp->pin_code }}
                                 </span>
                             </td>
                             <td class="p-4">
-                                <div class="font-bold text-slate-100">{{ $emp->name }}</div>
-                                <div class="text-[10px] text-slate-400 mt-0.5">{{ $emp->job_title }}</div>
+                                <div class="text-sm font-bold text-slate-100">{{ $emp->name }}</div>
+                                <div class="text-xs font-medium text-slate-400 mt-0.5">{{ $emp->job_title }}</div>
                                 @if($emp->user)
-                                    <div class="text-[9px] text-indigo-400 font-mono mt-0.5">🔗 {{ $emp->user->email }}</div>
+                                    <div class="text-[10px] font-mono text-indigo-400 mt-0.5" dir="ltr" style="text-align: inherit;">🔗 <span class="inline-block">{{ $emp->user->email }}</span></div>
                                 @endif
                             </td>
-                            <td class="p-4 font-mono text-slate-400">
-                                <div>{{ $emp->phone }}</div>
-                                <div class="text-[10px] text-slate-500 mt-0.5">ID: {{ $emp->national_id }}</div>
+                            <td class="p-4 text-slate-400">
+                                <div dir="ltr" class="inline-block font-mono text-xs">{{ $emp->phone }}</div>
+                                <div dir="ltr" class="block text-[10px] font-mono text-slate-500 mt-0.5">ID: {{ $emp->national_id }}</div>
                             </td>
                             <td class="p-4">
                                 @php
@@ -90,23 +90,23 @@
                                 </span>
                             </td>
                             <td class="p-4">
-                                <div class="font-bold text-slate-200">
+                                <div class="text-sm font-bold text-slate-100">
                                     {{ number_format($emp->base_salary, 2) }} 
-                                    <span class="text-[10px] text-slate-400 font-normal">
+                                    <span class="text-xs font-normal text-slate-400">
                                         / {{ $salaryTypes[$emp->salary_type] ?? $emp->salary_type }}
                                     </span>
                                 </div>
                                 @if($emp->department === 'delivery' && $emp->delivery_commission > 0)
-                                    <div class="text-[10px] text-indigo-400 mt-0.5">
+                                    <div class="text-xs font-medium text-indigo-400 mt-0.5">
                                         🛵 {{ __('Comm:') }} {{ number_format($emp->delivery_commission, 2) }}
                                     </div>
                                 @endif
-                                <div class="text-[9px] text-slate-500 mt-0.5">
+                                <div class="text-[10px] font-mono text-slate-500 mt-0.5">
                                     ⏱️ {{ $emp->daily_working_hours }} {{ __('hrs/day') }}
                                 </div>
                             </td>
-                            <td class="p-4 text-slate-400 font-mono">
-                                {{ $emp->hire_date ? $emp->hire_date->format('Y-m-d') : '-' }}
+                            <td class="p-4 text-slate-400 font-mono text-xs">
+                                <span dir="ltr" class="inline-block">{{ $emp->hire_date ? $emp->hire_date->format('Y-m-d') : '-' }}</span>
                             </td>
                             <td class="p-4">
                                 @php

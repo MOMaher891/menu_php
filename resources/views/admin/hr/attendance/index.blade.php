@@ -99,52 +99,52 @@
         <!-- Daily Table -->
         <div class="card-glass rounded-2xl border border-slate-800 overflow-hidden shadow-xl">
             <div class="overflow-x-auto">
-                <table class="w-full text-start text-xs text-slate-300">
-                    <thead class="bg-slate-900/80 text-slate-400 uppercase text-[10px] font-bold border-b border-slate-800">
+                <table class="w-full text-start">
+                    <thead class="bg-slate-900/80 border-b border-slate-800 text-slate-400 uppercase text-[10px] font-bold">
                         <tr>
-                            <th class="p-4 text-start">{{ __('Employee') }}</th>
-                            <th class="p-4 text-start">{{ __('Shift Assigned') }}</th>
-                            <th class="p-4 text-start">{{ __('Check In') }}</th>
-                            <th class="p-4 text-start">{{ __('Check Out') }}</th>
-                            <th class="p-4 text-start">{{ __('Late (Mins)') }}</th>
-                            <th class="p-4 text-start">{{ __('Overtime (Mins)') }}</th>
-                            <th class="p-4 text-start">{{ __('Status') }}</th>
-                            <th class="p-4 class text-center">{{ __('Actions') }}</th>
+                            <th class="py-3 px-4 text-start">{{ __('Employee') }}</th>
+                            <th class="py-3 px-4 text-start">{{ __('Shift Assigned') }}</th>
+                            <th class="py-3 px-4 text-start">{{ __('Check In') }}</th>
+                            <th class="py-3 px-4 text-start">{{ __('Check Out') }}</th>
+                            <th class="py-3 px-4 text-start">{{ __('Late (Mins)') }}</th>
+                            <th class="py-3 px-4 text-start">{{ __('Overtime (Mins)') }}</th>
+                            <th class="py-3 px-4 text-start">{{ __('Status') }}</th>
+                            <th class="py-3 px-4 text-center">{{ __('Actions') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-800/60">
                         @forelse($attendances as $att)
                             <tr class="hover:bg-slate-900/40 transition-colors">
                                 <td class="p-4">
-                                    <div class="font-bold text-slate-100">{{ $att->employee->name ?? '-' }}</div>
-                                    <div class="text-[10px] text-slate-400 mt-0.5">{{ $att->employee->job_title ?? '' }}</div>
+                                    <div class="text-sm font-bold text-slate-100">{{ $att->employee->name ?? '-' }}</div>
+                                    <div class="text-xs font-medium text-slate-400 mt-0.5">{{ $att->employee->job_title ?? '' }}</div>
                                 </td>
                                 <td class="p-4">
                                     @if($att->workShift)
-                                        <div class="font-semibold text-slate-200">{{ $att->workShift->name }}</div>
-                                        <div class="text-[9px] text-slate-500 mt-0.5 font-mono">
-                                            {{ substr($att->workShift->start_time, 0, 5) }} - {{ substr($att->workShift->end_time, 0, 5) }}
+                                        <div class="text-sm font-bold text-slate-100">{{ $att->workShift->name }}</div>
+                                        <div class="text-xs font-mono text-slate-400 mt-0.5" dir="ltr" style="text-align: inherit;">
+                                            <span class="inline-block">{{ substr($att->workShift->start_time, 0, 5) }} - {{ substr($att->workShift->end_time, 0, 5) }}</span>
                                         </div>
                                     @else
                                         <span class="text-slate-500 italic text-[11px]">{{ __('Manual Override') }}</span>
                                     @endif
                                 </td>
-                                <td class="p-4 font-mono font-bold text-slate-100">
-                                    {{ $att->check_in ? substr($att->check_in, 0, 5) : '--:--' }}
+                                <td class="p-4 font-mono font-bold text-slate-100 text-sm">
+                                    <span dir="ltr" class="inline-block">{{ $att->check_in ? substr($att->check_in, 0, 5) : '--:--' }}</span>
                                 </td>
-                                <td class="p-4 font-mono font-bold text-slate-100">
-                                    {{ $att->check_out ? substr($att->check_out, 0, 5) : '--:--' }}
+                                <td class="p-4 font-mono font-bold text-slate-100 text-sm">
+                                    <span dir="ltr" class="inline-block">{{ $att->check_out ? substr($att->check_out, 0, 5) : '--:--' }}</span>
                                 </td>
-                                <td class="p-4 font-mono">
+                                <td class="p-4 font-mono text-sm font-bold text-slate-100">
                                     @if($att->late_minutes > 0)
-                                        <span class="text-amber-500 font-bold font-mono">{{ $att->late_minutes }}</span>
+                                        <span dir="ltr" class="inline-block text-amber-500">{{ $att->late_minutes }}</span>
                                     @else
                                         <span class="text-slate-500">-</span>
                                     @endif
                                 </td>
-                                <td class="p-4 font-mono">
+                                <td class="p-4 font-mono text-sm font-bold text-slate-100">
                                     @if($att->overtime_minutes > 0)
-                                        <span class="text-emerald-500 font-bold font-mono">+{{ $att->overtime_minutes }}</span>
+                                        <span dir="ltr" class="inline-block text-emerald-500">+{{ $att->overtime_minutes }}</span>
                                     @else
                                         <span class="text-slate-500">-</span>
                                     @endif

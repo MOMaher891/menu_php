@@ -88,19 +88,19 @@
                         @forelse($advances as $adv)
                             <tr class="hover:bg-slate-900/40 transition-colors">
                                 <td class="p-4">
-                                    <div class="font-bold text-slate-100">{{ $adv->employee->name ?? '-' }}</div>
-                                    <div class="text-[10px] text-slate-400 mt-0.5">{{ $adv->employee->job_title ?? '' }}</div>
+                                    <div class="text-sm font-bold text-slate-100">{{ $adv->employee->name ?? '-' }}</div>
+                                    <div class="text-xs font-medium text-slate-400 mt-0.5">{{ $adv->employee->job_title ?? '' }}</div>
                                 </td>
-                                <td class="p-4 font-mono text-slate-400">
-                                    {{ $adv->request_date ? $adv->request_date->format('Y-m-d') : '-' }}
+                                <td class="p-4 font-mono text-slate-400 text-xs">
+                                    <span dir="ltr" class="inline-block">{{ $adv->request_date ? $adv->request_date->format('Y-m-d') : '-' }}</span>
                                 </td>
-                                <td class="p-4 font-mono font-bold text-indigo-400">
-                                    {{ $adv->deduction_month }}
+                                <td class="p-4 font-mono font-bold text-indigo-400 text-xs">
+                                    <span dir="ltr" class="inline-block">{{ $adv->deduction_month }}</span>
                                 </td>
                                 <td class="p-4 font-mono font-bold text-slate-100 text-sm">
-                                    {{ number_format($adv->amount, 2) }}
+                                    <span dir="ltr" class="inline-block">{{ number_format($adv->amount, 2) }}</span>
                                 </td>
-                                <td class="p-4 text-slate-400 max-w-xs truncate" title="{{ $adv->reason }}">
+                                <td class="p-4 text-xs font-medium text-slate-400 max-w-xs truncate" title="{{ $adv->reason }}">
                                     {{ $adv->reason ?: '-' }}
                                 </td>
                                 <td class="p-4">
@@ -129,7 +129,7 @@
                                             <form action="{{ route('admin.hr.adjustments.advances.destroy', $adv->id) }}" method="POST" onsubmit="return confirm('{{ __('Are you sure you want to delete this advance?') }}')">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 font-semibold text-xs transition-all">
+                                                <button type="submit" class="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-450 border border-rose-500/30 font-semibold text-xs transition-all">
                                                     🗑️ {{ __('Delete') }}
                                                 </button>
                                             </form>
@@ -173,11 +173,11 @@
                         @forelse($adjustments as $adj)
                             <tr class="hover:bg-slate-900/40 transition-colors">
                                 <td class="p-4">
-                                    <div class="font-bold text-slate-100">{{ $adj->employee->name ?? '-' }}</div>
-                                    <div class="text-[10px] text-slate-400 mt-0.5">{{ $adj->employee->job_title ?? '' }}</div>
+                                    <div class="text-sm font-bold text-slate-100">{{ $adj->employee->name ?? '-' }}</div>
+                                    <div class="text-xs font-medium text-slate-400 mt-0.5">{{ $adj->employee->job_title ?? '' }}</div>
                                 </td>
-                                <td class="p-4 font-mono text-slate-400">
-                                    {{ $adj->date ? $adj->date->format('Y-m-d') : '-' }}
+                                <td class="p-4 font-mono text-slate-400 text-xs">
+                                    <span dir="ltr" class="inline-block">{{ $adj->date ? $adj->date->format('Y-m-d') : '-' }}</span>
                                 </td>
                                 <td class="p-4">
                                     @if($adj->type === 'bonus')
@@ -190,27 +190,29 @@
                                         </span>
                                     @endif
                                 </td>
-                                <td class="p-4 text-slate-400">
+                                <td class="p-4 text-xs font-medium text-slate-400">
                                     {{ $calculationTypes[$adj->calculation_type] ?? $adj->calculation_type }}
                                 </td>
-                                <td class="p-4 font-mono text-slate-200">
-                                    @if($adj->calculation_type === 'fixed_amount')
-                                        {{ number_format($adj->value, 2) }}
-                                    @else
-                                        {{ (float)$adj->value }} {{ __($adj->calculation_type) }}
-                                    @endif
+                                <td class="p-4 font-mono text-slate-200 text-xs font-bold">
+                                    <span dir="ltr" class="inline-block">
+                                        @if($adj->calculation_type === 'fixed_amount')
+                                            {{ number_format($adj->value, 2) }}
+                                        @else
+                                            {{ (float)$adj->value }} {{ __($adj->calculation_type) }}
+                                        @endif
+                                    </span>
                                 </td>
                                 <td class="p-4 font-mono font-bold text-slate-100 text-sm">
-                                    {{ number_format($adj->total_amount, 2) }}
+                                    <span dir="ltr" class="inline-block">{{ number_format($adj->total_amount, 2) }}</span>
                                 </td>
-                                <td class="p-4 text-slate-400 max-w-xs truncate" title="{{ $adj->reason }}">
+                                <td class="p-4 text-xs font-medium text-slate-400 max-w-xs truncate" title="{{ $adj->reason }}">
                                     {{ $adj->reason ?: '-' }}
                                 </td>
                                 <td class="p-4 text-center">
                                     <form action="{{ route('admin.hr.adjustments.destroy', $adj->id) }}" method="POST" onsubmit="return confirm('{{ __('Are you sure you want to delete this adjustment?') }}')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 font-semibold text-xs transition-all mx-auto block">
+                                        <button type="submit" class="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-450 border border-rose-500/30 font-semibold text-xs transition-all mx-auto block">
                                             🗑️ {{ __('Delete') }}
                                         </button>
                                     </form>

@@ -73,50 +73,52 @@
                     @forelse($payrolls as $pr)
                         <tr class="hover:bg-slate-900/40 transition-colors">
                             <td class="p-4">
-                                <div class="font-bold text-slate-100">{{ $pr->employee->name ?? '-' }}</div>
-                                <div class="text-[10px] text-slate-400 mt-0.5">{{ $pr->employee->job_title ?? '' }}</div>
+                                <div class="text-sm font-bold text-slate-100">{{ $pr->employee->name ?? '-' }}</div>
+                                <div class="text-xs font-medium text-slate-400 mt-0.5">{{ $pr->employee->job_title ?? '' }}</div>
                             </td>
-                            <td class="p-4 font-mono text-slate-400">
-                                {{ $pr->month }}
+                            <td class="p-4 font-mono text-slate-400 text-xs">
+                                <span dir="ltr" class="inline-block">{{ $pr->month }}</span>
                             </td>
-                            <td class="p-4 font-mono text-slate-200">
-                                {{ number_format($pr->base_salary, 2) }}
+                            <td class="p-4 font-mono text-slate-200 text-xs">
+                                <span dir="ltr" class="inline-block">{{ number_format($pr->base_salary, 2) }}</span>
                             </td>
-                            <td class="p-4 font-mono text-slate-400">
-                                <span class="text-emerald-400 font-bold" title="{{ __('Attended') }}">{{ $pr->attended_days }}d</span>
-                                /
-                                <span class="text-rose-400 font-bold" title="{{ __('Absent') }}">{{ $pr->absent_days }}d</span>
+                            <td class="p-4 font-mono text-slate-400 text-xs">
+                                <span dir="ltr" class="inline-block">
+                                    <span class="text-emerald-400 font-bold" title="{{ __('Attended') }}">{{ $pr->attended_days }}d</span>
+                                    /
+                                    <span class="text-rose-400 font-bold" title="{{ __('Absent') }}">{{ $pr->absent_days }}d</span>
+                                </span>
                             </td>
-                            <td class="p-4 font-mono text-emerald-450 text-emerald-400">
+                            <td class="p-4 font-mono text-emerald-450 text-emerald-400 text-xs">
                                 @if($pr->bonuses_amount > 0 || $pr->overtime_amount > 0)
-                                    +{{ number_format($pr->bonuses_amount + $pr->overtime_amount, 2) }}
+                                    <span dir="ltr" class="inline-block">+{{ number_format($pr->bonuses_amount + $pr->overtime_amount, 2) }}</span>
                                 @else
                                     -
                                 @endif
                             </td>
-                            <td class="p-4 font-mono text-rose-450 text-rose-400">
+                            <td class="p-4 font-mono text-rose-450 text-rose-400 text-xs">
                                 @if($pr->deductions_amount > 0)
-                                    -{{ number_format($pr->deductions_amount, 2) }}
+                                    <span dir="ltr" class="inline-block">-{{ number_format($pr->deductions_amount, 2) }}</span>
                                 @else
                                     -
                                 @endif
                             </td>
-                            <td class="p-4 font-mono text-rose-450 text-rose-400">
+                            <td class="p-4 font-mono text-rose-450 text-rose-400 text-xs">
                                 @if($pr->advances_amount > 0)
-                                    -{{ number_format($pr->advances_amount, 2) }}
+                                    <span dir="ltr" class="inline-block">-{{ number_format($pr->advances_amount, 2) }}</span>
                                 @else
                                     -
                                 @endif
                             </td>
-                            <td class="p-4 font-mono text-indigo-400">
+                            <td class="p-4 font-mono text-indigo-400 text-xs">
                                 @if($pr->delivery_commissions > 0)
-                                    +{{ number_format($pr->delivery_commissions, 2) }}
+                                    <span dir="ltr" class="inline-block">+{{ number_format($pr->delivery_commissions, 2) }}</span>
                                 @else
                                     -
                                 @endif
                             </td>
-                            <td class="p-4 font-mono font-extrabold text-amber-400 text-sm">
-                                {{ number_format($pr->net_salary, 2) }}
+                            <td class="p-4 font-mono font-bold text-amber-400 text-sm">
+                                <span dir="ltr" class="inline-block">{{ number_format($pr->net_salary, 2) }}</span>
                             </td>
                             <td class="p-4">
                                 @if($pr->payment_status === 'paid')
@@ -141,7 +143,7 @@
                                     @if($pr->payment_status === 'unpaid')
                                         <form action="{{ route('admin.hr.payroll.pay', $pr->id) }}" method="POST">
                                             @csrf
-                                            <button type="submit" class="px-2.5 py-1 rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold">
+                                            <button type="submit" class="px-2.5 py-1 rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-450 border border-emerald-500/30 text-xs font-bold">
                                                 💵 {{ __('Pay') }}
                                             </button>
                                         </form>
@@ -149,7 +151,7 @@
                                         <form action="{{ route('admin.hr.payroll.destroy', $pr->id) }}" method="POST" onsubmit="return confirm('{{ __('Are you sure you want to delete this payroll entry?') }}')">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="px-2 py-1 rounded bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs">
+                                            <button type="submit" class="px-2.5 py-1 rounded bg-rose-500/10 hover:bg-rose-500/20 text-rose-450 border border-rose-500/30 text-xs">
                                                 🗑️
                                             </button>
                                         </form>
