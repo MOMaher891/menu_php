@@ -46,6 +46,33 @@
                 <p class="text-[10px] text-slate-500 mt-1">{{ __('Supported: JPG, PNG, WEBP. Max size: 2MB') }}</p>
             </div>
 
+            <!-- Tax Rate Settings -->
+            <div>
+                <label for="tax_rate" class="block text-xs font-semibold text-slate-300 mb-2">
+                    {{ __('Tax Rate (%)') }} *
+                </label>
+                <div class="flex rounded-xl overflow-hidden border border-slate-700 focus-within:ring-2 focus-within:ring-amber-500/50 bg-slate-900/60 transition-all">
+                    <input 
+                        type="number" 
+                        step="0.01" 
+                        min="0" 
+                        max="100" 
+                        name="tax_rate" 
+                        id="tax_rate" 
+                        required 
+                        value="{{ old('tax_rate', $settings['tax_rate'] ?? '15') }}"
+                        placeholder="15" 
+                        class="w-full px-4 py-2.5 bg-transparent text-slate-100 placeholder-slate-500 focus:outline-none text-sm font-mono"
+                    >
+                    <span class="px-4 py-2.5 bg-slate-800/80 text-amber-400 font-bold text-xs flex items-center justify-center border-l border-slate-700/60 rtl:border-l-0 rtl:border-r select-none">
+                        %
+                    </span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1.5">
+                    {{ __('Default tax rate applied to customer orders and POS system (e.g. 15 for 15%).') }}
+                </p>
+            </div>
+
             <!-- Google Maps Review Settings -->
             <div class="pt-4 border-t border-slate-800/80 space-y-4" x-data="{ 
                 placeId: '{{ old('google_place_id', $settings['google_place_id'] ?? '') }}',

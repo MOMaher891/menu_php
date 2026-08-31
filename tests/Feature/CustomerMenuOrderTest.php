@@ -281,4 +281,39 @@ class CustomerMenuOrderTest extends TestCase
 
         $responseDuplicate->assertStatus(400);
     }
+
+    /**
+     * Test that dynamic tax_rate setting is used when submitting customer orders.
+     */
+    public function test_tax_rate_setting_applies_dynamically_to_orders(): void
+    {
+        // 1. Set custom tax rate setting to 20%
+        \App\Models\Setting::updateOrCreate(
+            ['key' => 'tax_rate'],
+            ['value' => '20']
+        );
+
+        // 2. Submit order for item of price 100 EGP
+        $response = $this->postJson(route('menu.order.submit'), [
+            'type' => 'dine_in',
+            'customer_name' => 'Tax Tester',
+            'customer_phone' => '0123456789',
+            'payment_method' => 'cash',
+            'items' => [
+                [
+                    'item_id' => $this->item->id,
+                    'name' => 'Cheeseburger',
+                    'price' => 100.00,
+                    'quantity' => 1,
+                ]
+            ]
+        ]);
+
+        $response->assertStatus(200);
+
+        // Subtotal = 100.00, Tax (20%) = 20.00, Total = 120.00
+        $order = Order::latest('id')->first();
+        $this->assertEquals(20.00, (float)$order->tax_amount);
+        $this->assertEquals(120.00, (float)$order->total_amount);
+    }
 }

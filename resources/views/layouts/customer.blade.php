@@ -64,6 +64,15 @@
             backdrop-filter: blur(20px);
             border: 1px solid rgba(255, 255, 255, 0.1);
         }
+
+        /* Scrollbar utils */
+        .scrollbar-none::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-none {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
     </style>
 </head>
 <body class="font-sans antialiased min-h-screen pb-12">
@@ -119,14 +128,14 @@
                     </svg>
                 </a>
 
-                <!-- Lang Switcher -->
+                <!-- Lang Switcher (Icon Only) -->
                 @if(app()->getLocale() == 'ar')
-                    <a href="{{ route('lang.switch', 'en') }}" class="text-xs font-bold py-1.5 px-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-amber-400 border border-amber-500/30 transition-all flex items-center gap-1">
-                        🌐 {{ __('English') }}
+                    <a href="{{ route('lang.switch', 'en') }}" class="p-2.5 rounded-2xl bg-slate-800/90 hover:bg-slate-700/80 border border-slate-700/60 text-slate-300 hover:text-amber-400 font-bold text-xs shadow-md transition-all active:scale-95 flex items-center justify-center cursor-pointer" title="{{ __('Switch to English') }}">
+                        <span class="text-base leading-none">🌐</span>
                     </a>
                 @else
-                    <a href="{{ route('lang.switch', 'ar') }}" class="text-xs font-bold py-1.5 px-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-amber-400 border border-amber-500/30 transition-all flex items-center gap-1">
-                        🌐 العربية
+                    <a href="{{ route('lang.switch', 'ar') }}" class="p-2.5 rounded-2xl bg-slate-800/90 hover:bg-slate-700/80 border border-slate-700/60 text-slate-300 hover:text-amber-400 font-bold text-xs shadow-md transition-all active:scale-95 flex items-center justify-center cursor-pointer" title="{{ __('التحويل للغة العربية') }}">
+                        <span class="text-base leading-none">🌐</span>
                     </a>
                 @endif
             </div>

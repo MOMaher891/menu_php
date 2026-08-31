@@ -17,6 +17,7 @@ use App\Models\Shift;
 use App\Models\User;
 use App\Models\InventoryAdjustment;
 use App\Models\Payment;
+use App\Models\Setting;
 use App\Services\FinancialReportService;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
@@ -305,7 +306,8 @@ class ManagerReportController extends Controller
                 // Recalculate order total
                 $order = Order::find($orderId);
                 $subtotal = $order->items->sum(function($i) { return $i->price * $i->quantity; });
-                $tax = $subtotal * 0.15;
+                $taxRate = (float) Setting::get('tax_rate', 15);
+                $tax = $subtotal * ($taxRate / 100);
                 $order->update([
                     'tax_amount' => $tax,
                     'total_amount' => max(0, $subtotal - $order->discount_amount + $tax + $order->delivery_fee)

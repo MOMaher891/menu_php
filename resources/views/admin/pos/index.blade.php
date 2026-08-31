@@ -1,16 +1,39 @@
 @extends('layouts.admin')
 
 @section('content')
-<div x-data="posApp()" class="h-[calc(100vh-6rem)] flex flex-col md:flex-row gap-4 overflow-hidden" x-cloak>
+<div x-data="posApp()" class="min-h-[calc(100vh-4.5rem)] lg:h-[calc(100vh-6rem)] flex flex-col lg:flex-row gap-3 lg:gap-4 lg:overflow-hidden pb-4 lg:pb-0" x-cloak>
+
+    <!-- Mobile Navigation Switcher (Menu vs Cart) -->
+    <div class="lg:hidden flex items-center bg-slate-900/80 p-1.5 rounded-xl border border-slate-800 text-xs font-bold shrink-0 shadow-sm">
+        <button 
+            @click="mobileTab = 'menu'" 
+            class="flex-1 py-2.5 rounded-lg transition-all text-center flex items-center justify-center gap-2 cursor-pointer"
+            :class="mobileTab === 'menu' ? 'bg-amber-500 text-slate-950 shadow-md font-extrabold' : 'text-slate-400 hover:text-slate-200'"
+        >
+            <span>🍔 {{ __('Menu & Items') }}</span>
+        </button>
+        <button 
+            @click="mobileTab = 'cart'" 
+            class="flex-1 py-2.5 rounded-lg transition-all text-center flex items-center justify-center gap-2 cursor-pointer relative"
+            :class="mobileTab === 'cart' ? 'bg-amber-500 text-slate-950 shadow-md font-extrabold' : 'text-slate-400 hover:text-slate-200'"
+        >
+            <span>🛒 {{ __('Cart & Checkout') }}</span>
+            <span x-show="cart.length > 0" 
+                class="px-2 py-0.5 rounded-full bg-rose-500 text-white font-extrabold text-[10px] flex items-center justify-center border border-slate-900 shadow animate-pulse"
+                x-text="cart.reduce((sum, item) => sum + item.quantity, 0)"
+                x-cloak
+            ></span>
+        </button>
+    </div>
 
     <!-- Left Main: Menu & Items Touch Interface -->
-    <div class="flex-grow flex flex-col min-w-0 card-glass rounded-2xl border border-slate-800 p-4 space-y-4">
+    <div :class="mobileTab === 'menu' ? 'flex' : 'hidden lg:flex'" class="flex-grow flex-col min-w-0 card-glass rounded-2xl border border-slate-800 p-3 sm:p-4 space-y-3 sm:space-y-4 overflow-hidden h-[calc(100vh-9.5rem)] lg:h-full">
         
         <!-- Category Filter Carousel/Tabs -->
-        <div class="flex items-center gap-2 overflow-x-auto pb-2 border-b border-slate-800 scrollbar-none">
+        <div class="flex items-center gap-2 overflow-x-auto pb-2 pt-1 border-b border-slate-800 scrollbar-none shrink-0">
             <button 
                 @click="selectedCategory = null"
-                class="px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap"
+                class="px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap"
                 :class="selectedCategory === null ? 'bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/20' : 'bg-slate-900 text-slate-300 hover:bg-slate-800'"
             >
                 🌟 {{ __('All Items') }}
@@ -18,7 +41,7 @@
             <template x-for="cat in categories" :key="cat.id">
                 <button 
                     @click="selectedCategory = cat.id"
-                    class="px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap"
+                    class="px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap"
                     :class="selectedCategory === cat.id ? 'bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/20' : 'bg-slate-900 text-slate-300 hover:bg-slate-800'"
                     x-text="getCatName(cat)"
                 ></button>
@@ -26,7 +49,7 @@
         </div>
 
         <!-- Search Bar -->
-        <div class="relative">
+        <div class="relative shrink-0">
             <input 
                 type="text" 
                 x-model="searchQuery"
@@ -36,47 +59,51 @@
         </div>
 
         <!-- Touchscreen Item Grid -->
-        <div class="flex-grow overflow-y-auto grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 pr-1 content-start">
+        <div class="flex-grow overflow-y-auto grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3 p-1 content-start">
             <template x-for="item in filteredItems()" :key="item.id">
-                <button 
+                <div 
                     @click="handleItemClick(item)"
-                    class="group p-3 rounded-2xl bg-slate-900/60 border border-slate-800/80 hover:border-amber-500/50 hover:bg-slate-800/60 transition-all flex flex-col justify-between text-start relative overflow-hidden active:scale-95"
+                    class="cursor-pointer group p-2.5 sm:p-3 rounded-2xl bg-slate-900/60 border border-slate-800/80 hover:border-amber-500/50 hover:bg-slate-800/60 transition-all flex flex-col justify-between text-start relative active:scale-95"
                 >
-                    <template x-if="item.image">
-                        <img :src="'/storage/' + item.image" class="w-full h-24 object-cover rounded-xl mb-2 group-hover:scale-105 transition-transform" alt="{{ __('Item') }}">
-                    </template>
-                    <template x-if="!item.image">
-                        <div class="w-full h-24 rounded-xl bg-slate-800/50 flex items-center justify-center text-2xl mb-2">🍔</div>
-                    </template>
+                    <!-- Image & Discount Badge Overlay -->
+                    <div class="relative w-full h-20 sm:h-24 mb-2 overflow-hidden rounded-xl bg-slate-800/50 shrink-0">
+                        <template x-if="item.image">
+                            <img :src="'/storage/' + item.image" class="w-full h-full object-cover group-hover:scale-105 transition-transform" alt="{{ __('Item') }}">
+                        </template>
+                        <template x-if="!item.image">
+                            <div class="w-full h-full flex items-center justify-center text-xl sm:text-2xl">🍔</div>
+                        </template>
 
-                    <div>
-                        <span class="block font-bold text-sm text-slate-100 line-clamp-1 mb-1" x-text="getItemName(item)"></span>
-                        <div class="flex items-center justify-between mt-1">
-                            <div class="flex items-center gap-1">
-                                <template x-if="item.has_discount">
-                                    <span class="text-[10px] line-through text-slate-500 font-mono" x-text="parseFloat(item.price).toFixed(2)"></span>
-                                </template>
-                                <span class="text-xs font-bold text-amber-400 font-mono" x-text="(item.final_price ? parseFloat(item.final_price) : parseFloat(item.price)).toFixed(2) + ' {{ __('EGP') }}'"></span>
-                            </div>
-                            <template x-if="hasOptions(item)">
-                                <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30">
-                                    {{ __('Options') }} ✨
-                                </span>
+                        <!-- Compact Discount Badge -->
+                        <template x-if="item.has_discount">
+                            <span class="absolute top-1.5 ltr:left-1.5 rtl:right-1.5 px-1.5 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-extrabold shadow-md z-10 w-fit whitespace-nowrap" dir="ltr" x-text="'-' + Math.round(((parseFloat(item.price) - parseFloat(item.final_price)) / parseFloat(item.price)) * 100) + '%'">
+                            </span>
+                        </template>
+                    </div>
+
+                    <!-- Item Details -->
+                    <div class="w-full space-y-1 my-1">
+                        <span class="block font-bold text-xs sm:text-sm text-slate-100 line-clamp-1" x-text="getItemName(item)"></span>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <template x-if="item.has_discount">
+                                <span class="text-[10px] line-through text-slate-500 font-mono" x-text="parseFloat(item.price).toFixed(2)"></span>
                             </template>
+                            <span class="text-xs font-extrabold text-amber-400 font-mono" x-text="(item.final_price ? parseFloat(item.final_price) : parseFloat(item.price)).toFixed(2) + ' {{ __('EGP') }}'"></span>
                         </div>
                     </div>
 
-                    <div class="mt-3 flex items-center justify-between">
-                        <span class="text-xs font-bold text-slate-300 group-hover:text-amber-400 transition-colors">+ {{ __('Add') }}</span>
+                    <!-- Footer Action -->
+                    <div class="w-full mt-2 pt-1.5 border-t border-slate-800/60 flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-300 group-hover:text-amber-400 transition-colors" x-text="hasOptions(item) ? '+ {{ __('Options') }} ✨' : '+ {{ __('Add') }}'"></span>
                         <span class="text-sm">🛒</span>
                     </div>
-                </button>
+                </div>
             </template>
         </div>
     </div>
 
     <!-- Right Sidebar: Cart & POS Checkout -->
-    <div class="w-full md:w-96 flex flex-col card-glass rounded-2xl border border-slate-800 p-4 space-y-4">
+    <div id="pos-cart-section" :class="mobileTab === 'cart' ? 'flex' : 'hidden lg:flex'" class="w-full lg:w-80 xl:w-96 flex-col card-glass rounded-2xl border border-slate-800 p-3 sm:p-4 space-y-3 sm:space-y-4 shrink-0 overflow-y-auto max-h-[calc(100vh-9.5rem)] lg:max-h-none lg:overflow-visible">
         
         <!-- Order Type Selection -->
         <div class="grid grid-cols-3 gap-2 bg-slate-900/80 p-1.5 rounded-xl border border-slate-800 text-xs font-bold">
@@ -148,42 +175,42 @@
         </div>
 
         <!-- Cart Items List -->
-        <div class="flex-grow overflow-y-auto divide-y divide-slate-800/60 bg-slate-950/40 rounded-xl border border-slate-800 p-3 space-y-2">
+        <div class="min-h-[160px] max-h-[260px] lg:max-h-none lg:flex-grow overflow-y-auto divide-y divide-slate-800/60 bg-slate-950/40 rounded-2xl border border-slate-800 p-3 space-y-2 shrink-0 lg:shrink">
             <template x-if="cart.length === 0">
-                <div class="h-full flex flex-col items-center justify-center text-slate-500 text-xs py-8">
-                    <span>🛒</span>
-                    <span class="mt-1">{{ __('Cart is empty') }}</span>
+                <div class="h-full min-h-[130px] flex flex-col items-center justify-center text-slate-500 text-xs py-6">
+                    <span class="text-2xl">🛒</span>
+                    <span class="mt-1 font-semibold">{{ __('Cart is empty') }}</span>
                 </div>
             </template>
 
             <template x-for="(item, index) in cart" :key="index">
-                <div class="py-2 first:pt-0">
+                <div class="py-2.5 first:pt-0">
                     <div class="flex items-center justify-between">
                         <div class="space-y-0.5">
                             <span class="block font-bold text-xs text-slate-100" x-text="item.name"></span>
-                            <span class="block text-[10px] text-amber-400 font-mono" x-text="item.price.toFixed(2) + ' {{ __('EGP') }}'"></span>
+                            <span class="block text-xs text-amber-400 font-mono font-bold" x-text="item.price.toFixed(2) + ' {{ __('EGP') }}'"></span>
                         </div>
 
                         <div class="flex items-center gap-2">
-                            <button @click="updateQty(index, -1)" class="w-6 h-6 rounded bg-slate-800 text-slate-300 flex items-center justify-center text-xs font-bold hover:bg-slate-700">-</button>
-                            <span class="text-xs font-bold text-slate-100 w-4 text-center" x-text="item.quantity"></span>
-                            <button @click="updateQty(index, 1)" class="w-6 h-6 rounded bg-slate-800 text-slate-300 flex items-center justify-center text-xs font-bold hover:bg-slate-700">+</button>
+                            <button @click="updateQty(index, -1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-slate-200 flex items-center justify-center text-xs font-extrabold transition-colors cursor-pointer active:scale-95">-</button>
+                            <span class="text-xs font-extrabold text-amber-400 w-5 text-center font-mono" x-text="item.quantity"></span>
+                            <button @click="updateQty(index, 1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-slate-200 flex items-center justify-center text-xs font-extrabold transition-colors cursor-pointer active:scale-95">+</button>
                         </div>
                     </div>
 
                     <!-- Size details -->
                     <template x-if="item.size">
-                        <div class="text-[10px] text-amber-300 mt-0.5 font-medium">
-                            📏 {{ __('Size') }}: <span x-text="item.size"></span>
+                        <div class="text-[10px] text-amber-300 mt-1 font-medium bg-amber-500/10 px-2 py-0.5 rounded-md inline-block border border-amber-500/20">
+                            📏 {{ __('Size') }}: <span class="font-bold" x-text="item.size"></span>
                         </div>
                     </template>
 
                     <!-- Extras details -->
                     <template x-if="item.modifiers && item.modifiers.length > 0">
-                        <div class="text-[10px] text-emerald-400 mt-0.5 font-medium flex flex-wrap gap-1">
+                        <div class="text-[10px] text-emerald-400 mt-1 font-medium flex flex-wrap items-center gap-1">
                             <span>➕ {{ __('Extras') }}:</span>
                             <template x-for="mod in item.modifiers">
-                                <span class="bg-slate-800 px-1 rounded text-[9px] text-slate-200 border border-slate-700" x-text="getOptionLabel(mod)"></span>
+                                <span class="bg-slate-800 px-1.5 py-0.5 rounded-md text-[10px] text-slate-200 border border-slate-700 font-semibold" x-text="getOptionLabel(mod)"></span>
                             </template>
                         </div>
                     </template>
@@ -195,7 +222,7 @@
         <div class="space-y-3 pt-2 border-t border-slate-800">
             <div class="space-y-1 text-xs">
                 <div class="flex justify-between text-slate-400"><span>{{ __('Subtotal:') }}</span> <span x-text="getSubtotal().toFixed(2) + ' {{ __('EGP') }}'"></span></div>
-                <div class="flex justify-between text-slate-400"><span>{{ __('Tax (15%):') }}</span> <span x-text="getTax().toFixed(2) + ' {{ __('EGP') }}'"></span></div>
+                <div class="flex justify-between text-slate-400"><span>{{ __('Tax') }} (<span x-text="taxRate"></span>%):</span> <span x-text="getTax().toFixed(2) + ' {{ __('EGP') }}'"></span></div>
                 <div class="flex justify-between font-extrabold text-base text-slate-100 pt-1 border-t border-slate-800">
                     <span>{{ __('Total:') }}</span>
                     <span class="text-amber-400" x-text="getTotal().toFixed(2) + ' {{ __('EGP') }}'"></span>
@@ -225,31 +252,37 @@
     </div>
 
     <!-- Options & Extras Customization Modal -->
-    <div x-show="optionsModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm" style="display: none;">
-        <div class="card-glass w-full max-w-lg p-6 rounded-2xl border border-slate-700 shadow-2xl space-y-4 relative" @click.outside="optionsModal = false">
+    <div x-show="optionsModal" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md" style="display: none;">
+        <div class="card-glass w-full max-w-md p-5 rounded-3xl border border-slate-700/80 shadow-2xl space-y-4 relative max-h-[90vh] overflow-y-auto" @click.outside="optionsModal = false">
             
-            <div class="flex items-start justify-between border-b border-slate-800 pb-3">
+            <!-- Header -->
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                 <div>
-                    <h3 class="text-base font-extrabold text-slate-100" x-text="modalItem ? getItemName(modalItem) : ''"></h3>
-                    <p class="text-xs text-amber-400 font-mono mt-0.5" x-text="'{{ __('Base Price:') }} ' + (modalItem ? (modalItem.final_price ? parseFloat(modalItem.final_price) : parseFloat(modalItem.price)).toFixed(2) : '0.00') + ' {{ __('EGP') }}'"></p>
+                    <h3 class="text-base sm:text-lg font-extrabold text-slate-100" x-text="modalItem ? getItemName(modalItem) : ''"></h3>
+                    <p class="text-xs text-amber-400/90 font-semibold mt-0.5" x-text="'{{ __('Base Price:') }} ' + (modalItem ? (modalItem.final_price ? parseFloat(modalItem.final_price) : parseFloat(modalItem.price)).toFixed(2) : '0.00') + ' {{ __('EGP') }}'"></p>
                 </div>
-                <button @click="optionsModal = false" class="text-slate-400 hover:text-slate-100 text-lg font-bold">✕</button>
+                <button @click="optionsModal = false" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-slate-100 flex items-center justify-center text-xs font-bold transition-colors">✕</button>
             </div>
 
             <!-- Sizes Selection -->
             <template x-if="modalItem && modalItem.options && modalItem.options.sizes && modalItem.options.sizes.length > 0">
                 <div class="space-y-2">
-                    <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider">📏 {{ __('Select Size') }}</h4>
-                    <div class="grid grid-cols-2 gap-2">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+                            <span>📏</span> <span>{{ __('Select Size') }}</span>
+                        </h4>
+                        <span class="text-[10px] text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20 font-semibold">{{ __('Required') }}</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
                         <template x-for="(sz, idx) in modalItem.options.sizes" :key="idx">
                             <button 
                                 type="button"
                                 @click="selectedSize = sz"
-                                class="p-3 rounded-xl border text-start transition-all flex flex-col justify-between"
-                                :class="selectedSize === sz ? 'bg-amber-500/20 border-amber-500 text-amber-300' : 'bg-slate-900/60 border-slate-800 text-slate-300 hover:border-slate-700'"
+                                class="p-3 rounded-2xl border text-start transition-all flex items-center justify-between cursor-pointer"
+                                :class="selectedSize === sz ? 'bg-amber-500/15 border-amber-500 text-amber-300 shadow-md ring-1 ring-amber-500/30' : 'bg-slate-900/60 border-slate-800 text-slate-300 hover:border-slate-700'"
                             >
                                 <span class="text-xs font-bold" x-text="getOptionLabel(sz)"></span>
-                                <span class="text-[11px] text-amber-400 font-mono mt-1" x-text="'+' + parseFloat(sz.price).toFixed(2) + ' {{ __('EGP') }}'"></span>
+                                <span class="text-[11px] font-mono font-semibold" :class="selectedSize === sz ? 'text-amber-300' : 'text-slate-400'" x-text="parseFloat(sz.price) > 0 ? ('+' + parseFloat(sz.price).toFixed(2) + ' {{ __('EGP') }}') : '{{ __('Basic') }}'"></span>
                             </button>
                         </template>
                     </div>
@@ -259,40 +292,48 @@
             <!-- Extras Selection -->
             <template x-if="modalItem && modalItem.options && modalItem.options.extras && modalItem.options.extras.length > 0">
                 <div class="space-y-2">
-                    <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider">➕ {{ __('Select Extras & Addons') }}</h4>
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+                            <span>➕</span> <span>{{ __('Select Extras & Addons') }}</span>
+                        </h4>
+                        <span class="text-[10px] text-slate-400 bg-slate-800 px-2 py-0.5 rounded-full border border-slate-700 font-semibold">{{ __('Optional') }}</span>
+                    </div>
                     <div class="space-y-2 max-h-48 overflow-y-auto pr-1">
                         <template x-for="(ex, idx) in modalItem.options.extras" :key="idx">
                             <div 
                                 @click="toggleExtra(ex)"
-                                class="p-3 rounded-xl border cursor-pointer transition-all flex items-center justify-between"
-                                :class="isExtraSelected(ex) ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300' : 'bg-slate-900/60 border-slate-800 text-slate-300 hover:border-slate-700'"
+                                class="p-3 rounded-2xl border cursor-pointer transition-all flex items-center justify-between"
+                                :class="isExtraSelected(ex) ? 'bg-emerald-500/15 border-emerald-500 text-emerald-300 ring-1 ring-emerald-500/30' : 'bg-slate-900/60 border-slate-800 text-slate-300 hover:border-slate-700'"
                             >
-                                <div class="flex items-center gap-2">
-                                    <input type="checkbox" :checked="isExtraSelected(ex)" class="rounded border-slate-700 text-emerald-500 focus:ring-0">
-                                    <span class="text-xs font-semibold" x-text="getOptionLabel(ex)"></span>
+                                <div class="flex items-center gap-3">
+                                    <div class="w-5 h-5 rounded-lg border flex items-center justify-center transition-all"
+                                         :class="isExtraSelected(ex) ? 'bg-emerald-500 border-emerald-500 text-slate-950' : 'border-slate-700 bg-slate-800'">
+                                        <span x-show="isExtraSelected(ex)" class="text-xs font-extrabold">✓</span>
+                                    </div>
+                                    <span class="text-xs font-bold" x-text="getOptionLabel(ex)"></span>
                                 </div>
-                                <span class="text-xs font-bold text-emerald-400 font-mono" x-text="'+' + parseFloat(ex.price).toFixed(2) + ' {{ __('EGP') }}'"></span>
+                                <span class="text-xs font-extrabold font-mono" :class="isExtraSelected(ex) ? 'text-emerald-400' : 'text-slate-400'" x-text="'+' + parseFloat(ex.price).toFixed(2) + ' {{ __('EGP') }}'"></span>
                             </div>
                         </template>
                     </div>
                 </div>
             </template>
 
-            <!-- Total price preview & Add button -->
-            <div class="pt-3 border-t border-slate-800 flex items-center justify-between">
-                <div>
-                    <span class="text-xs text-slate-400 block">{{ __('Calculated Price:') }}</span>
-                    <span class="text-base font-extrabold text-amber-400 font-mono" x-text="calculateModalTotalPrice().toFixed(2) + ' {{ __('EGP') }}'"></span>
-                </div>
-                
-                <div class="flex gap-2">
-                    <button @click="optionsModal = false" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">
-                        {{ __('Cancel') }}
-                    </button>
-                    <button @click="confirmAddCustomizedItem()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-lg shadow-amber-500/20">
-                        ⚡ {{ __('Add to Cart') }}
-                    </button>
-                </div>
+            <!-- Footer Primary Action -->
+            <div class="pt-3 border-t border-slate-800 space-y-2">
+                <button 
+                    @click="confirmAddCustomizedItem()" 
+                    class="w-full py-3.5 px-5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow-xl shadow-amber-500/20 transition-all flex items-center justify-between cursor-pointer active:scale-98"
+                >
+                    <div class="flex items-center gap-2">
+                        <span>⚡</span>
+                        <span>{{ __('Add to Cart') }}</span>
+                    </div>
+                    <span class="font-mono text-xs font-black bg-slate-950/20 px-3 py-1 rounded-xl" x-text="calculateModalTotalPrice().toFixed(2) + ' {{ __('EGP') }}'"></span>
+                </button>
+                <button @click="optionsModal = false" class="w-full py-2 text-center text-xs font-semibold text-slate-400 hover:text-slate-200 transition-colors">
+                    {{ __('Cancel') }}
+                </button>
             </div>
 
         </div>
@@ -303,6 +344,7 @@
 <script>
 function posApp() {
     return {
+        mobileTab: 'menu',
         categories: @json($categories),
         allItems: @json($allActiveItems),
         customers: @json($customers),
@@ -319,6 +361,7 @@ function posApp() {
         orderNotes: '',
         paymentMethod: 'Cash',
         submitting: false,
+        taxRate: {{ (float) ($settings['tax_rate'] ?? 15) }},
 
         searchCustomer() {
             if (!this.customerPhoneInput || !this.customerPhoneInput.trim()) {
@@ -469,7 +512,7 @@ function posApp() {
         },
 
         getTax() {
-            return this.getSubtotal() * 0.15;
+            return this.getSubtotal() * (this.taxRate / 100);
         },
 
         getTotal() {

@@ -6,6 +6,19 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ __('Admin Dashboard') }} | {{ __('QR Menu') }}</title>
     
+    <script>
+        (function() {
+            var theme = localStorage.getItem('admin_theme');
+            if (theme === 'light') {
+                document.documentElement.classList.add('light');
+                document.documentElement.classList.remove('dark');
+            } else {
+                document.documentElement.classList.add('dark');
+                document.documentElement.classList.remove('light');
+            }
+        })();
+    </script>
+
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -52,6 +65,208 @@
             background: rgba(15, 23, 42, 0.45);
             backdrop-filter: blur(8px);
             border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* ------------------------------------------------------------- */
+        /* LIGHT MODE COMPREHENSIVE OVERRIDES                            */
+        /* ------------------------------------------------------------- */
+        html.light body {
+            background-color: #f8fafc !important;
+            color: #0f172a !important;
+        }
+
+        html.light .sidebar-glass {
+            background: #ffffff !important;
+            backdrop-filter: blur(12px) !important;
+            border-right-color: #e2e8f0 !important;
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05) !important;
+        }
+
+        html.light [dir="rtl"] .sidebar-glass {
+            border-right-color: transparent !important;
+            border-left-color: #e2e8f0 !important;
+        }
+
+        html.light .card-glass {
+            background: #ffffff !important;
+            backdrop-filter: blur(8px) !important;
+            border-color: #e2e8f0 !important;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05) !important;
+        }
+
+        /* Generic Slate Text in Light Mode (Ensures High Contrast Readability) */
+        html.light .text-slate-50,
+        html.light .text-slate-100,
+        html.light .text-slate-200 {
+            color: #0f172a !important;
+        }
+
+        html.light .text-slate-300 {
+            color: #1e293b !important;
+        }
+
+        html.light .text-slate-400 {
+            color: #475569 !important;
+        }
+
+        html.light .text-slate-500 {
+            color: #64748b !important;
+        }
+
+        /* Vibrant Accent Text Colors in Light Mode */
+        html.light .text-amber-400 {
+            color: #d97706 !important;
+        }
+        html.light .text-emerald-400 {
+            color: #059669 !important;
+        }
+        html.light .text-rose-400 {
+            color: #e11d48 !important;
+        }
+        html.light .text-blue-400 {
+            color: #2563eb !important;
+        }
+        html.light .text-cyan-400 {
+            color: #0891b2 !important;
+        }
+        html.light .text-indigo-400 {
+            color: #4f46e5 !important;
+        }
+        html.light .text-purple-400 {
+            color: #9333ea !important;
+        }
+
+        /* Preserve text contrast inside solid colored buttons & badges */
+        html.light .bg-amber-500,
+        html.light .bg-amber-400 {
+            color: #020617 !important;
+        }
+        html.light .bg-amber-500 *,
+        html.light .bg-amber-400 * {
+            color: #020617 !important;
+        }
+        
+        html.light .bg-rose-500 *,
+        html.light .bg-emerald-500 *,
+        html.light .bg-blue-600 *,
+        html.light .bg-indigo-600 * {
+            color: #ffffff !important;
+        }
+
+        /* Slate Background Overrides in Light Mode */
+        html.light .bg-slate-900,
+        html.light .bg-slate-950 {
+            background-color: #ffffff !important;
+        }
+
+        html.light .bg-slate-850,
+        html.light .bg-slate-800 {
+            background-color: #f8fafc !important;
+        }
+
+        /* Transparent & Semi-transparent Slate Backgrounds in Light Mode */
+        html.light [class*="bg-slate-950/"],
+        html.light [class*="bg-slate-900/"],
+        html.light [class*="bg-slate-850/"],
+        html.light [class*="bg-slate-800/"] {
+            background-color: #f8fafc !important;
+        }
+
+        html.light .bg-slate-900\/95,
+        html.light .bg-slate-900\/90,
+        html.light .bg-slate-950\/40,
+        html.light .bg-slate-950\/50,
+        html.light .bg-slate-950\/60 {
+            background-color: #f8fafc !important;
+        }
+
+        /* Slate Border Overrides in Light Mode */
+        html.light .border-slate-800,
+        html.light .border-slate-750,
+        html.light .border-slate-700,
+        html.light .border-slate-850,
+        html.light .border-slate-800\/80,
+        html.light .border-slate-800\/60,
+        html.light .border-slate-800\/50,
+        html.light .border-slate-800\/40,
+        html.light .border-slate-800\/30,
+        html.light .border-slate-700\/80,
+        html.light .border-slate-700\/60,
+        html.light .border-slate-700\/50,
+        html.light .border-slate-700\/30,
+        html.light .border-slate-850\/60 {
+            border-color: #e2e8f0 !important;
+        }
+
+        /* Hover states in Light Mode */
+        html.light .hover\:bg-slate-800:hover,
+        html.light .hover\:bg-slate-700:hover,
+        html.light .hover\:bg-slate-800\/60:hover,
+        html.light .hover\:bg-slate-800\/50:hover,
+        html.light .hover\:bg-slate-800\/40:hover,
+        html.light .hover\:bg-slate-800\/30:hover,
+        html.light .hover\:bg-slate-800\/20:hover,
+        html.light .hover\:bg-slate-850:hover {
+            background-color: #e2e8f0 !important;
+        }
+
+        /* Form Inputs, Selects & Textareas in Light Mode */
+        html.light input:not([type="checkbox"]):not([type="radio"]),
+        html.light select,
+        html.light textarea {
+            background-color: #ffffff !important;
+            border-color: #cbd5e1 !important;
+            color: #0f172a !important;
+        }
+
+        html.light input::placeholder,
+        html.light textarea::placeholder {
+            color: #94a3b8 !important;
+        }
+
+        /* Tables in Light Mode */
+        html.light table th {
+            background-color: #f1f5f9 !important;
+            color: #334155 !important;
+            border-color: #e2e8f0 !important;
+        }
+
+        html.light table td {
+            color: #0f172a !important;
+            border-color: #e2e8f0 !important;
+        }
+
+        html.light table tr:hover {
+            background-color: #f8fafc !important;
+        }
+
+        /* Dropdowns & Popovers in Light Mode */
+        html.light .absolute.bg-slate-900,
+        html.light .absolute.bg-slate-900\/95 {
+            background-color: #ffffff !important;
+            border-color: #e2e8f0 !important;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1) !important;
+        }
+
+        /* Tooltips */
+        html.light .group-hover\:block.bg-slate-900\/95 {
+            background-color: #0f172a !important;
+            color: #f8fafc !important;
+        }
+
+        /* Dividers in Light Mode */
+        html.light .divide-slate-850 > :not([hidden]) ~ :not([hidden]),
+        html.light .divide-slate-800 > :not([hidden]) ~ :not([hidden]) {
+            border-color: #e2e8f0 !important;
+        }
+
+        /* Scrollbar utils */
+        .scrollbar-none::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-none {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
         }
     </style>
 </head>
@@ -639,15 +854,27 @@
             </div>
 
             <!-- Top Nav Language Switcher & Profile -->
-            <div class="flex items-center gap-4">
+            <div class="flex items-center gap-3 md:gap-4">
+                <!-- Theme Switcher Toggle Button -->
+                <div x-data="themeSwitcher()" class="relative">
+                    <button @click="toggleTheme()" 
+                        class="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700/80 border border-slate-700/60 text-slate-300 hover:text-amber-400 font-bold text-xs shadow-md transition-all active:scale-95 cursor-pointer flex items-center justify-center"
+                        :title="theme === 'light' ? '{{ __('Switch to Dark Mode') }}' : '{{ __('Switch to Light Mode') }}'">
+                        <template x-if="theme === 'dark'">
+                            <span class="text-amber-400 text-base leading-none">☀️</span>
+                        </template>
+                        <template x-if="theme === 'light'">
+                            <span class="text-indigo-500 text-base leading-none">🌙</span>
+                        </template>
+                    </button>
+                </div>
+
                 <!-- Sleek Language Switcher Dropdown -->
                 <div x-data="{ langOpen: false }" class="relative">
-                    <button @click="langOpen = !langOpen" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700/80 border border-amber-500/30 text-amber-400 font-bold text-xs shadow-md transition-all">
-                        <span>🌐</span>
-                        <span>{{ app()->getLocale() == 'ar' ? 'العربية' : 'English' }}</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-slate-400 transition-transform" :class="langOpen ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                        </svg>
+                    <button @click="langOpen = !langOpen" 
+                        class="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700/80 border border-slate-700/60 text-slate-300 hover:text-amber-400 font-bold text-xs shadow-md transition-all active:scale-95 cursor-pointer flex items-center justify-center"
+                        title="{{ __('Switch Language') }}">
+                        <span class="text-base leading-none">🌐</span>
                     </button>
 
                     <div x-show="langOpen" @click.outside="langOpen = false" x-cloak class="absolute ltr:right-0 rtl:left-0 mt-2 w-36 bg-slate-900 border border-slate-800 rounded-xl shadow-2xl py-1.5 z-50 text-xs font-semibold" style="display: none;">
@@ -734,7 +961,7 @@
         </header>
 
         <!-- Main Workspace -->
-        <main class="flex-grow p-6 md:p-8">
+        <main class="flex-grow p-3 sm:p-6 md:p-8">
             <!-- Toast Alerts -->
             @if(session('success'))
                 <div class="mb-6 p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-sm font-semibold flex items-center gap-2 shadow-lg">
@@ -887,6 +1114,29 @@
                         osc2.stop(now + 0.6);
                     } catch (e) {
                         console.error("Audio Context error:", e);
+                    }
+                }
+            };
+        }
+
+        function themeSwitcher() {
+            return {
+                theme: localStorage.getItem('admin_theme') || (document.documentElement.classList.contains('light') ? 'light' : 'dark'),
+                init() {
+                    this.applyTheme(this.theme);
+                },
+                toggleTheme() {
+                    this.theme = this.theme === 'dark' ? 'light' : 'dark';
+                    localStorage.setItem('admin_theme', this.theme);
+                    this.applyTheme(this.theme);
+                },
+                applyTheme(theme) {
+                    if (theme === 'light') {
+                        document.documentElement.classList.add('light');
+                        document.documentElement.classList.remove('dark');
+                    } else {
+                        document.documentElement.classList.add('dark');
+                        document.documentElement.classList.remove('light');
                     }
                 }
             };

@@ -375,6 +375,8 @@
     "Cart is empty": "السلة فارغة",
     "Subtotal:": "المجموع الفرعي:",
     "Tax (15%):": "الضريبة (15%):",
+    "Tax Rate (%)": "نسبة الضريبة (%)",
+    "Default tax rate applied to customer orders and POS system (e.g. 15 for 15%).": "نسبة الضريبة الافتراضية المطبقة على طلبات العملاء ونظام الكاشير (مثال: 15 لنسبة 15%).",
     "Total:": "الإجمالي النهائي:",
     "Card": "بطاقة بانكية",
     "Wallet": "محفظة إلكترونية",
@@ -1059,5 +1061,16 @@
     "Thank you for sharing your feedback. Our management team will review it right away to ensure a better experience on your next visit.": "شكراً لمشاركتك رأيك معنا، سيقوم فريق الإدارة بمراجعته فوراً لضمان تجربة أفضل بكثير في زيارتك القادمة.",
     "Return to Menu": "العودة لقائمة الطعام",
     "Powered by Smart Review System": "مدعوم بنظام التقييم الذكي",
-    "An error occurred while saving your feedback. Please try again.": "حدث خطأ أثناء حفظ ملاحظاتك. يرجى المحاولة مرة أخرى."
+    "An error occurred while saving your feedback. Please try again.": "حدث خطأ أثناء حفظ ملاحظاتك. يرجى المحاولة مرة أخرى.",
+    "Menu & Items": "المنيو والأصناف",
+    "Cart & Checkout": "السلة والدفع",
+    "Options": "الخيارات",
+    "Add": "إضافة",
+    "Add to Cart": "إضافة للسلة",
+    "Vodafone Cash/E-Wallets": "فودافون كاش / محافظ إلكترونية",
+    "Paymob": "بي موب",
+    "Fawry": "فوري",
+    "InstaPay": "إنستاباي",
+    "Basic": "أساسي",
+    "Required": "إجباري"
 }
