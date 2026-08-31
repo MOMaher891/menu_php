@@ -202,6 +202,30 @@ x-data="{
 @section('content')
 <div class="space-y-6">
 
+    @php
+        $googleReviewLink = '';
+        if (!empty($settings['google_place_id'])) {
+            $cleanId = $settings['google_place_id'];
+            if (\Illuminate\Support\Str::startsWith($cleanId, ['http://', 'https://'])) {
+                $googleReviewLink = $cleanId;
+            } else {
+                $googleReviewLink = 'https://search.google.com/local/writereview?placeid=' . urlencode($cleanId);
+            }
+        }
+    @endphp
+
+    @if(!empty($googleReviewLink))
+    <!-- Google Review CTA -->
+    <div class="mb-5">
+        <a href="{{ $googleReviewLink }}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-3 w-full py-4 rounded-2xl bg-gradient-to-r from-slate-800 to-slate-900 border border-slate-700/80 shadow-lg hover:border-amber-500/50 hover:shadow-amber-500/10 transition-all group" dir="rtl">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-amber-400 group-hover:scale-110 transition-transform" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+            </svg>
+            <span class="text-sm font-bold text-slate-200">قيّمنا بـ 5 نجوم على جوجل</span>
+        </a>
+    </div>
+    @endif
+
     <!-- Search Section -->
     <div class="mb-5">
         <form action="{{ route('menu.index') }}" method="GET" class="relative" @submit.prevent>

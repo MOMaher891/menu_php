@@ -13,6 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->validateCsrfTokens(except: [
             'api/hr/punch-clock',
+            'api/reviews/*',
         ]);
 
         $middleware->web(append: [
