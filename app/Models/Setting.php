@@ -7,4 +7,16 @@ use Illuminate\Database\Eloquent\Model;
 class Setting extends Model
 {
     protected $fillable = ['key', 'value'];
+
+    /**
+     * Get setting value by key with optional default.
+     */
+    public static function get(string $key, $default = null)
+    {
+        $setting = static::where('key', $key)->first();
+        if ($setting && $setting->value !== null && $setting->value !== '') {
+            return $setting->value;
+        }
+        return $default;
+    }
 }

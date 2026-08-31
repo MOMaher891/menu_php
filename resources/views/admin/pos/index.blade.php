@@ -222,7 +222,7 @@
         <div class="space-y-3 pt-2 border-t border-slate-800">
             <div class="space-y-1 text-xs">
                 <div class="flex justify-between text-slate-400"><span>{{ __('Subtotal:') }}</span> <span x-text="getSubtotal().toFixed(2) + ' {{ __('EGP') }}'"></span></div>
-                <div class="flex justify-between text-slate-400"><span>{{ __('Tax (15%):') }}</span> <span x-text="getTax().toFixed(2) + ' {{ __('EGP') }}'"></span></div>
+                <div class="flex justify-between text-slate-400"><span>{{ __('Tax') }} (<span x-text="taxRate"></span>%):</span> <span x-text="getTax().toFixed(2) + ' {{ __('EGP') }}'"></span></div>
                 <div class="flex justify-between font-extrabold text-base text-slate-100 pt-1 border-t border-slate-800">
                     <span>{{ __('Total:') }}</span>
                     <span class="text-amber-400" x-text="getTotal().toFixed(2) + ' {{ __('EGP') }}'"></span>
@@ -361,6 +361,7 @@ function posApp() {
         orderNotes: '',
         paymentMethod: 'Cash',
         submitting: false,
+        taxRate: {{ (float) ($settings['tax_rate'] ?? 15) }},
 
         searchCustomer() {
             if (!this.customerPhoneInput || !this.customerPhoneInput.trim()) {
@@ -511,7 +512,7 @@ function posApp() {
         },
 
         getTax() {
-            return this.getSubtotal() * 0.15;
+            return this.getSubtotal() * (this.taxRate / 100);
         },
 
         getTotal() {

@@ -10,6 +10,7 @@ use App\Models\Customer;
 use App\Models\Feedback;
 use App\Models\Payment;
 use App\Models\Table;
+use App\Models\Setting;
 use App\Services\RecipeDeductionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -85,7 +86,8 @@ class CustomerMenuController extends Controller
             foreach ($validated['items'] as $itemData) {
                 $subtotal += ($itemData['price'] * $itemData['quantity']);
             }
-            $tax = $subtotal * 0.15;
+            $taxRate = (float) Setting::get('tax_rate', 15);
+            $tax = $subtotal * ($taxRate / 100);
             $totalAmount = $subtotal + $tax;
 
             $token = 'TRK-' . rand(1000, 9999);

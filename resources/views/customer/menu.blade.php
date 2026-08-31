@@ -24,6 +24,7 @@ x-data="{
     submittingOrder: false,
     customerName: localStorage.getItem('customer_name') || '',
     customerPhone: localStorage.getItem('customer_phone') || '',
+    taxRate: {{ (float) ($settings['tax_rate'] ?? 15) }},
 
     init() {
         this.$watch('searchQuery', () => this.fetchItems());
@@ -134,7 +135,7 @@ x-data="{
     },
 
     getCartTax() {
-        return this.getCartSubtotal() * 0.15;
+        return this.getCartSubtotal() * (this.taxRate / 100);
     },
 
     getCartTotal() {
