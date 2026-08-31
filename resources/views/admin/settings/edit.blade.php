@@ -46,6 +46,66 @@
                 <p class="text-[10px] text-slate-500 mt-1">{{ __('Supported: JPG, PNG, WEBP. Max size: 2MB') }}</p>
             </div>
 
+            <!-- Google Maps Review Settings -->
+            <div class="pt-4 border-t border-slate-800/80 space-y-4" x-data="{ 
+                placeId: '{{ old('google_place_id', $settings['google_place_id'] ?? '') }}',
+                getCleanPlaceId() {
+                    let val = this.placeId ? this.placeId.trim() : '';
+                    let match = val.match(/[?&]placeid=([^&]+)/i);
+                    return match ? decodeURIComponent(match[1]) : val;
+                },
+                getReviewUrl() {
+                    let clean = this.getCleanPlaceId();
+                    if (!clean) return 'https://search.google.com/local/writereview?placeid={google_place_id}';
+                    if (clean.startsWith('http://') || clean.startsWith('https://')) return clean;
+                    return 'https://search.google.com/local/writereview?placeid=' + encodeURIComponent(clean);
+                }
+            }">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <label for="google_place_id" class="block text-xs font-semibold text-slate-300">
+                            {{ __('Google Place ID') }}
+                        </label>
+                        <p class="text-[11px] text-slate-400 mt-0.5">
+                            {{ __('Paste your Google Place ID (e.g. ChIJFURS99Q9WBQRtbvOBcidkQ8) or your full Google review link to show a prominent CTA button on the main page.') }}
+                        </p>
+                    </div>
+                    <a href="https://developers.google.com/maps/documentation/places/web-service/place-id" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-medium text-amber-400 hover:text-amber-300 transition-colors">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        <span>{{ __('Find Place ID') }}</span>
+                    </a>
+                </div>
+
+                <div class="relative">
+                    <input 
+                        type="text" 
+                        name="google_place_id" 
+                        id="google_place_id" 
+                        x-model="placeId"
+                        value="{{ old('google_place_id', $settings['google_place_id'] ?? '') }}"
+                        placeholder="{{ __('e.g. ChIJN1t_tDeuEmsRUsoyG83frY4') }}" 
+                        class="w-full px-4 py-2.5 bg-slate-900/60 border border-slate-700 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/50 text-sm font-mono transition-all"
+                    >
+                </div>
+
+                <!-- Live URL Preview Card -->
+                <div class="p-3.5 rounded-xl bg-slate-900/40 border border-slate-800 flex flex-col gap-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] uppercase font-bold tracking-wider text-slate-400 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            {{ __('Dynamic Target Review URL') }}
+                        </span>
+                        <template x-if="getCleanPlaceId() !== ''">
+                            <a :href="getReviewUrl()" target="_blank" class="text-[11px] font-semibold text-amber-400 hover:text-amber-300 underline">
+                                {{ __('Test Link') }} &rarr;
+                            </a>
+                        </template>
+                    </div>
+                    <code class="text-xs text-amber-300/90 break-all font-mono select-all bg-slate-950/60 p-2 rounded-lg border border-slate-800/60" x-text="getReviewUrl()">
+                    </code>
+                </div>
+            </div>
+
             <!-- Submit buttons -->
             <div class="flex items-center gap-3 border-t border-slate-800/80 pt-6">
                 <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 font-extrabold text-xs shadow-lg hover:shadow-amber-500/20 active:scale-95 transition-all">

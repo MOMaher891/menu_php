@@ -26,12 +26,30 @@ class SettingController extends Controller
         $request->validate([
             'site_name' => 'required|string|max:255',
             'site_logo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'google_place_id' => 'nullable|string|max:1000',
         ]);
 
         // Update site name
         Setting::updateOrCreate(
             ['key' => 'site_name'],
             ['value' => $request->site_name]
+        );
+
+        // Sanitize and extract Google Place ID
+        $cleanPlaceId = null;
+        if ($request->filled('google_place_id')) {
+            $rawInput = trim($request->google_place_id);
+            if (preg_match('/[?&]placeid=([^&]+)/i', $rawInput, $matches)) {
+                $cleanPlaceId = urldecode($matches[1]);
+            } else {
+                $cleanPlaceId = $rawInput;
+            }
+        }
+
+        // Update Google Place ID
+        Setting::updateOrCreate(
+            ['key' => 'google_place_id'],
+            ['value' => $cleanPlaceId]
         );
 
         // Update logo if uploaded
