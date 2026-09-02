@@ -362,7 +362,7 @@
                     <div class="space-y-1">
                         <button @click="if (!sidebarExpanded) { sidebarExpanded = true; activeGroup = 'operations'; localStorage.setItem('sidebar_expanded', 'true'); } else { activeGroup = (activeGroup === 'operations' ? '' : 'operations'); }"
                             :class="sidebarExpanded ? 'justify-between px-4' : 'justify-center px-0'"
-                            class="relative group w-full flex items-center gap-3 py-2 rounded-xl text-sm font-semibold transition-all hover:bg-slate-800/60 hover:text-slate-100 {{ (request()->routeIs('admin.pos.*') || request()->routeIs('admin.kitchen.*') || request()->routeIs('admin.tables.*')) ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
+                            class="relative group w-full flex items-center gap-3 py-2 rounded-xl text-sm font-semibold transition-all hover:bg-slate-800/60 hover:text-slate-100 {{ (request()->routeIs('admin.pos.*') || request()->routeIs('admin.orders.*') || request()->routeIs('admin.kitchen.*') || request()->routeIs('admin.tables.*')) ? 'bg-slate-800/50 text-amber-400 font-bold' : 'text-slate-400' }}">
                             <div class="flex items-center" :class="sidebarExpanded ? 'gap-3' : ''">
                                 <span class="text-base flex-shrink-0">🍽️</span>
                                 <span x-show="sidebarExpanded" x-cloak class="transition-all duration-200 whitespace-nowrap">{{ __('Restaurant & POS Operations') }}</span>
@@ -379,6 +379,9 @@
                             @if(auth()->user()->hasPermission('pos.view'))
                                 <a href="{{ route('admin.pos.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.pos.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
                                     <span class="whitespace-nowrap">💻 {{ __('POS Cashier') }}</span>
+                                </a>
+                                <a href="{{ route('admin.orders.index') }}" class="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.orders.*') ? 'bg-amber-500/20 text-amber-400 font-bold border-l-2 rtl:border-r-2 border-amber-500' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40' }}">
+                                    <span class="whitespace-nowrap">🛍️ {{ __('Orders & Receipts') }}</span>
                                 </a>
                             @endif
                             @if(auth()->user()->hasPermission('kitchen.view'))
@@ -1140,6 +1143,15 @@
                     }
                 }
             };
+        }
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then((reg) => console.log('[SW] Registered successfully:', reg.scope))
+                    .catch((err) => console.warn('[SW] Registration failed:', err));
+            });
         }
     </script>
 </body>

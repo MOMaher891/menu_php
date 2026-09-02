@@ -14,6 +14,8 @@ use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\Admin\SupplierPurchaseController;
 use App\Http\Controllers\Admin\TableManagementController;
 use App\Http\Controllers\Admin\POSController;
+use App\Http\Controllers\Admin\PosSyncController;
+use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\KitchenController;
 use App\Http\Controllers\Admin\ShiftExpenseController;
 use App\Http\Controllers\Admin\UserController;
@@ -40,6 +42,7 @@ Route::post('customer/logout', [CustomerMenuController::class, 'logoutCustomer']
 Route::get('admin/login', [AuthController::class, 'showLogin'])->name('admin.login');
 Route::post('admin/login', [AuthController::class, 'login']);
 Route::post('admin/logout', [AuthController::class, 'logout'])->name('admin.logout');
+Route::post('pos/sync', [PosSyncController::class, 'sync'])->middleware(['admin', 'check_permission:pos.create_order']);
 
 // Admin Panel Routes (Protected by AdminMiddleware)
 Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -87,6 +90,12 @@ Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function ()
     // 💻 POS & Cashier Routes
     Route::get('pos', [POSController::class, 'index'])->name('pos.index')->middleware('check_permission:pos.view');
     Route::post('pos/order', [POSController::class, 'submitOrder'])->name('pos.order')->middleware('check_permission:pos.create_order');
+    Route::post('pos/sync', [PosSyncController::class, 'sync'])->name('pos.sync')->middleware('check_permission:pos.create_order');
+
+    // 🛍️ Orders Management & Historical Receipts
+    Route::get('orders', [OrderController::class, 'index'])->name('orders.index')->middleware('check_permission:pos.view');
+    Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show')->middleware('check_permission:pos.view');
+    Route::get('orders/{order}/receipt-data', [OrderController::class, 'receiptData'])->name('orders.receipt_data')->middleware('check_permission:pos.view');
 
     // 👨‍🍳 Kitchen Display System (KDS) Routes
     Route::get('kitchen', [KitchenController::class, 'index'])->name('kitchen.index')->middleware('check_permission:kitchen.view');

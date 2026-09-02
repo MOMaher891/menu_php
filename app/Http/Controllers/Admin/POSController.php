@@ -12,6 +12,7 @@ use App\Models\Customer;
 use App\Models\Floor;
 use App\Models\Table;
 use App\Models\Shift;
+use App\Models\Setting;
 use App\Services\RecipeDeductionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -32,18 +33,22 @@ class POSController extends Controller
             ->where('status', 'open')
             ->first();
 
+        $settings = Setting::pluck('value', 'key')->all();
+
         return view('admin.pos.index', compact(
             'categories',
             'allActiveItems',
             'floors',
             'customers',
-            'activeShift'
+            'activeShift',
+            'settings'
         ));
     }
 
     public function submitOrder(Request $request)
     {
         $validated = $request->validate([
+            'client_uuid' => 'nullable|uuid',
             'type' => 'required|in:dine_in,takeaway,delivery',
             'customer_id' => 'nullable|exists:customers,id',
             'customer_phone' => 'nullable|string',
@@ -100,8 +105,14 @@ class POSController extends Controller
                 }
             }
 
+            $activeShift = Shift::where('user_id', auth()->id())
+                ->where('status', 'open')
+                ->first();
+
             $order = Order::create([
+                'client_uuid' => $validated['client_uuid'] ?? null,
                 'customer_id' => $customerId,
+                'shift_id' => $activeShift ? $activeShift->id : null,
                 'type' => $validated['type'],
                 'status' => 'in_kitchen',
                 'total_amount' => $totalAmount,

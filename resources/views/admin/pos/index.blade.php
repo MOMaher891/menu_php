@@ -1,7 +1,39 @@
 @extends('layouts.admin')
 
 @section('content')
+<!-- Dexie.js for Client-side IndexedDB Storage -->
+<script src="https://cdn.jsdelivr.net/npm/dexie@3/dist/dexie.min.js"></script>
+
 <div x-data="posApp()" class="min-h-[calc(100vh-4.5rem)] lg:h-[calc(100vh-6rem)] flex flex-col lg:flex-row gap-3 lg:gap-4 lg:overflow-hidden pb-4 lg:pb-0" x-cloak>
+
+    <!-- Mobile Top Status / Offline Sync Bar -->
+    <div class="lg:hidden flex items-center justify-between bg-slate-900/90 px-3 py-2 rounded-xl border border-slate-800 text-xs shrink-0">
+        <div class="flex items-center gap-2">
+            <template x-if="isOnline">
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-bold text-[11px]">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    {{ __('Online') }}
+                </span>
+            </template>
+            <template x-if="!isOnline">
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-rose-500/20 border border-rose-500/40 text-rose-400 font-extrabold text-[11px] animate-pulse">
+                    <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                    {{ __('Offline Mode') }}
+                </span>
+            </template>
+            <span x-show="pendingOrdersCount > 0" class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 font-mono font-bold text-[11px]">
+                <span x-text="pendingOrdersCount"></span> {{ __('Pending Sync') }}
+            </span>
+        </div>
+        <button 
+            @click="syncPendingOrders(true)" 
+            :disabled="syncing || !isOnline || pendingOrdersCount === 0"
+            class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white font-bold text-[11px] transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+            <span x-show="!syncing">🔄 {{ __('Sync') }}</span>
+            <span x-show="syncing">⏳ {{ __('Syncing...') }}</span>
+        </button>
+    </div>
 
     <!-- Mobile Navigation Switcher (Menu vs Cart) -->
     <div class="lg:hidden flex items-center bg-slate-900/80 p-1.5 rounded-xl border border-slate-800 text-xs font-bold shrink-0 shadow-sm">
@@ -29,11 +61,48 @@
     <!-- Left Main: Menu & Items Touch Interface -->
     <div :class="mobileTab === 'menu' ? 'flex' : 'hidden lg:flex'" class="flex-grow flex-col min-w-0 card-glass rounded-2xl border border-slate-800 p-3 sm:p-4 space-y-3 sm:space-y-4 overflow-hidden h-[calc(100vh-9.5rem)] lg:h-full">
         
+        <!-- Desktop Header with Online/Offline & Sync Badge -->
+        <div class="hidden lg:flex items-center justify-between pb-2 border-b border-slate-800 shrink-0">
+            <div class="flex items-center gap-2">
+                <span class="font-extrabold text-sm text-slate-100 flex items-center gap-1.5">
+                    <span>⚡</span> <span>{{ __('POS Terminal') }}</span>
+                </span>
+                <template x-if="isOnline">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-bold text-xs">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        {{ __('Online') }}
+                    </span>
+                </template>
+                <template x-if="!isOnline">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-400 font-extrabold text-xs animate-pulse">
+                        <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                        {{ __('Offline Mode') }}
+                    </span>
+                </template>
+            </div>
+
+            <!-- Sync Controls -->
+            <div class="flex items-center gap-2">
+                <span x-show="pendingOrdersCount > 0" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 font-mono font-bold text-xs">
+                    <span>📦</span> <span x-text="pendingOrdersCount"></span> {{ __('Pending Offline') }}
+                </span>
+                <button 
+                    @click="syncPendingOrders(true)" 
+                    :disabled="syncing || !isOnline || pendingOrdersCount === 0"
+                    class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white font-extrabold text-xs transition-all flex items-center gap-1.5 cursor-pointer shadow-sm shadow-indigo-600/30"
+                    title="{{ __('Manually sync offline orders') }}"
+                >
+                    <span x-show="!syncing">🔄 {{ __('Sync Now') }}</span>
+                    <span x-show="syncing" class="inline-flex items-center gap-1">⏳ {{ __('Syncing...') }}</span>
+                </button>
+            </div>
+        </div>
+
         <!-- Category Filter Carousel/Tabs -->
         <div class="flex items-center gap-2 overflow-x-auto pb-2 pt-1 border-b border-slate-800 scrollbar-none shrink-0">
             <button 
                 @click="selectedCategory = null"
-                class="px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap"
+                class="px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer"
                 :class="selectedCategory === null ? 'bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/20' : 'bg-slate-900 text-slate-300 hover:bg-slate-800'"
             >
                 🌟 {{ __('All Items') }}
@@ -41,7 +110,7 @@
             <template x-for="cat in categories" :key="cat.id">
                 <button 
                     @click="selectedCategory = cat.id"
-                    class="px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap"
+                    class="px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer"
                     :class="selectedCategory === cat.id ? 'bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/20' : 'bg-slate-900 text-slate-300 hover:bg-slate-800'"
                     x-text="getCatName(cat)"
                 ></button>
@@ -68,7 +137,7 @@
                     <!-- Image & Discount Badge Overlay -->
                     <div class="relative w-full h-20 sm:h-24 mb-2 overflow-hidden rounded-xl bg-slate-800/50 shrink-0">
                         <template x-if="item.image">
-                            <img :src="'/storage/' + item.image" class="w-full h-full object-cover group-hover:scale-105 transition-transform" alt="{{ __('Item') }}">
+                            <img :src="'/storage/' + item.image" class="w-full h-full object-cover group-hover:scale-105 transition-transform" alt="{{ __('Item') }}" onerror="this.style.display='none'">
                         </template>
                         <template x-if="!item.image">
                             <div class="w-full h-full flex items-center justify-center text-xl sm:text-2xl">🍔</div>
@@ -107,13 +176,13 @@
         
         <!-- Order Type Selection -->
         <div class="grid grid-cols-3 gap-2 bg-slate-900/80 p-1.5 rounded-xl border border-slate-800 text-xs font-bold">
-            <button @click="orderType = 'dine_in'" :class="orderType === 'dine_in' ? 'bg-amber-500 text-slate-950 shadow' : 'text-slate-400 hover:text-slate-200'" class="py-2 rounded-lg transition-all text-center">
+            <button @click="orderType = 'dine_in'" :class="orderType === 'dine_in' ? 'bg-amber-500 text-slate-950 shadow' : 'text-slate-400 hover:text-slate-200'" class="py-2 rounded-lg transition-all text-center cursor-pointer">
                 🍽️ {{ __('Dine-in') }}
             </button>
-            <button @click="orderType = 'takeaway'" :class="orderType === 'takeaway' ? 'bg-amber-500 text-slate-950 shadow' : 'text-slate-400 hover:text-slate-200'" class="py-2 rounded-lg transition-all text-center">
+            <button @click="orderType = 'takeaway'" :class="orderType === 'takeaway' ? 'bg-amber-500 text-slate-950 shadow' : 'text-slate-400 hover:text-slate-200'" class="py-2 rounded-lg transition-all text-center cursor-pointer">
                 🥡 {{ __('Takeaway') }}
             </button>
-            <button @click="orderType = 'delivery'" :class="orderType === 'delivery' ? 'bg-amber-500 text-slate-950 shadow' : 'text-slate-400 hover:text-slate-200'" class="py-2 rounded-lg transition-all text-center">
+            <button @click="orderType = 'delivery'" :class="orderType === 'delivery' ? 'bg-amber-500 text-slate-950 shadow' : 'text-slate-400 hover:text-slate-200'" class="py-2 rounded-lg transition-all text-center cursor-pointer">
                 🛵 {{ __('Delivery') }}
             </button>
         </div>
@@ -231,19 +300,19 @@
 
             <!-- Payment Method Buttons -->
             <div class="grid grid-cols-2 gap-2 text-[10px] font-bold">
-                <button @click="paymentMethod = 'Cash'" :class="paymentMethod === 'Cash' ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40' : 'bg-slate-900 text-slate-400 border-slate-800'" class="py-2 border rounded-xl transition-all">💵 {{ __('Cash') }}</button>
-                <button @click="paymentMethod = 'Visa/Mastercard'" :class="paymentMethod === 'Visa/Mastercard' ? 'bg-blue-500/20 text-blue-400 border-blue-500/40' : 'bg-slate-900 text-slate-400 border-slate-800'" class="py-2 border rounded-xl transition-all">💳 {{ __('Visa/Mastercard') }}</button>
-                <button @click="paymentMethod = 'Paymob'" :class="paymentMethod === 'Paymob' ? 'bg-indigo-500/20 text-indigo-400 border-indigo-500/40' : 'bg-slate-900 text-slate-400 border-slate-800'" class="py-2 border rounded-xl transition-all">💳 {{ __('Paymob') }}</button>
-                <button @click="paymentMethod = 'Fawry'" :class="paymentMethod === 'Fawry' ? 'bg-amber-500/20 text-amber-400 border-amber-500/40' : 'bg-slate-900 text-slate-400 border-slate-800'" class="py-2 border rounded-xl transition-all">🧾 {{ __('Fawry') }}</button>
-                <button @click="paymentMethod = 'Vodafone Cash/E-Wallets'" :class="paymentMethod === 'Vodafone Cash/E-Wallets' ? 'bg-red-500/20 text-red-400 border-red-500/40' : 'bg-slate-900 text-slate-400 border-slate-800'" class="py-2 border rounded-xl transition-all">📱 {{ __('Vodafone Cash') }}</button>
-                <button @click="paymentMethod = 'InstaPay'" :class="paymentMethod === 'InstaPay' ? 'bg-violet-500/20 text-violet-400 border-violet-500/40' : 'bg-slate-900 text-slate-400 border-slate-800'" class="py-2 border rounded-xl transition-all">⚡ {{ __('InstaPay') }}</button>
+                <button @click="paymentMethod = 'Cash'" :class="paymentMethod === 'Cash' ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40' : 'bg-slate-900 text-slate-400 border-slate-800'" class="py-2 border rounded-xl transition-all cursor-pointer">💵 {{ __('Cash') }}</button>
+                <button @click="paymentMethod = 'Visa/Mastercard'" :class="paymentMethod === 'Visa/Mastercard' ? 'bg-blue-500/20 text-blue-400 border-blue-500/40' : 'bg-slate-900 text-slate-400 border-slate-800'" class="py-2 border rounded-xl transition-all cursor-pointer">💳 {{ __('Visa/Mastercard') }}</button>
+                <button @click="paymentMethod = 'Paymob'" :class="paymentMethod === 'Paymob' ? 'bg-indigo-500/20 text-indigo-400 border-indigo-500/40' : 'bg-slate-900 text-slate-400 border-slate-800'" class="py-2 border rounded-xl transition-all cursor-pointer">💳 {{ __('Paymob') }}</button>
+                <button @click="paymentMethod = 'Fawry'" :class="paymentMethod === 'Fawry' ? 'bg-amber-500/20 text-amber-400 border-amber-500/40' : 'bg-slate-900 text-slate-400 border-slate-800'" class="py-2 border rounded-xl transition-all cursor-pointer">🧾 {{ __('Fawry') }}</button>
+                <button @click="paymentMethod = 'Vodafone Cash/E-Wallets'" :class="paymentMethod === 'Vodafone Cash/E-Wallets' ? 'bg-red-500/20 text-red-400 border-red-500/40' : 'bg-slate-900 text-slate-400 border-slate-800'" class="py-2 border rounded-xl transition-all cursor-pointer">📱 {{ __('Vodafone Cash') }}</button>
+                <button @click="paymentMethod = 'InstaPay'" :class="paymentMethod === 'InstaPay' ? 'bg-violet-500/20 text-violet-400 border-violet-500/40' : 'bg-slate-900 text-slate-400 border-slate-800'" class="py-2 border rounded-xl transition-all cursor-pointer">⚡ {{ __('InstaPay') }}</button>
             </div>
 
             <!-- Submit Button -->
             <button 
                 @click="submitPosOrder()" 
                 :disabled="cart.length === 0 || submitting"
-                class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 transition-all flex items-center justify-center gap-2"
+                class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
             >
                 <span x-show="!submitting">⚡ {{ __('Place Order & Send to Kitchen') }}</span>
                 <span x-show="submitting">⏳ {{ __('Submitting...') }}</span>
@@ -261,7 +330,7 @@
                     <h3 class="text-base sm:text-lg font-extrabold text-slate-100" x-text="modalItem ? getItemName(modalItem) : ''"></h3>
                     <p class="text-xs text-amber-400/90 font-semibold mt-0.5" x-text="'{{ __('Base Price:') }} ' + (modalItem ? (modalItem.final_price ? parseFloat(modalItem.final_price) : parseFloat(modalItem.price)).toFixed(2) : '0.00') + ' {{ __('EGP') }}'"></p>
                 </div>
-                <button @click="optionsModal = false" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-slate-100 flex items-center justify-center text-xs font-bold transition-colors">✕</button>
+                <button @click="optionsModal = false" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-slate-100 flex items-center justify-center text-xs font-bold transition-colors cursor-pointer">✕</button>
             </div>
 
             <!-- Sizes Selection -->
@@ -331,7 +400,7 @@
                     </div>
                     <span class="font-mono text-xs font-black bg-slate-950/20 px-3 py-1 rounded-xl" x-text="calculateModalTotalPrice().toFixed(2) + ' {{ __('EGP') }}'"></span>
                 </button>
-                <button @click="optionsModal = false" class="w-full py-2 text-center text-xs font-semibold text-slate-400 hover:text-slate-200 transition-colors">
+                <button @click="optionsModal = false" class="w-full py-2 text-center text-xs font-semibold text-slate-400 hover:text-slate-200 transition-colors cursor-pointer">
                     {{ __('Cancel') }}
                 </button>
             </div>
@@ -339,15 +408,66 @@
         </div>
     </div>
 
+    <!-- Screen Receipt Preview Modal -->
+    <div x-show="receiptModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm" style="display: none;">
+        <div class="bg-white text-slate-950 w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4 relative max-h-[92vh] overflow-y-auto" @click.outside="receiptModal = false">
+            
+            <!-- Authentic Thermal Receipt Preview & Print Component -->
+            @include('components.thermal-receipt', ['settings' => $settings, 'id' => 'receipt-print-area'])
+
+            <!-- Actions -->
+            <div class="pt-3 border-t-2 border-dashed border-slate-300 flex items-center gap-2 no-print">
+                <button 
+                    @click="printReceipt(receiptData)" 
+                    class="flex-1 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-lg active:scale-95"
+                >
+                    <span>🖨️</span> <span>{{ __('Print Thermal (80mm)') }}</span>
+                </button>
+                <button 
+                    @click="receiptModal = false" 
+                    class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors cursor-pointer active:scale-95"
+                >
+                    {{ __('Close') }}
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div 
+        x-show="toastShow" 
+        x-transition:enter="transition ease-out duration-300"
+        x-transition:enter-start="opacity-0 transform translate-y-4"
+        x-transition:enter-end="opacity-100 transform translate-y-0"
+        x-transition:leave="transition ease-in duration-200"
+        x-transition:leave-start="opacity-100 transform translate-y-0"
+        x-transition:leave-end="opacity-0 transform translate-y-4"
+        class="fixed bottom-5 end-5 z-50 max-w-sm p-4 rounded-2xl shadow-2xl border flex items-center gap-3 backdrop-blur-md"
+        :class="toastType === 'success' ? 'bg-emerald-950/90 border-emerald-500/50 text-emerald-200' : (toastType === 'warning' ? 'bg-amber-950/90 border-amber-500/50 text-amber-200' : 'bg-slate-900/95 border-slate-700 text-slate-200')"
+        style="display: none;"
+    >
+        <span class="text-xl" x-text="toastType === 'success' ? '✅' : (toastType === 'warning' ? '⚠️' : 'ℹ️')"></span>
+        <div class="text-xs font-semibold leading-relaxed" x-text="toastMessage"></div>
+    </div>
+
 </div>
 
 <script>
+// IndexedDB Dexie Instance
+const posDb = new Dexie('RestaurantPOS');
+posDb.version(1).stores({
+    menu: 'id, name, price, category_id',
+    pending_orders: 'client_uuid, items, payment_method, total, created_at, shift_id, synced'
+});
+
 function posApp() {
     return {
         mobileTab: 'menu',
         categories: @json($categories),
         allItems: @json($allActiveItems),
         customers: @json($customers),
+        activeShiftId: @json($activeShift ? $activeShift->id : null),
         selectedCategory: null,
         searchQuery: '',
         cart: [],
@@ -362,6 +482,83 @@ function posApp() {
         paymentMethod: 'Cash',
         submitting: false,
         taxRate: {{ (float) ($settings['tax_rate'] ?? 15) }},
+
+        // PWA Offline-First & Printing State
+        isOnline: navigator.onLine,
+        pendingOrdersCount: 0,
+        syncing: false,
+        receiptModal: false,
+        receiptData: null,
+        toastShow: false,
+        toastMessage: '',
+        toastType: 'info',
+        toastTimer: null,
+
+        async init() {
+            // Connection listeners
+            window.addEventListener('online', () => {
+                this.isOnline = true;
+                this.showToast('{{ __('Internet connection restored! Syncing offline orders...') }}', 'success');
+                this.syncPendingOrders();
+            });
+
+            window.addEventListener('offline', () => {
+                this.isOnline = false;
+                this.showToast('{{ __('Working Offline: Orders will be saved locally & synced later.') }}', 'warning');
+            });
+
+            // Cache menu items locally in IndexedDB if available
+            await this.hydrateLocalMenu();
+
+            // Check pending orders count
+            await this.refreshPendingOrdersCount();
+
+            // If online and have pending orders, auto-sync on load
+            if (this.isOnline && this.pendingOrdersCount > 0) {
+                this.syncPendingOrders();
+            }
+
+            // Periodic sync check every 25 seconds when online
+            setInterval(() => {
+                if (this.isOnline && this.pendingOrdersCount > 0 && !this.syncing) {
+                    this.syncPendingOrders();
+                }
+            }, 25000);
+        },
+
+        showToast(message, type = 'info') {
+            this.toastMessage = message;
+            this.toastType = type;
+            this.toastShow = true;
+            if (this.toastTimer) clearTimeout(this.toastTimer);
+            this.toastTimer = setTimeout(() => {
+                this.toastShow = false;
+            }, 4500);
+        },
+
+        async hydrateLocalMenu() {
+            try {
+                if (this.allItems && this.allItems.length > 0) {
+                    await posDb.menu.clear();
+                    await posDb.menu.bulkPut(this.allItems);
+                } else {
+                    let cached = await posDb.menu.toArray();
+                    if (cached.length > 0) {
+                        this.allItems = cached;
+                    }
+                }
+            } catch (err) {
+                console.warn('[Dexie] Error hydrating menu:', err);
+            }
+        },
+
+        async refreshPendingOrdersCount() {
+            try {
+                this.pendingOrdersCount = await posDb.pending_orders.count();
+            } catch (err) {
+                console.warn('[Dexie] Error counting pending orders:', err);
+            }
+        },
 
         searchCustomer() {
             if (!this.customerPhoneInput || !this.customerPhoneInput.trim()) {
@@ -519,11 +716,95 @@ function posApp() {
             return this.getSubtotal() + this.getTax();
         },
 
+        generateUuid() {
+            if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+                return crypto.randomUUID();
+            }
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        },
+
+        printReceipt(orderData) {
+            if (!orderData) return;
+            this.receiptData = JSON.parse(JSON.stringify(orderData));
+            this.receiptModal = true;
+
+            // Guarantee reactive template DOM update and invoke isolated thermal printer
+            this.$nextTick(() => {
+                setTimeout(() => {
+                    const el = document.getElementById('receipt-print-area');
+                    if (el && window.printThermalReceipt) {
+                        window.printThermalReceipt(el.innerHTML);
+                    } else {
+                        window.print();
+                    }
+                }, 150);
+            });
+        },
+
         async submitPosOrder() {
             if (this.cart.length === 0) return;
             this.submitting = true;
 
+            const clientUuid = this.generateUuid();
+            const nowIso = new Date().toISOString();
+            const subtotal = this.getSubtotal();
+            const tax = this.getTax();
+            const total = this.getTotal();
+
+            const orderPayload = {
+                client_uuid: clientUuid,
+                shift_id: this.activeShiftId,
+                type: this.orderType,
+                customer_id: this.selectedCustomerId || null,
+                customer_phone: this.customerPhoneInput || null,
+                customer_name: this.customerNameInput || null,
+                table_id: this.selectedTableId || null,
+                delivery_address: this.deliveryAddress || null,
+                special_instructions: this.orderNotes || null,
+                payment_method: this.paymentMethod,
+                tax_amount: tax,
+                discount_amount: 0,
+                delivery_fee: 0,
+                items: JSON.parse(JSON.stringify(this.cart)),
+                created_at: nowIso,
+                synced: false
+            };
+
+            const printableData = {
+                client_uuid: clientUuid,
+                pickup_token: (this.orderType === 'takeaway') ? 'TK-' + Math.floor(100 + Math.random() * 900) : null,
+                created_at: new Date().toLocaleString(),
+                type: (this.orderType === 'dine_in' ? '{{ __('Dine-in') }}' : (this.orderType === 'delivery' ? '{{ __('Delivery') }}' : '{{ __('Takeaway') }}')),
+                table_number: this.selectedTableId ? '{{ __('Table') }} ' + this.selectedTableId : null,
+                customer_name: this.customerNameInput || (this.customerFound ? this.customerFound.name : null),
+                customer_phone: this.customerPhoneInput || null,
+                delivery_address: this.deliveryAddress || null,
+                items: JSON.parse(JSON.stringify(this.cart)),
+                subtotal: subtotal,
+                tax: tax,
+                discount: 0,
+                delivery_fee: 0,
+                total: total,
+                payment_method: (this.paymentMethod.toLowerCase() === 'cash' || this.paymentMethod === 'كاش') ? '{{ __('Cash') }}' : '{{ __('Visa/Mastercard') }}',
+                cashier_name: '{{ auth()->user()->name ?? "Cashier" }}',
+                isOffline: !this.isOnline
+            };
+
+            // If offline, save straight to Dexie queue and print thermal receipt
+            if (!this.isOnline) {
+                await this.saveOrderOffline(orderPayload, printableData);
+                this.submitting = false;
+                return;
+            }
+
+            // Online attempt with fallback to offline on network error or timeout
             try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 8000);
+
                 let res = await fetch('{{ route('admin.pos.order') }}', {
                     method: 'POST',
                     headers: {
@@ -531,42 +812,115 @@ function posApp() {
                         'Accept': 'application/json',
                         'X-CSRF-TOKEN': '{{ csrf_token() }}'
                     },
-                    body: JSON.stringify({
-                        type: this.orderType,
-                        customer_id: this.selectedCustomerId || null,
-                        customer_phone: this.customerPhoneInput || null,
-                        customer_name: this.customerNameInput || null,
-                        table_id: this.selectedTableId || null,
-                        delivery_address: this.deliveryAddress || null,
-                        special_instructions: this.orderNotes || null,
-                        payment_method: this.paymentMethod,
-                        tax_amount: this.getTax(),
-                        items: this.cart
-                    })
+                    body: JSON.stringify(orderPayload),
+                    signal: controller.signal
                 });
+
+                clearTimeout(timeoutId);
 
                 let data = await res.json();
                 if (data.success) {
-                    alert('✅ ' + data.message);
-                    this.cart = [];
-                    this.selectedTableId = '';
-                    this.deliveryAddress = '';
-                    this.orderNotes = '';
-                    this.customerPhoneInput = '';
-                    this.customerNameInput = '';
-                    this.customerFound = null;
-                    this.selectedCustomerId = '';
-                    
+                    this.showToast('✅ ' + data.message, 'success');
+                    printableData.id = data.order ? data.order.id : null;
+                    if (data.order && data.order.pickup_token) {
+                        printableData.pickup_token = data.order.pickup_token;
+                    }
+                    printableData.isOffline = false;
+
+                    // Trigger browser-native 80mm thermal receipt print
+                    this.printReceipt(printableData);
+                    this.resetForm();
+
                     if (data.customer && !this.customers.find(c => c.id === data.customer.id)) {
                         this.customers.push(data.customer);
                     }
                 } else {
-                    alert('⚠️ Error: ' + (data.message || 'Could not complete order'));
+                    this.showToast('⚠️ Error: ' + (data.message || 'Could not complete order'), 'warning');
                 }
             } catch (err) {
-                alert('⚠️ Server connection error');
+                console.warn('[POS] Network error/timeout on submit, saving order offline:', err);
+                printableData.isOffline = true;
+                await this.saveOrderOffline(orderPayload, printableData);
             } finally {
                 this.submitting = false;
+            }
+        },
+
+        async saveOrderOffline(orderPayload, printableData) {
+            try {
+                await posDb.pending_orders.put(orderPayload);
+                await this.refreshPendingOrdersCount();
+
+                // Trigger browser-native 80mm thermal receipt print
+                this.printReceipt(printableData);
+                this.showToast('⚡ {{ __('Saved Offline - Awaiting Sync') }}', 'warning');
+                this.resetForm();
+            } catch (dbErr) {
+                console.error('[Dexie] Failed to store offline order:', dbErr);
+                alert('⚠️ Failed to save order offline: ' + dbErr.message);
+            }
+        },
+
+        resetForm() {
+            this.cart = [];
+            this.selectedTableId = '';
+            this.deliveryAddress = '';
+            this.orderNotes = '';
+            this.customerPhoneInput = '';
+            this.customerNameInput = '';
+            this.customerFound = null;
+            this.selectedCustomerId = '';
+        },
+
+        async syncPendingOrders(isManual = false) {
+            if (this.syncing || !this.isOnline) return;
+
+            try {
+                const pendingList = await posDb.pending_orders.toArray();
+                if (pendingList.length === 0) {
+                    this.pendingOrdersCount = 0;
+                    if (isManual) {
+                        this.showToast('{{ __('No pending offline orders to sync.') }}', 'info');
+                    }
+                    return;
+                }
+
+                this.syncing = true;
+
+                let res = await fetch('{{ route('admin.pos.sync') }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({ orders: pendingList })
+                });
+
+                let data = await res.json();
+
+                if (data.success) {
+                    // Remove all successfully processed orders from Dexie
+                    if (Array.isArray(data.processed_uuids)) {
+                        for (const uuid of data.processed_uuids) {
+                            await posDb.pending_orders.delete(uuid);
+                        }
+                    } else {
+                        await posDb.pending_orders.clear();
+                    }
+
+                    await this.refreshPendingOrdersCount();
+                    this.showToast('✅ ' + (data.message || 'Offline orders synced successfully!'), 'success');
+                } else {
+                    this.showToast('⚠️ Sync error: ' + (data.message || 'Could not sync orders.'), 'warning');
+                }
+            } catch (err) {
+                console.error('[Sync] Background sync failed:', err);
+                if (isManual) {
+                    this.showToast('⚠️ {{ __('Sync failed due to network error.') }}', 'warning');
+                }
+            } finally {
+                this.syncing = false;
             }
         }
     }
