@@ -1,7 +1,36 @@
 @extends('layouts.admin')
 
 @section('content')
-<div x-data="{ activeTab: 'profile', expandedOrders: [] }" class="space-y-6">
+<div x-data="{ 
+    activeTab: 'profile', 
+    expandedOrders: [], 
+    receiptData: null, 
+    loadingReceipt: null, 
+    async fetchAndPrint(orderId) { 
+        this.loadingReceipt = orderId; 
+        try { 
+            let res = await fetch(`/admin/orders/${orderId}/receipt-data`); 
+            let data = await res.json(); 
+            if (data.success && data.receipt) { 
+                this.receiptData = data.receipt; 
+                this.$nextTick(() => {
+                    setTimeout(() => {
+                        const el = document.getElementById('receipt-print-area');
+                        if (el && window.printThermalReceipt) {
+                            window.printThermalReceipt(el.innerHTML);
+                        } else {
+                            window.print();
+                        }
+                    }, 150);
+                });
+            } 
+        } catch(e) { 
+            console.error('Failed to print receipt:', e); 
+        } finally { 
+            this.loadingReceipt = null; 
+        } 
+    } 
+}" class="space-y-6">
     <!-- Header with Back Button -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -173,6 +202,23 @@
                                     {{ __($order->status) }}
                                 </span>
                                 <span class="text-base font-extrabold text-slate-100">{{ number_format($order->total_amount, 2) }} {{ __('EGP') }}</span>
+                                <button 
+                                    @click="fetchAndPrint({{ $order->id }})" 
+                                    :disabled="loadingReceipt === {{ $order->id }}"
+                                    class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-slate-200 font-bold text-xs border border-slate-700 transition-all flex items-center gap-1 cursor-pointer"
+                                    title="{{ __('Print 80mm Thermal Receipt') }}"
+                                >
+                                    <span>🖨️</span>
+                                    <span x-show="loadingReceipt !== {{ $order->id }}">{{ __('Print') }}</span>
+                                    <span x-show="loadingReceipt === {{ $order->id }}">...</span>
+                                </button>
+                                <a 
+                                    href="{{ route('admin.orders.show', $order) }}" 
+                                    class="px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 font-bold text-xs border border-slate-700 transition-all"
+                                    title="{{ __('View Order Details') }}"
+                                >
+                                    👁️
+                                </a>
                             </div>
                         </div>
 
@@ -220,5 +266,10 @@
             </div>
         </div>
     </div>
+
+    @php unset($order); @endphp
+    <!-- Reusable Thermal Receipt Template for Browser Print -->
+    @include('components.thermal-receipt', ['order' => null, 'id' => 'receipt-print-area'])
 </div>
+
 @endsection

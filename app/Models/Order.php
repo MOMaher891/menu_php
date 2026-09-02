@@ -6,13 +6,16 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class Order extends Model
 {
     use HasFactory;
 
     protected $fillable = [
+        'client_uuid',
         'customer_id',
+        'shift_id',
         'type',
         'status',
         'total_amount',
@@ -50,17 +53,21 @@ class Order extends Model
     protected static function booted()
     {
         static::creating(function ($order) {
+            if (empty($order->client_uuid)) {
+                $order->client_uuid = (string) Str::uuid();
+            }
+
             $status = $order->status ?: 'pending';
             if ($status === 'pending') {
-                $order->pending_at = now();
+                $order->pending_at = $order->pending_at ?: now();
             } elseif ($status === 'in_kitchen') {
-                $order->pending_at = now();
-                $order->in_kitchen_at = now();
+                $order->pending_at = $order->pending_at ?: now();
+                $order->in_kitchen_at = $order->in_kitchen_at ?: now();
             } elseif ($status === 'completed') {
-                $order->pending_at = now();
-                $order->in_kitchen_at = now();
-                $order->ready_at = now();
-                $order->completed_at = now();
+                $order->pending_at = $order->pending_at ?: now();
+                $order->in_kitchen_at = $order->in_kitchen_at ?: now();
+                $order->ready_at = $order->ready_at ?: now();
+                $order->completed_at = $order->completed_at ?: now();
             }
         });
 
@@ -95,6 +102,14 @@ class Order extends Model
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
+    }
+
+    /**
+     * Get the shift in which the order was placed.
+     */
+    public function shift(): BelongsTo
+    {
+        return $this->belongsTo(Shift::class);
     }
 
     /**
