@@ -62,7 +62,7 @@
 }
 </style>
 
-<div id="{{ $id }}" class="thermal-receipt-container" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
+<div id="{{ $id }}" class="thermal-receipt-container" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}" @if(!isset($order) || !$order) x-show="receiptData" style="display: none;" @endif>
     @if(isset($order) && $order instanceof \App\Models\Order && !empty($order->id))
         <!-- Server-Side Rendered Receipt -->
         <div style="text-align: center; color: #000; font-family: 'Cairo', 'Outfit', Tahoma, sans-serif; font-size: 11.5px;">

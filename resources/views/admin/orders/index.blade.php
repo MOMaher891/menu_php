@@ -229,8 +229,10 @@
     </div>
 
     @php unset($order); @endphp
-    <!-- Reusable Dynamic Thermal Receipt Template -->
-    @include('components.thermal-receipt', ['order' => null, 'settings' => $settings, 'id' => 'receipt-print-area'])
+    <!-- Reusable Dynamic Thermal Receipt Template (Hidden on screen, used by iframe printer) -->
+    <div style="display: none;" class="no-print">
+        @include('components.thermal-receipt', ['order' => null, 'settings' => $settings, 'id' => 'receipt-print-area'])
+    </div>
 
 </div>
 

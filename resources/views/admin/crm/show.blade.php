@@ -269,7 +269,9 @@
 
     @php unset($order); @endphp
     <!-- Reusable Thermal Receipt Template for Browser Print -->
-    @include('components.thermal-receipt', ['order' => null, 'id' => 'receipt-print-area'])
+    <div style="display: none;" class="no-print">
+        @include('components.thermal-receipt', ['order' => null, 'id' => 'receipt-print-area'])
+    </div>
 </div>
 
 @endsection
