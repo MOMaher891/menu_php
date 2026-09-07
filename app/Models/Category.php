@@ -36,7 +36,11 @@ class Category extends Model
         }
         if (is_array($this->name)) {
             $locale = app()->getLocale();
-            return $this->name[$locale] ?? ($this->name['ar'] ?? ($this->name['en'] ?? ''));
+            $val = $this->name[$locale] ?? null;
+            if (!empty($val)) {
+                return $val;
+            }
+            return !empty($this->name['ar']) ? $this->name['ar'] : ($this->name['en'] ?? '');
         }
         return '';
     }

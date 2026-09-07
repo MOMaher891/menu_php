@@ -26,10 +26,10 @@ class ItemController extends Controller
     {
         $request->validate([
             'category_id' => 'required|exists:categories,id',
-            'name.en' => 'required|string|max:255',
             'name.ar' => 'required|string|max:255',
-            'description.en' => 'nullable|string',
+            'name.en' => 'nullable|string|max:255',
             'description.ar' => 'nullable|string',
+            'description.en' => 'nullable|string',
             'price' => 'required|numeric|min:0',
             'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'is_available' => 'sometimes|boolean',
@@ -65,10 +65,10 @@ class ItemController extends Controller
     {
         $request->validate([
             'category_id' => 'required|exists:categories,id',
-            'name.en' => 'required|string|max:255',
             'name.ar' => 'required|string|max:255',
-            'description.en' => 'nullable|string',
+            'name.en' => 'nullable|string|max:255',
             'description.ar' => 'nullable|string',
+            'description.en' => 'nullable|string',
             'price' => 'required|numeric|min:0',
             'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'is_available' => 'sometimes|boolean',

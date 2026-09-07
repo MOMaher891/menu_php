@@ -91,7 +91,11 @@ class Item extends Model
         }
         if (is_array($this->name)) {
             $locale = app()->getLocale();
-            return $this->name[$locale] ?? ($this->name['ar'] ?? ($this->name['en'] ?? ''));
+            $val = $this->name[$locale] ?? null;
+            if (!empty($val)) {
+                return $val;
+            }
+            return !empty($this->name['ar']) ? $this->name['ar'] : ($this->name['en'] ?? '');
         }
         return '';
     }
@@ -106,7 +110,11 @@ class Item extends Model
         }
         if (is_array($this->description)) {
             $locale = app()->getLocale();
-            return $this->description[$locale] ?? ($this->description['ar'] ?? ($this->description['en'] ?? ''));
+            $val = $this->description[$locale] ?? null;
+            if (!empty($val)) {
+                return $val;
+            }
+            return !empty($this->description['ar']) ? $this->description['ar'] : ($this->description['en'] ?? '');
         }
         return '';
     }

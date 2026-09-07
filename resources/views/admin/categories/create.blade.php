@@ -29,12 +29,11 @@
                     >
                 </div>
                 <div>
-                    <label for="name_en" class="block text-xs font-semibold text-slate-300 mb-2">{{ __('English Name') }} *</label>
+                    <label for="name_en" class="block text-xs font-semibold text-slate-300 mb-2">{{ __('English Name') }} ({{ __('Optional') }})</label>
                     <input 
                         type="text" 
                         name="name[en]" 
                         id="name_en" 
-                        required 
                         value="{{ old('name.en') }}"
                         placeholder="{{ __('e.g. Burgers') }}" 
                         class="w-full px-4 py-2.5 bg-slate-900/60 border border-slate-700 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/50 text-sm transition-all"
