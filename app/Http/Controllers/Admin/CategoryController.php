@@ -23,8 +23,8 @@ class CategoryController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name.en' => 'required|string|max:255',
             'name.ar' => 'required|string|max:255',
+            'name.en' => 'nullable|string|max:255',
             'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'order_index' => 'required|integer|min:0',
             'is_active' => 'sometimes|boolean',
@@ -50,8 +50,8 @@ class CategoryController extends Controller
     public function update(Request $request, Category $category)
     {
         $request->validate([
-            'name.en' => 'required|string|max:255',
             'name.ar' => 'required|string|max:255',
+            'name.en' => 'nullable|string|max:255',
             'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'order_index' => 'required|integer|min:0',
             'is_active' => 'sometimes|boolean',

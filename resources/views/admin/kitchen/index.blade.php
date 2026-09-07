@@ -110,6 +110,14 @@
                                 </div>
                             </template>
 
+                            <!-- Item Description (Shown BEFORE Extras) -->
+                            <template x-if="getItemDescription(item)">
+                                <div class="text-[11px] text-slate-300 font-medium ltr:ml-6 rtl:mr-6 mt-1 bg-slate-900/60 p-1.5 rounded-lg border border-slate-800/80 flex items-start gap-1">
+                                    <span class="text-amber-400 font-bold shrink-0">📄</span>
+                                    <span class="leading-tight text-slate-300" x-text="getItemDescription(item)"></span>
+                                </div>
+                            </template>
+
                             <!-- Extras / Modifiers -->
                             <template x-if="item.modifiers && item.modifiers.length > 0">
                                 <div class="text-[11px] text-emerald-300/90 ltr:ml-6 rtl:mr-6 mt-0.5 space-y-0.5">
@@ -254,6 +262,19 @@ function kitchenApp() {
             if (!dateStr) return '';
             let d = new Date(dateStr);
             return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        },
+
+        getItemDescription(item) {
+            if (item.translated_description) return item.translated_description;
+            if (item.item && item.item.translated_description) return item.item.translated_description;
+            if (item.item && item.item.description) {
+                if (typeof item.item.description === 'string') return item.item.description;
+                if (typeof item.item.description === 'object') {
+                    const locale = '{{ app()->getLocale() }}';
+                    return item.item.description[locale] || item.item.description['ar'] || item.item.description['en'] || '';
+                }
+            }
+            return '';
         }
     }
 }

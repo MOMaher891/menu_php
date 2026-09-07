@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('content')
-<div x-data="{ activeTab: 'materials', rawModal: false, recipeModal: false, adjustModal: false, editMaterial: null }" class="space-y-6">
+<div x-data="{ activeTab: 'materials', rawModal: false, recipeModal: false, adjustModal: false, editMaterial: null, recipeRows: [{ raw_material_id: '', quantity: '' }] }" class="space-y-6">
     <!-- Header -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -222,7 +222,7 @@
     <!-- Raw Material Modal -->
     <div x-show="rawModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" style="display: none;">
         <div class="card-glass w-full max-w-lg p-6 rounded-2xl border border-slate-700 shadow-2xl relative" @click.outside="rawModal = false">
-            <h3 class="text-lg font-bold text-slate-100 mb-4" x-text="editMaterial ? '✏️ Edit Raw Material' : '➕ Add Raw Material'"></h3>
+            <h3 class="text-lg font-bold text-slate-100 mb-4" x-text="editMaterial ? '✏️ {{ __('Edit Raw Material') }}' : '➕ {{ __('Add Raw Material') }}'"></h3>
             <form :action="editMaterial ? '/admin/inventory/raw-materials/' + editMaterial.id : '{{ route('admin.inventory.raw-materials.store') }}'" method="POST" class="space-y-4">
                 @csrf
                 <template x-if="editMaterial">
@@ -268,9 +268,9 @@
 
     <!-- Recipe BOM Modal -->
     <div x-show="recipeModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" style="display: none;">
-        <div class="card-glass w-full max-w-lg p-6 rounded-2xl border border-slate-700 shadow-2xl relative" @click.outside="recipeModal = false">
+        <div class="card-glass w-full max-w-2xl p-6 rounded-2xl border border-slate-700 shadow-2xl relative max-h-[90vh] overflow-y-auto" @click.outside="recipeModal = false">
             <h3 class="text-lg font-bold text-slate-100 mb-4">🍳 {{ __('Add Recipe BOM Link') }}</h3>
-            <form action="{{ route('admin.inventory.recipes.store') }}" method="POST" class="space-y-4">
+            <form action="{{ route('admin.inventory.recipes.store') }}" method="POST" class="space-y-5">
                 @csrf
                 <div>
                     <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Menu Item') }}</label>
@@ -281,7 +281,7 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Size Filter (Optional)') }}</label>
                         <input type="text" name="size" placeholder="{{ __('e.g. Small, Medium, Large') }}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
@@ -291,22 +291,47 @@
                         <input type="text" name="modifier_name" placeholder="{{ __('e.g. Extra Cheese, Oat Milk') }}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
                     </div>
                 </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Consumed Raw Material') }}</label>
-                    <select name="raw_material_id" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
-                        <option value="">-- {{ __('Select Ingredient') }} --</option>
-                        @foreach($rawMaterials as $mat)
-                            <option value="{{ $mat->id }}">{{ $mat->name }} ({{ __('unit:') }} {{ $mat->unit }})</option>
-                        @endforeach
-                    </select>
+
+                <!-- Dynamic Ingredients Section -->
+                <div class="pt-2 border-t border-slate-800 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-xs font-bold text-amber-400 uppercase tracking-wider">
+                            📦 {{ __('Consumed Raw Materials & Quantities') }}
+                        </label>
+                        <button type="button" @click="recipeRows.push({ raw_material_id: '', quantity: '' })" class="px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 text-xs font-bold border border-amber-500/30 transition-all flex items-center gap-1">
+                            ➕ {{ __('Add Another Ingredient') }}
+                        </button>
+                    </div>
+
+                    <div class="space-y-3 max-h-60 overflow-y-auto pr-1">
+                        <template x-for="(row, index) in recipeRows" :key="index">
+                            <div class="grid grid-cols-12 gap-2 items-center bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+                                <div class="col-span-6">
+                                    <label class="block text-[11px] text-slate-400 mb-1">{{ __('Consumed Raw Material') }}</label>
+                                    <select :name="'ingredients[' + index + '][raw_material_id]'" x-model="row.raw_material_id" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 text-xs focus:border-amber-500 focus:outline-none">
+                                        <option value="">-- {{ __('Select Ingredient') }} --</option>
+                                        @foreach($rawMaterials as $mat)
+                                            <option value="{{ $mat->id }}">{{ $mat->name }} ({{ __('unit:') }} {{ $mat->unit }})</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="col-span-5">
+                                    <label class="block text-[11px] text-slate-400 mb-1">{{ __('Quantity per Portion') }}</label>
+                                    <input type="number" step="0.001" :name="'ingredients[' + index + '][quantity]'" x-model="row.quantity" required placeholder="{{ __('Amount') }}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 text-xs focus:border-amber-500 focus:outline-none">
+                                </div>
+                                <div class="col-span-1 flex justify-center pt-5">
+                                    <button type="button" @click="recipeRows.splice(index, 1)" x-show="recipeRows.length > 1" class="text-rose-400 hover:text-rose-300 font-bold p-1 rounded hover:bg-rose-500/10 transition-colors" title="{{ __('Delete') }}">
+                                        🗑️
+                                    </button>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
                 </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Consumption Quantity per Order Item') }}</label>
-                    <input type="number" step="0.001" name="quantity" required placeholder="{{ __('e.g. 10 for 10g Coffee Beans') }}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
-                </div>
+
                 <div class="flex justify-end gap-2 pt-4 border-t border-slate-800">
-                    <button type="button" @click="recipeModal = false" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">{{ __('Cancel') }}</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">{{ __('Save Recipe BOM') }}</button>
+                    <button type="button" @click="recipeRows = [{ raw_material_id: '', quantity: '' }]; recipeModal = false" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">{{ __('Cancel') }}</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold hover:bg-amber-400 transition-all">{{ __('Save Recipe BOM') }}</button>
                 </div>
             </form>
         </div>

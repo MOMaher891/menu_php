@@ -69,6 +69,31 @@ class InventoryController extends Controller
 
     public function storeRecipe(Request $request)
     {
+        if ($request->has('ingredients') && is_array($request->ingredients)) {
+            $validated = $request->validate([
+                'item_id' => 'nullable|exists:items,id',
+                'size' => 'nullable|string',
+                'modifier_name' => 'nullable|string',
+                'ingredients' => 'required|array|min:1',
+                'ingredients.*.raw_material_id' => 'required|exists:raw_materials,id',
+                'ingredients.*.quantity' => 'required|numeric|gt:0',
+            ]);
+
+            $createdCount = 0;
+            foreach ($validated['ingredients'] as $ing) {
+                Recipe::create([
+                    'item_id' => $validated['item_id'] ?? null,
+                    'size' => $validated['size'] ?? null,
+                    'modifier_name' => $validated['modifier_name'] ?? null,
+                    'raw_material_id' => $ing['raw_material_id'],
+                    'quantity' => $ing['quantity'],
+                ]);
+                $createdCount++;
+            }
+
+            return redirect()->route('admin.inventory.index')->with('success', __('Added :count recipe BOM rules successfully!', ['count' => $createdCount]));
+        }
+
         $validated = $request->validate([
             'item_id' => 'nullable|exists:items,id',
             'raw_material_id' => 'required|exists:raw_materials,id',

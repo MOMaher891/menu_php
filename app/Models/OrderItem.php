@@ -25,6 +25,13 @@ class OrderItem extends Model
         'modifiers' => 'array',
     ];
 
+    protected $appends = ['translated_description'];
+
+    public function getTranslatedDescriptionAttribute()
+    {
+        return $this->item ? $this->item->translated_description : null;
+    }
+
     /**
      * Get the order that this item belongs to.
      */

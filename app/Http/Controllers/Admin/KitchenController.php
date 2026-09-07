@@ -13,7 +13,7 @@ class KitchenController extends Controller
      */
     public function index(Request $request)
     {
-        $activeOrders = Order::with(['items', 'customer'])
+        $activeOrders = Order::with(['items.item', 'customer'])
             ->whereIn('status', ['pending', 'in_kitchen', 'ready'])
             ->orderBy('created_at', 'asc')
             ->get();
