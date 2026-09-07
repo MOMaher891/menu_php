@@ -1245,5 +1245,12 @@
     "takeaway": "تيك أواي",
     "Takeaway": "تيك أواي",
     "delivery": "توصيل",
-    "Delivery": "توصيل"
+    "Delivery": "توصيل",
+    "Export": "تصدير",
+    "Export Options": "خيارات التصدير",
+    "Excel (.xlsx)": "تصدير إكسل (.xlsx)",
+    "PDF Document": "تصدير مستند PDF",
+    "CSV File": "تصدير ملف CSV",
+    "Print Table": "طباعة الجدول",
+    "Export / تصدير": "تصدير البيانات"
 }
