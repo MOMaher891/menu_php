@@ -690,9 +690,11 @@
                             <span class="text-xs text-slate-400 font-medium block">{{ __('Food Quality') }}</span>
                             <div class="flex items-center gap-1.5">
                                 <span class="text-lg font-bold text-slate-200" x-text="getCriteriaAverage('rating_food_quality')"></span>
-                                <div class="flex text-amber-400">
+                                <div class="flex items-center gap-0.5">
                                     <template x-for="i in 5">
-                                        <span x-text="i <= Math.round(getCriteriaAverage('rating_food_quality')) ? '★' : '☆'"></span>
+                                        <svg class="w-4 h-4" :class="i <= Math.round(getCriteriaAverage('rating_food_quality')) ? 'text-amber-400 fill-amber-400' : 'text-slate-600 fill-slate-800'" viewBox="0 0 24 24">
+                                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                        </svg>
                                     </template>
                                 </div>
                             </div>
@@ -702,9 +704,11 @@
                             <span class="text-xs text-slate-400 font-medium block">{{ __('Service') }}</span>
                             <div class="flex items-center gap-1.5">
                                 <span class="text-lg font-bold text-slate-200" x-text="getCriteriaAverage('rating_service')"></span>
-                                <div class="flex text-amber-400">
+                                <div class="flex items-center gap-0.5">
                                     <template x-for="i in 5">
-                                        <span x-text="i <= Math.round(getCriteriaAverage('rating_service')) ? '★' : '☆'"></span>
+                                        <svg class="w-4 h-4" :class="i <= Math.round(getCriteriaAverage('rating_service')) ? 'text-amber-400 fill-amber-400' : 'text-slate-600 fill-slate-800'" viewBox="0 0 24 24">
+                                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                        </svg>
                                     </template>
                                 </div>
                             </div>
@@ -714,9 +718,11 @@
                             <span class="text-xs text-slate-400 font-medium block">{{ __('Cleanliness') }}</span>
                             <div class="flex items-center gap-1.5">
                                 <span class="text-lg font-bold text-slate-200" x-text="getCriteriaAverage('rating_cleanliness')"></span>
-                                <div class="flex text-amber-400">
+                                <div class="flex items-center gap-0.5">
                                     <template x-for="i in 5">
-                                        <span x-text="i <= Math.round(getCriteriaAverage('rating_cleanliness')) ? '★' : '☆'"></span>
+                                        <svg class="w-4 h-4" :class="i <= Math.round(getCriteriaAverage('rating_cleanliness')) ? 'text-amber-400 fill-amber-400' : 'text-slate-600 fill-slate-800'" viewBox="0 0 24 24">
+                                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                        </svg>
                                     </template>
                                 </div>
                             </div>
@@ -726,9 +732,11 @@
                             <span class="text-xs text-slate-400 font-medium block">{{ __('Atmosphere') }}</span>
                             <div class="flex items-center gap-1.5">
                                 <span class="text-lg font-bold text-slate-200" x-text="getCriteriaAverage('rating_atmosphere')"></span>
-                                <div class="flex text-amber-400">
+                                <div class="flex items-center gap-0.5">
                                     <template x-for="i in 5">
-                                        <span x-text="i <= Math.round(getCriteriaAverage('rating_atmosphere')) ? '★' : '☆'"></span>
+                                        <svg class="w-4 h-4" :class="i <= Math.round(getCriteriaAverage('rating_atmosphere')) ? 'text-amber-400 fill-amber-400' : 'text-slate-600 fill-slate-800'" viewBox="0 0 24 24">
+                                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                        </svg>
                                     </template>
                                 </div>
                             </div>
@@ -811,10 +819,10 @@
 
                             <!-- Criteria Grid details -->
                             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-900/30 rounded-lg p-3 border border-slate-850/60 text-xs">
-                                <div><span class="text-slate-400">{{ __('Food Quality:') }}</span> <span class="font-extrabold text-amber-500" x-text="'★' + feedback.rating_food_quality"></span></div>
-                                <div><span class="text-slate-400">{{ __('Service:') }}</span> <span class="font-extrabold text-amber-500" x-text="'★' + feedback.rating_service"></span></div>
-                                <div><span class="text-slate-400">{{ __('Cleanliness:') }}</span> <span class="font-extrabold text-amber-500" x-text="'★' + feedback.rating_cleanliness"></span></div>
-                                <div><span class="text-slate-400">{{ __('Atmosphere:') }}</span> <span class="font-extrabold text-amber-500" x-text="'★' + feedback.rating_atmosphere"></span></div>
+                                <div><span class="text-slate-400">{{ __('Food Quality:') }}</span> <span class="font-extrabold text-amber-400 inline-flex items-center gap-0.5"><svg class="w-3.5 h-3.5 fill-amber-400" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg> <span x-text="feedback.rating_food_quality"></span></span></div>
+                                <div><span class="text-slate-400">{{ __('Service:') }}</span> <span class="font-extrabold text-amber-400 inline-flex items-center gap-0.5"><svg class="w-3.5 h-3.5 fill-amber-400" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg> <span x-text="feedback.rating_service"></span></span></div>
+                                <div><span class="text-slate-400">{{ __('Cleanliness:') }}</span> <span class="font-extrabold text-amber-400 inline-flex items-center gap-0.5"><svg class="w-3.5 h-3.5 fill-amber-400" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg> <span x-text="feedback.rating_cleanliness"></span></span></div>
+                                <div><span class="text-slate-400">{{ __('Atmosphere:') }}</span> <span class="font-extrabold text-amber-400 inline-flex items-center gap-0.5"><svg class="w-3.5 h-3.5 fill-amber-400" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg> <span x-text="feedback.rating_atmosphere"></span></span></div>
                             </div>
                         </div>
                     </template>
