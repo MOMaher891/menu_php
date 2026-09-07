@@ -49,6 +49,48 @@ class OrderController extends Controller
             $query->whereDate('created_at', $request->date);
         }
 
+        // Check for Export Request
+        if ($request->has('export')) {
+            $exportType = strtolower($request->input('export'));
+            $allOrders = (clone $query)->get();
+            $title = __('Orders History Report');
+            $headings = [__('Order #'), __('Type'), __('Customer'), __('Status'), __('Items Count'), __('Subtotal'), __('Tax'), __('Discount'), __('Total Amount'), __('Date')];
+
+            $rows = $allOrders->map(fn($o) => [
+                '#' . ($o->order_number ?? $o->id),
+                __($o->type),
+                $o->customer->name ?? __('Walk-in Customer'),
+                __($o->status),
+                $o->items->count(),
+                number_format($o->total_amount - $o->tax_amount + $o->discount_amount, 2) . ' EGP',
+                number_format($o->tax_amount, 2) . ' EGP',
+                number_format($o->discount_amount, 2) . ' EGP',
+                number_format($o->total_amount, 2) . ' EGP',
+                $o->created_at->format('Y-m-d H:i')
+            ]);
+
+            $filename = 'orders_report_' . date('Y-m-d');
+
+            if ($exportType === 'excel') {
+                return \App\Services\ExportService::excel($rows, $headings, $filename . '.xlsx', $title);
+            } elseif ($exportType === 'csv') {
+                return \App\Services\ExportService::csv($rows, $headings, $filename . '.csv');
+            } elseif ($exportType === 'pdf') {
+                return \App\Services\ExportService::pdf('reports.pdf_template', [
+                    'reportTitle' => $title,
+                    'filterInfo' => [
+                        __('Status Filter') => $request->filled('status') ? __($request->status) : __('All'),
+                        __('Type Filter') => $request->filled('type') ? __($request->type) : __('All'),
+                        __('Date Filter') => $request->filled('date') ? $request->date : __('All Time'),
+                        __('Orders Count') => $allOrders->count(),
+                        __('Total Revenue') => number_format($allOrders->where('status', 'completed')->sum('total_amount'), 2) . ' EGP',
+                    ],
+                    'headings' => $headings,
+                    'rows' => $rows
+                ], $filename . '.pdf');
+            }
+        }
+
         $orders = $query->paginate(20)->withQueryString();
         $settings = Setting::pluck('value', 'key')->all();
 

@@ -156,6 +156,143 @@ class ManagerReportController extends Controller
             ->limit(100)
             ->get();
 
+        // Check for Export Request
+        if ($request->has('export')) {
+            $exportType = strtolower($request->input('export'));
+            $tab = $request->input('tab', 'sales');
+
+            $filterText = match ($filter) {
+                'today' => __('Today'),
+                'this_month' => __('This Month'),
+                'this_year' => __('This Year'),
+                'custom' => __('Custom Range') . ' (' . $startDate->format('Y-m-d') . ' ~ ' . $endDate->format('Y-m-d') . ')',
+                default => __('This Month'),
+            };
+
+            $title = __('Financial Report') . ' - ' . ucfirst($tab);
+            $headings = [];
+            $rows = collect();
+
+            switch ($tab) {
+                case 'sales':
+                    $title = __('Sales Collections Breakdown');
+                    $headings = [__('Payment Method'), __('Transaction Count'), __('Total Collected')];
+                    $rows = $paymentBreakdown->map(fn($item) => [
+                        __($item->payment_method ?? 'Other'),
+                        $item->count,
+                        number_format($item->total, 2) . ' EGP'
+                    ]);
+                    break;
+
+                case 'refunds_voids':
+                    $title = __('Refunds & Cancellations Log');
+                    $headings = [__('ID'), __('Type'), __('Order #'), __('Reason'), __('Amount'), __('By / Customer'), __('Timestamp')];
+                    foreach ($refunds as $ref) {
+                        $rows->push([
+                            '#' . $ref->id,
+                            __('Refund'),
+                            '#' . ($ref->order->order_number ?? $ref->order_id),
+                            $ref->reason,
+                            number_format($ref->amount, 2) . ' EGP',
+                            $ref->order->customer->name ?? __('Walk-in Customer'),
+                            $ref->created_at->format('Y-m-d H:i')
+                        ]);
+                    }
+                    foreach ($cancellations as $can) {
+                        $rows->push([
+                            '#' . $can->id,
+                            __('Cancellation'),
+                            '#' . ($can->order->order_number ?? $can->order_id),
+                            $can->reason,
+                            number_format($can->order->total_amount ?? 0, 2) . ' EGP',
+                            $can->user->name ?? __('System'),
+                            $can->created_at->format('Y-m-d H:i')
+                        ]);
+                    }
+                    break;
+
+                case 'waste':
+                    $title = __('Waste & Spoilage Log');
+                    $headings = [__('Timestamp'), __('Raw Material'), __('Quantity Lost'), __('Loss Amount'), __('Reason'), __('Logged By')];
+                    $rows = $wastes->map(fn($w) => [
+                        $w->created_at->format('Y-m-d H:i'),
+                        $w->rawMaterial->name ?? 'N/A',
+                        number_format($w->quantity, 2) . ' ' . ($w->rawMaterial->unit ?? ''),
+                        number_format($w->loss_amount, 2) . ' EGP',
+                        $w->reason,
+                        $w->user->name ?? 'Admin'
+                    ]);
+                    break;
+
+                case 'suppliers':
+                    $title = __('Supplier Ledger & Aging');
+                    $headings = [__('Supplier Name'), __('Invoices Count'), __('Total Purchased'), __('Total Paid'), __('Debt Balance'), __('Overdue Debt')];
+                    $rows = collect($supplierLedgers)->map(fn($item) => [
+                        $item['supplier']->name,
+                        $item['total_invoices'],
+                        number_format($item['total_amount'], 2) . ' EGP',
+                        number_format($item['total_paid'], 2) . ' EGP',
+                        number_format($item['debt_balance'], 2) . ' EGP',
+                        number_format($item['overdue_debt'], 2) . ' EGP'
+                    ]);
+                    break;
+
+                case 'expenses':
+                    $title = __('Expenses Breakdown');
+                    $headings = [__('Expense Category'), __('Total Amount')];
+                    foreach ($expenseBreakdown as $catName => $amount) {
+                        $rows->push([$catName, number_format($amount, 2) . ' EGP']);
+                    }
+                    break;
+
+                case 'pl':
+                    $title = __('Profit & Loss Statement (P&L)');
+                    $headings = [__('Financial Line Item'), __('Amount')];
+                    $rows = collect([
+                        [__('Gross Sales Collections'), number_format($pl['gross_sales'], 2) . ' EGP'],
+                        [__('Total Refunds & Voids'), '-' . number_format($pl['total_refunds'], 2) . ' EGP'],
+                        [__('Net Revenue'), number_format($pl['net_revenue'], 2) . ' EGP'],
+                        [__('Cost of Goods Sold (COGS)'), '-' . number_format($pl['cogs'], 2) . ' EGP'],
+                        [__('Gross Profit'), number_format($pl['gross_profit'], 2) . ' EGP'],
+                        [__('Total Operational Expenses'), '-' . number_format($pl['total_expenses'], 2) . ' EGP'],
+                        [__('Waste & Spoilage Loss'), '-' . number_format($pl['waste_loss'], 2) . ' EGP'],
+                        [__('Net Profit / Loss'), number_format($pl['net_profit'], 2) . ' EGP'],
+                    ]);
+                    break;
+
+                case 'shifts':
+                    $title = __('Shifts Cash Variance Log');
+                    $headings = [__('Shift ID'), __('Cashier'), __('Opened At'), __('Closed At'), __('Ending Cash'), __('Cash Variance')];
+                    $rows = $shifts->map(fn($s) => [
+                        '#' . $s->id,
+                        $s->user->name ?? 'N/A',
+                        $s->opened_at ? $s->opened_at->format('Y-m-d H:i') : 'N/A',
+                        $s->closed_at ? $s->closed_at->format('Y-m-d H:i') : __('Active'),
+                        number_format($s->ending_cash, 2) . ' EGP',
+                        number_format($s->cash_difference, 2) . ' EGP'
+                    ]);
+                    break;
+            }
+
+            $filename = strtolower($tab) . '_report_' . date('Y-m-d');
+
+            if ($exportType === 'excel') {
+                return \App\Services\ExportService::excel($rows, $headings, $filename . '.xlsx', $title);
+            } elseif ($exportType === 'csv') {
+                return \App\Services\ExportService::csv($rows, $headings, $filename . '.csv');
+            } elseif ($exportType === 'pdf') {
+                return \App\Services\ExportService::pdf('reports.pdf_template', [
+                    'reportTitle' => $title,
+                    'filterInfo' => [
+                        __('Date Range') => $filterText,
+                        __('Generated By') => auth()->user()->name ?? 'Admin'
+                    ],
+                    'headings' => $headings,
+                    'rows' => $rows
+                ], $filename . '.pdf');
+            }
+        }
+
         return view('admin.reports.index', compact(
             'filter',
             'startDate',

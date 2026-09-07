@@ -12,6 +12,9 @@
                 {{ __('Search customer profiles, view lifecycle metrics, track detailed orders, and view feedback ledger.') }}
             </p>
         </div>
+
+        <!-- Export Dropdown -->
+        <x-export-dropdown route="/admin/crm" />
     </div>
 
     <!-- Search Section -->

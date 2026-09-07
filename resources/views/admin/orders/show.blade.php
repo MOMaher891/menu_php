@@ -40,13 +40,19 @@
         <!-- Status -->
         <div class="card-glass p-4 rounded-2xl border border-slate-800 space-y-1">
             <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{{ __('Status') }}</span>
-            <div class="text-sm font-extrabold capitalize">
+            <div class="text-sm font-extrabold">
                 @if($order->status === 'completed')
                     <span class="text-emerald-400">✅ {{ __('Completed') }}</span>
                 @elseif($order->status === 'cancelled')
                     <span class="text-rose-400">❌ {{ __('Cancelled') }}</span>
                 @elseif($order->status === 'refunded')
                     <span class="text-purple-400">↩️ {{ __('Refunded') }}</span>
+                @elseif($order->status === 'pending')
+                    <span class="text-amber-400">⏳ {{ __('Pending') }}</span>
+                @elseif($order->status === 'in_kitchen' || $order->status === 'preparing')
+                    <span class="text-blue-400">🍳 {{ __('In Kitchen') }}</span>
+                @elseif($order->status === 'ready')
+                    <span class="text-teal-400">🔔 {{ __('Ready') }}</span>
                 @else
                     <span class="text-amber-400">⏳ {{ __($order->status) }}</span>
                 @endif
@@ -56,7 +62,7 @@
         <!-- Order Type -->
         <div class="card-glass p-4 rounded-2xl border border-slate-800 space-y-1">
             <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{{ __('Order Type') }}</span>
-            <div class="text-sm font-extrabold text-slate-100 uppercase flex items-center gap-1.5">
+            <div class="text-sm font-extrabold text-slate-100 flex items-center gap-1.5">
                 @if($order->type === 'dine_in')
                     <span>🍽️ {{ __('Dine-in') }}</span>
                     @if($order->table_number) <span class="text-amber-400 font-mono">({{ __('Table') }} {{ $order->table_number }})</span> @endif
