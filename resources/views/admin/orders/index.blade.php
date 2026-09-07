@@ -14,6 +14,7 @@
             </p>
         </div>
         <div class="flex items-center gap-3">
+            <x-export-dropdown route="/admin/orders" />
             <a href="{{ route('admin.pos.index') }}" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 transition-all flex items-center gap-2">
                 <span>⚡</span> <span>{{ __('New POS Order') }}</span>
             </a>
@@ -165,19 +166,31 @@
                             <!-- Status -->
                             <td class="py-3.5 px-4 text-center whitespace-nowrap">
                                 @if($order->status === 'completed')
-                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
                                         {{ __('Completed') }}
                                     </span>
                                 @elseif($order->status === 'cancelled')
-                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-rose-500/20 text-rose-400 border border-rose-500/30">
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">
                                         {{ __('Cancelled') }}
                                     </span>
                                 @elseif($order->status === 'refunded')
-                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-purple-500/20 text-purple-400 border border-purple-500/30">
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-purple-500/20 text-purple-400 border border-purple-500/30">
                                         {{ __('Refunded') }}
                                     </span>
+                                @elseif($order->status === 'pending')
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                                        {{ __('Pending') }}
+                                    </span>
+                                @elseif($order->status === 'in_kitchen' || $order->status === 'preparing')
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30">
+                                        {{ __('In Kitchen') }}
+                                    </span>
+                                @elseif($order->status === 'ready')
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-teal-500/20 text-teal-400 border border-teal-500/30">
+                                        {{ __('Ready') }}
+                                    </span>
                                 @else
-                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">
                                         {{ __($order->status) }}
                                     </span>
                                 @endif

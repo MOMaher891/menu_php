@@ -17,33 +17,63 @@
             </p>
         </div>
 
-        <!-- Date Range Filter Form -->
-        <form method="GET" action="{{ route('admin.reports.index') }}" class="flex flex-wrap items-end gap-2 bg-slate-900/60 p-3 rounded-xl border border-slate-800">
-            <div>
-                <label class="block text-[10px] font-bold text-slate-400 mb-1 uppercase">{{ __('Date Range') }}</label>
-                <select name="date_filter" x-model="dateFilter" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500">
-                    <option value="today">{{ __('Today') }}</option>
-                    <option value="this_month">{{ __('This Month') }}</option>
-                    <option value="this_year">{{ __('This Year') }}</option>
-                    <option value="custom">{{ __('Custom Range') }}</option>
-                </select>
-            </div>
-
-            <div x-show="dateFilter === 'custom'" class="flex items-center gap-2" style="display: none;">
+        <!-- Date Range Filter Form & Export Toolbar -->
+        <div class="flex flex-wrap items-center gap-3">
+            <form method="GET" action="{{ route('admin.reports.index') }}" class="flex flex-wrap items-end gap-2 bg-slate-900/60 p-3 rounded-xl border border-slate-800">
                 <div>
-                    <label class="block text-[10px] font-bold text-slate-400 mb-1 uppercase">{{ __('From') }}</label>
-                    <input type="date" name="start_date" value="{{ request('start_date') }}" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500">
+                    <label class="block text-[10px] font-bold text-slate-400 mb-1 uppercase">{{ __('Date Range') }}</label>
+                    <select name="date_filter" x-model="dateFilter" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500">
+                        <option value="today">{{ __('Today') }}</option>
+                        <option value="this_month">{{ __('This Month') }}</option>
+                        <option value="this_year">{{ __('This Year') }}</option>
+                        <option value="custom">{{ __('Custom Range') }}</option>
+                    </select>
                 </div>
-                <div>
-                    <label class="block text-[10px] font-bold text-slate-400 mb-1 uppercase">{{ __('To') }}</label>
-                    <input type="date" name="end_date" value="{{ request('end_date') }}" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500">
+
+                <div x-show="dateFilter === 'custom'" class="flex items-center gap-2" style="display: none;">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 mb-1 uppercase">{{ __('From') }}</label>
+                        <input type="date" name="start_date" value="{{ request('start_date') }}" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 mb-1 uppercase">{{ __('To') }}</label>
+                        <input type="date" name="end_date" value="{{ request('end_date') }}" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500">
+                    </div>
+                </div>
+
+                <button type="submit" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow transition-all">
+                    🔍 {{ __('Apply Filter') }}
+                </button>
+            </form>
+
+            <!-- Export Dropdown -->
+            <div x-data="{ open: false }" class="relative inline-block text-start print:hidden">
+                <button @click="open = !open" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold text-xs border border-amber-500/30 transition-all flex items-center gap-2 shadow-lg">
+                    📥 <span>{{ __('Export') }}</span>
+                    <svg class="w-4 h-4 transition-transform duration-200" :class="{ 'rotate-180': open }" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </button>
+
+                <div x-show="open" @click.outside="open = false" x-transition class="absolute right-0 rtl:left-0 rtl:right-auto mt-2 w-48 rounded-xl bg-slate-900 border border-slate-700 shadow-2xl z-50 py-2 divide-y divide-slate-800" style="display: none;">
+                    <div class="px-3 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">{{ __('Export Options') }}</div>
+                    <div class="py-1">
+                        <button type="button" @click="exportData('excel'); open = false" class="w-full text-start flex items-center gap-2 px-4 py-2 text-xs font-semibold text-emerald-400 hover:bg-emerald-500/10 transition-colors">
+                            📊 <span>{{ __('Excel (.xlsx)') }}</span>
+                        </button>
+                        <button type="button" @click="exportData('pdf'); open = false" class="w-full text-start flex items-center gap-2 px-4 py-2 text-xs font-semibold text-rose-400 hover:bg-rose-500/10 transition-colors">
+                            📄 <span>{{ __('PDF Document') }}</span>
+                        </button>
+                        <button type="button" @click="exportData('csv'); open = false" class="w-full text-start flex items-center gap-2 px-4 py-2 text-xs font-semibold text-blue-400 hover:bg-blue-500/10 transition-colors">
+                            📝 <span>{{ __('CSV File') }}</span>
+                        </button>
+                    </div>
+                    <div class="pt-1">
+                        <button type="button" @click="open = false; window.print()" class="w-full text-start flex items-center gap-2 px-4 py-2 text-xs font-semibold text-amber-400 hover:bg-amber-500/10 transition-colors">
+                            🖨️ <span>{{ __('Print Table') }}</span>
+                        </button>
+                    </div>
                 </div>
             </div>
-
-            <button type="submit" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow transition-all">
-                🔍 {{ __('Apply Filter') }}
-            </button>
-        </form>
+        </div>
     </div>
 
     <!-- Feedback Alerts -->
@@ -813,6 +843,17 @@ function reportsApp() {
                 }
             } catch (err) {
                 alert('{{ __('Connection error while fetching statement') }}');
+            }
+        },
+
+        exportData(format) {
+            let url = new URL(window.location.href);
+            url.searchParams.set('export', format);
+            url.searchParams.set('tab', this.activeTab);
+            if (format === 'pdf') {
+                window.open(url.toString(), '_blank');
+            } else {
+                window.location.href = url.toString();
             }
         }
     }

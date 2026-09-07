@@ -1077,5 +1077,12 @@
     "Please log in to access staff panel": "Please log in to access staff panel",
     "Sign In": "Sign In",
     "Back to QR Menu": "Back to QR Menu",
-    "The provided credentials do not match our records.": "The provided credentials do not match our records."
+    "The provided credentials do not match our records.": "The provided credentials do not match our records.",
+    "Export": "Export",
+    "Export Options": "Export Options",
+    "Excel (.xlsx)": "Excel (.xlsx)",
+    "PDF Document": "PDF Document",
+    "CSV File": "CSV File",
+    "Print Table": "Print Table",
+    "Export / تصدير": "Export"
 }

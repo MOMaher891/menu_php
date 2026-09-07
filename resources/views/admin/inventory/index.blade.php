@@ -12,7 +12,35 @@
                 {{ __('Manage ingredient stock levels, BOM recipes, waste tracking, and low-stock alerts.') }}
             </p>
         </div>
-        <div class="flex flex-wrap gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+            <!-- Export Dropdown -->
+            <div x-data="{ open: false }" class="relative inline-block text-start print:hidden">
+                <button @click="open = !open" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold text-xs border border-amber-500/30 transition-all flex items-center gap-2 shadow-lg">
+                    📥 <span>{{ __('Export') }}</span>
+                    <svg class="w-4 h-4 transition-transform duration-200" :class="{ 'rotate-180': open }" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </button>
+
+                <div x-show="open" @click.outside="open = false" x-transition class="absolute right-0 rtl:left-0 rtl:right-auto mt-2 w-48 rounded-xl bg-slate-900 border border-slate-700 shadow-2xl z-50 py-2 divide-y divide-slate-800" style="display: none;">
+                    <div class="px-3 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">{{ __('Export Options') }}</div>
+                    <div class="py-1">
+                        <a :href="'/admin/inventory?export=excel&tab=' + activeTab" class="w-full text-start flex items-center gap-2 px-4 py-2 text-xs font-semibold text-emerald-400 hover:bg-emerald-500/10 transition-colors">
+                            📊 <span>{{ __('Excel (.xlsx)') }}</span>
+                        </a>
+                        <a :href="'/admin/inventory?export=pdf&tab=' + activeTab" target="_blank" class="w-full text-start flex items-center gap-2 px-4 py-2 text-xs font-semibold text-rose-400 hover:bg-rose-500/10 transition-colors">
+                            📄 <span>{{ __('PDF Document') }}</span>
+                        </a>
+                        <a :href="'/admin/inventory?export=csv&tab=' + activeTab" class="w-full text-start flex items-center gap-2 px-4 py-2 text-xs font-semibold text-blue-400 hover:bg-blue-500/10 transition-colors">
+                            📝 <span>{{ __('CSV File') }}</span>
+                        </a>
+                    </div>
+                    <div class="pt-1">
+                        <button type="button" @click="open = false; window.print()" class="w-full text-start flex items-center gap-2 px-4 py-2 text-xs font-semibold text-amber-400 hover:bg-amber-500/10 transition-colors">
+                            🖨️ <span>{{ __('Print Table') }}</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
             <button @click="editMaterial = null; rawModal = true" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 transition-all flex items-center gap-2">
                 ➕ {{ __('Add Raw Material') }}
             </button>
