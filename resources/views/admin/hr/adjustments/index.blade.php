@@ -249,7 +249,7 @@
                         <select name="employee_id" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 focus:border-amber-500 focus:outline-none">
                             <option value="">-- {{ __('Choose staff member') }} --</option>
                             @foreach($employees as $e)
-                                <option value="{{ $e->id }}">{{ $e->name }} ({{ $salaryTypes[$e->salary_type] }})</option>
+                                <option value="{{ $e->id }}">{{ $e->name }} ({{ $salaryTypes[$e->salary_type] ?? $e->salary_type }})</option>
                             @endforeach
                         </select>
                     </div>
@@ -302,7 +302,7 @@
                         <select name="employee_id" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 focus:border-amber-500 focus:outline-none">
                             <option value="">-- {{ __('Choose staff member') }} --</option>
                             @foreach($employees as $e)
-                                <option value="{{ $e->id }}">{{ $e->name }} ({{ $salaryTypes[$e->salary_type] }})</option>
+                                <option value="{{ $e->id }}">{{ $e->name }} ({{ $salaryTypes[$e->salary_type] ?? $e->salary_type }})</option>
                             @endforeach
                         </select>
                     </div>

@@ -33,7 +33,13 @@ class AdjustmentController extends Controller
             'hours' => __('Hours'),
         ];
 
-        return view('admin.hr.adjustments.index', compact('advances', 'adjustments', 'employees', 'advanceStatuses', 'adjustmentTypes', 'calculationTypes'));
+        $salaryTypes = [
+            'monthly' => __('Monthly'),
+            'shift' => __('Shift-based'),
+            'hourly' => __('Hourly'),
+        ];
+
+        return view('admin.hr.adjustments.index', compact('advances', 'adjustments', 'employees', 'advanceStatuses', 'adjustmentTypes', 'calculationTypes', 'salaryTypes'));
     }
 
     public function storeAdvance(Request $request)
