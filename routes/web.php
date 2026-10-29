@@ -100,6 +100,9 @@ Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function ()
     // 👨‍🍳 Kitchen Display System (KDS) Routes
     Route::get('kitchen', [KitchenController::class, 'index'])->name('kitchen.index')->middleware('check_permission:kitchen.view');
     Route::post('kitchen/orders/{order}/status', [KitchenController::class, 'updateStatus'])->name('kitchen.status')->middleware('check_permission:kitchen.update_status');
+    Route::put('kitchen/orders/{order}', [KitchenController::class, 'updateOrder'])->name('kitchen.orders.update')->middleware('check_permission:kitchen.update_status');
+    Route::delete('kitchen/orders/{order}', [KitchenController::class, 'destroy'])->name('kitchen.orders.destroy')->middleware('check_permission:kitchen.update_status');
+    Route::get('kitchen/orders/{order}/receipt-data', [KitchenController::class, 'receiptData'])->name('kitchen.orders.receipt_data')->middleware('check_permission:kitchen.view');
 
     // 💵 Shifts & Expenses Routes
     Route::get('shifts', [ShiftExpenseController::class, 'index'])->name('shifts.index')->middleware('check_permission:shifts.view_reports');

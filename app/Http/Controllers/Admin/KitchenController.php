@@ -3,8 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Item;
 use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Table;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class KitchenController extends Controller
 {
@@ -18,14 +22,34 @@ class KitchenController extends Controller
             ->orderBy('created_at', 'asc')
             ->get();
 
+        $availableItems = Item::available()
+            ->select('id', 'name', 'price', 'options', 'category_id')
+            ->get()
+            ->map(function ($it) {
+                return [
+                    'id' => $it->id,
+                    'name' => $it->translated_name,
+                    'price' => (float) $it->final_price,
+                    'options' => $it->options,
+                ];
+            });
+
+        $tables = Table::with('floor')
+            ->orderBy('table_number', 'asc')
+            ->get();
+
+        $settings = \App\Models\Setting::pluck('value', 'key')->all();
+
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'orders' => $activeOrders
+                'orders' => $activeOrders,
+                'available_items' => $availableItems,
+                'tables' => $tables,
             ]);
         }
 
-        return view('admin.kitchen.index', compact('activeOrders'));
+        return view('admin.kitchen.index', compact('activeOrders', 'availableItems', 'tables', 'settings'));
     }
 
     /**
@@ -41,9 +65,9 @@ class KitchenController extends Controller
             'status' => $validated['status']
         ]);
 
-        // If order completed and table assigned, set table status back to available
-        if ($validated['status'] === 'completed' && $order->type === 'dine_in' && $order->table_number) {
-            \App\Models\Table::where('table_number', $order->table_number)->update(['status' => 'available']);
+        // If order completed or cancelled and table assigned, set table status back to available
+        if (in_array($validated['status'], ['completed', 'cancelled']) && $order->type === 'dine_in' && $order->table_number) {
+            Table::where('table_number', $order->table_number)->update(['status' => 'available']);
         }
 
         if ($request->wantsJson()) {
@@ -55,5 +79,169 @@ class KitchenController extends Controller
         }
 
         return redirect()->back()->with('success', __('Order status updated!'));
+    }
+
+    /**
+     * Update order details and items from kitchen display.
+     */
+    public function updateOrder(Request $request, Order $order)
+    {
+        $validated = $request->validate([
+            'type' => 'required|in:dine_in,takeaway,delivery',
+            'table_number' => 'nullable|string',
+            'pickup_token' => 'nullable|string',
+            'special_instructions' => 'nullable|string',
+            'items' => 'required|array|min:1',
+            'items.*.id' => 'nullable',
+            'items.*.item_id' => 'required|exists:items,id',
+            'items.*.name' => 'required|string',
+            'items.*.price' => 'required|numeric|min:0',
+            'items.*.quantity' => 'required|integer|min:1',
+            'items.*.size' => 'nullable|string',
+            'items.*.modifiers' => 'nullable',
+        ]);
+
+        DB::transaction(function () use ($validated, $order) {
+            $oldType = $order->type;
+            $oldTableNumber = $order->table_number;
+            $newType = $validated['type'];
+            $newTableNumber = $validated['table_number'] ?? null;
+
+            // Handle table assignment changes
+            if ($oldType === 'dine_in' && $oldTableNumber && ($newType !== 'dine_in' || $newTableNumber !== $oldTableNumber)) {
+                Table::where('table_number', $oldTableNumber)->update(['status' => 'available']);
+            }
+
+            if ($newType === 'dine_in' && $newTableNumber && $newTableNumber !== $oldTableNumber) {
+                Table::where('table_number', $newTableNumber)->update(['status' => 'busy']);
+            }
+
+            // Sync items
+            $existingItemIds = [];
+            $subtotal = 0;
+
+            foreach ($validated['items'] as $itemData) {
+                $itemSubtotal = (float) $itemData['price'] * (int) $itemData['quantity'];
+                $subtotal += $itemSubtotal;
+
+                $modifiers = $itemData['modifiers'] ?? [];
+                if (is_string($modifiers)) {
+                    $decoded = json_decode($modifiers, true);
+                    $modifiers = $decoded !== null ? $decoded : [$modifiers];
+                }
+
+                if (!empty($itemData['id'])) {
+                    $orderItem = OrderItem::where('id', $itemData['id'])
+                        ->where('order_id', $order->id)
+                        ->first();
+                    if ($orderItem) {
+                        $orderItem->update([
+                            'quantity' => (int) $itemData['quantity'],
+                            'price' => (float) $itemData['price'],
+                            'size' => $itemData['size'] ?? null,
+                            'modifiers' => $modifiers,
+                        ]);
+                        $existingItemIds[] = $orderItem->id;
+                        continue;
+                    }
+                }
+
+                // If new item added
+                $createdItem = OrderItem::create([
+                    'order_id' => $order->id,
+                    'item_id' => $itemData['item_id'],
+                    'name' => $itemData['name'],
+                    'price' => (float) $itemData['price'],
+                    'quantity' => (int) $itemData['quantity'],
+                    'size' => $itemData['size'] ?? null,
+                    'modifiers' => $modifiers,
+                ]);
+                $existingItemIds[] = $createdItem->id;
+            }
+
+            // Remove any items not in the submitted list
+            OrderItem::where('order_id', $order->id)
+                ->whereNotIn('id', $existingItemIds)
+                ->delete();
+
+            // Recalculate totals
+            $discount = (float) ($order->discount_amount ?? 0);
+            $deliveryFee = ($newType === 'delivery') ? (float) ($order->delivery_fee ?? 0) : 0;
+
+            // Recompute tax if there was tax
+            $taxRate = 0;
+            $oldSubtotal = (float) $order->total_amount - (float) $order->tax_amount + $discount - (float) $order->delivery_fee;
+            if ($oldSubtotal > 0 && (float) $order->tax_amount > 0) {
+                $taxRate = (float) $order->tax_amount / $oldSubtotal;
+            }
+            $tax = round($subtotal * $taxRate, 2);
+            $totalAmount = max(0, $subtotal - $discount + $tax + $deliveryFee);
+
+            $order->update([
+                'type' => $newType,
+                'table_number' => ($newType === 'dine_in') ? $newTableNumber : null,
+                'pickup_token' => ($newType === 'takeaway') ? ($validated['pickup_token'] ?? $order->pickup_token) : null,
+                'special_instructions' => $validated['special_instructions'] ?? null,
+                'total_amount' => $totalAmount,
+                'tax_amount' => $tax,
+                'delivery_fee' => $deliveryFee,
+            ]);
+        });
+
+        $order->load(['items.item', 'customer']);
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => __('Order #') . $order->id . __(' updated successfully.'),
+                'order' => $order
+            ]);
+        }
+
+        return redirect()->back()->with('success', __('Order updated successfully.'));
+    }
+
+    /**
+     * Delete or cancel order from kitchen display.
+     */
+    public function destroy(Request $request, Order $order)
+    {
+        $permanent = $request->boolean('permanent', false);
+
+        DB::transaction(function () use ($order, $permanent) {
+            // Free table if dine-in
+            if ($order->type === 'dine_in' && $order->table_number) {
+                Table::where('table_number', $order->table_number)->update(['status' => 'available']);
+            }
+
+            if ($permanent) {
+                $order->items()->delete();
+                $order->payments()->delete();
+                $order->feedbacks()->delete();
+                $order->delete();
+            } else {
+                $order->update([
+                    'status' => 'cancelled',
+                    'cancelled_at' => now(),
+                ]);
+            }
+        });
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => $permanent ? __('Order deleted successfully.') : __('Order cancelled successfully.')
+            ]);
+        }
+
+        return redirect()->back()->with('success', __('Order cancelled/deleted successfully.'));
+    }
+
+    /**
+     * Get receipt data for kitchen printing.
+     */
+    public function receiptData(Order $order)
+    {
+        return (new OrderController)->receiptData($order);
     }
 }
