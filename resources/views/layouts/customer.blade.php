@@ -65,6 +65,26 @@
             border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
+        /* Sleek Modern Scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.25);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.45);
+        }
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
+        }
+
         /* Scrollbar utils */
         .scrollbar-none::-webkit-scrollbar {
             display: none;
@@ -82,7 +102,13 @@
         <header class="sticky top-0 z-40 glass shadow-md px-4 py-3 flex items-center justify-between">
             <a href="{{ route('menu.index') }}" class="flex items-center gap-2 hover:opacity-90 transition-opacity">
                 @if(!empty($settings['site_logo']))
-                    <img src="{{ asset('storage/' . $settings['site_logo']) }}" class="w-10 h-10 rounded-full object-cover shadow border border-amber-500/20" alt="{{ __('Logo') }}">
+                    <img src="{{ asset('storage/' . $settings['site_logo']) }}" 
+                         onerror="this.style.display='none'; document.getElementById('logo-placeholder')?.classList.remove('hidden');" 
+                         class="w-10 h-10 rounded-full object-cover shadow border border-amber-500/20" 
+                         alt="{{ __('Logo') }}">
+                    <div id="logo-placeholder" class="hidden w-10 h-10 rounded-full bg-gradient-to-tr from-primary-500 to-amber-300 flex items-center justify-center font-bold text-[#0d1321]">
+                        {{ mb_substr($settings['site_name'] ?? 'QR', 0, 2) }}
+                    </div>
                 @else
                     <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-primary-500 to-amber-300 flex items-center justify-center font-bold text-[#0d1321]">
                         {{ mb_substr($settings['site_name'] ?? 'QR', 0, 2) }}

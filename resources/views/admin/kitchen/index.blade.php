@@ -1,6 +1,27 @@
 @extends('layouts.admin')
 
 @section('content')
+<style>
+    .custom-kds-scrollbar::-webkit-scrollbar {
+        width: 5px;
+    }
+    .custom-kds-scrollbar::-webkit-scrollbar-track {
+        background: rgba(15, 23, 42, 0.4);
+        border-radius: 9999px;
+        margin: 4px 0;
+    }
+    .custom-kds-scrollbar::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, 0.3);
+        border-radius: 9999px;
+    }
+    .custom-kds-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: rgba(245, 158, 11, 0.6);
+    }
+    .custom-kds-scrollbar {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(148, 163, 184, 0.3) rgba(15, 23, 42, 0.4);
+    }
+</style>
 <div x-data="kitchenApp()" x-init="startPolling()" class="space-y-6">
 
     <!-- Notification Toast -->
@@ -64,7 +85,7 @@
     </div>
 
     <!-- Active Orders Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4">
         
         <template x-if="filteredOrders.length === 0">
             <div class="col-span-full card-glass p-12 rounded-2xl text-center text-slate-400 border border-slate-800/80">
@@ -128,17 +149,17 @@
                 </div>
 
                 <!-- Staff Quick Action Toolbar: Print, Edit & Delete -->
-                <div class="px-4 py-2 bg-slate-950/60 border-b border-slate-800/80 flex items-center justify-between">
-                    <span class="text-[11px] text-slate-400 font-medium flex items-center gap-1">
+                <div class="px-3 py-1.5 bg-slate-950/60 border-b border-slate-800/80 flex items-center justify-between gap-1.5 min-w-0">
+                    <span class="text-[11px] text-slate-400 font-medium flex items-center gap-1 shrink-0">
                         <span>📦</span>
-                        <span x-text="order.items ? order.items.length : 0"></span>
+                        <span class="font-extrabold text-slate-200" x-text="order.items ? order.items.length : 0"></span>
                         <span>{{ __('items') }}</span>
                     </span>
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-1 shrink-0">
                         <button type="button"
                                 @click="printReceipt(order.id)"
                                 :disabled="printingOrderId === order.id"
-                                class="px-2.5 py-1 rounded-lg bg-blue-500/15 hover:bg-blue-500/25 text-blue-300 border border-blue-500/30 hover:border-blue-500/50 text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer active:scale-95 shadow-sm disabled:opacity-50"
+                                class="px-2 py-0.5 rounded-lg bg-blue-500/15 hover:bg-blue-500/25 text-blue-300 border border-blue-500/30 hover:border-blue-500/50 text-[10.5px] font-bold transition-all flex items-center gap-1 cursor-pointer active:scale-95 shadow-sm disabled:opacity-50 shrink-0"
                                 title="{{ __('Print Thermal Receipt') }}">
                             <span x-show="printingOrderId !== order.id">🖨️</span>
                             <span x-show="printingOrderId === order.id" class="animate-spin text-[10px]">⏳</span>
@@ -146,14 +167,14 @@
                         </button>
                         <button type="button"
                                 @click="openEditModal(order)"
-                                class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 hover:border-amber-500/50 text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer active:scale-95 shadow-sm"
+                                class="px-2 py-0.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 hover:border-amber-500/50 text-[10.5px] font-bold transition-all flex items-center gap-1 cursor-pointer active:scale-95 shadow-sm shrink-0"
                                 title="{{ __('Edit Order') }}">
                             <span>✏️</span>
                             <span>{{ __('Edit') }}</span>
                         </button>
                         <button type="button"
                                 @click="openDeleteModal(order)"
-                                class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 hover:border-rose-500/50 text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer active:scale-95 shadow-sm"
+                                class="px-2 py-0.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 hover:border-rose-500/50 text-[10.5px] font-bold transition-all flex items-center gap-1 cursor-pointer active:scale-95 shadow-sm shrink-0"
                                 title="{{ __('Delete or Cancel Order') }}">
                             <span>🗑️</span>
                             <span>{{ __('Delete') }}</span>
@@ -162,7 +183,7 @@
                 </div>
 
                 <!-- Items List -->
-                <div class="p-4 space-y-3 flex-grow overflow-y-auto max-h-72">
+                <div class="p-4 space-y-3 flex-grow overflow-y-auto max-h-72 custom-kds-scrollbar">
                     <template x-for="item in order.items" :key="item.id">
                         <div class="pb-2 border-b border-slate-800/60 last:border-0 last:pb-0">
                             <div class="flex items-start justify-between">

@@ -260,6 +260,37 @@
             border-color: #e2e8f0 !important;
         }
 
+        /* Sleek Modern Scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.25);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.45);
+        }
+
+        html.light ::-webkit-scrollbar-thumb {
+            background: rgba(100, 116, 139, 0.3);
+        }
+        html.light ::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 0.5);
+        }
+
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
+        }
+        html.light * {
+            scrollbar-color: rgba(100, 116, 139, 0.3) transparent;
+        }
+
         /* Scrollbar utils */
         .scrollbar-none::-webkit-scrollbar {
             display: none;
@@ -295,7 +326,7 @@
             <div class="flex items-center justify-between w-full" :class="sidebarExpanded ? 'flex-row' : 'flex-col gap-3'">
                 <a href="{{ route('admin.dashboard') }}" class="text-md font-extrabold bg-gradient-to-r from-amber-400 to-amber-200 bg-clip-text text-transparent flex items-center gap-2 hover:opacity-90 transition-opacity">
                     @if(!empty($settings['site_logo']))
-                        <img src="{{ asset('storage/' . $settings['site_logo']) }}" class="w-8 h-8 rounded-full object-cover shadow border border-amber-500/20" alt="{{ __('Logo') }}">
+                        <img src="{{ asset('storage/' . $settings['site_logo']) }}" onerror="this.style.display='none'" class="w-8 h-8 rounded-full object-cover shadow border border-amber-500/20" alt="{{ __('Logo') }}">
                     @else
                         🍔
                     @endif
@@ -892,65 +923,192 @@
                     </div>
                 </div>
 
-                <!-- Table Call Alerts Dropdown -->
-                <div x-data="adminTableCalls()" class="relative">
+                <!-- Real-time Notifications Hub Dropdown -->
+                <div x-data="adminNotificationsHub()" class="relative">
                     <button @click="open = !open" 
-                        class="relative p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700/80 border border-slate-700/60 text-slate-300 hover:text-amber-400 transition-all shadow-md active:scale-95 flex items-center justify-center"
-                        :class="activeCalls.length > 0 ? 'border-rose-500/40 text-rose-400 shadow-lg shadow-rose-500/10' : ''"
-                        title="{{ __('Active Service Requests') }}"
+                        class="relative p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700/80 border border-slate-700/60 text-slate-300 hover:text-amber-400 transition-all shadow-md active:scale-95 flex items-center justify-center cursor-pointer"
+                        :class="totalUnreadCount > 0 ? 'border-amber-500/50 text-amber-400 shadow-lg shadow-amber-500/20' : ''"
+                        :title="'{{ __('Notifications') }} (' + totalUnreadCount + ')'"
                     >
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" :class="activeCalls.length > 0 ? 'animate-bounce text-rose-400' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 transition-transform" :class="totalUnreadCount > 0 ? 'animate-bounce text-amber-400' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                         </svg>
-                        <span x-show="activeCalls.length > 0" 
+                        <span x-show="totalUnreadCount > 0" 
                             class="absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1.5 rounded-full bg-rose-500 text-white font-extrabold text-[10px] flex items-center justify-center border border-slate-900 shadow animate-pulse"
-                            x-text="activeCalls.length"
+                            x-text="totalUnreadCount > 99 ? '99+' : totalUnreadCount"
                             x-cloak
                         ></span>
                     </button>
 
                     <!-- Dropdown Panel -->
                     <div x-show="open" @click.outside="open = false" x-cloak 
-                        class="absolute ltr:right-0 rtl:left-0 mt-2 w-80 bg-slate-900/95 backdrop-blur-md border border-slate-800 rounded-2xl shadow-2xl overflow-hidden z-50 text-xs transition-all duration-300"
+                        class="absolute ltr:right-0 rtl:left-0 mt-2 w-80 sm:w-96 bg-slate-900/95 backdrop-blur-md border border-slate-800 rounded-2xl shadow-2xl overflow-hidden z-50 text-xs transition-all duration-300"
                         style="display: none;"
                     >
-                        <div class="px-4 py-3 bg-slate-850/50 border-b border-slate-800 flex items-center justify-between">
-                            <span class="font-bold text-slate-200">{{ __('Active Service Requests') }}</span>
-                            <span class="px-2 py-0.5 rounded-full bg-slate-800 text-[10px] text-slate-400 font-medium" x-text="activeCalls.length + ' ' + '{{ __('request(s)') }}'"></span>
+                        <!-- Header -->
+                        <div class="px-4 py-3 bg-slate-850/60 border-b border-slate-800 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="font-extrabold text-slate-100 flex items-center gap-1.5">
+                                    <span>🔔</span> <span>{{ __('Notifications Hub') }}</span>
+                                </span>
+                                <span x-show="totalUnreadCount > 0" class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[10px] font-extrabold" x-text="totalUnreadCount + ' {{ __('new') }}'"></span>
+                            </div>
+                            
+                            <div class="flex items-center gap-1.5">
+                                <!-- Sound Toggle Button -->
+                                <button type="button" 
+                                        @click="toggleSound()" 
+                                        class="p-1.5 rounded-lg border text-xs transition-all flex items-center justify-center cursor-pointer"
+                                        :class="soundEnabled ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 hover:bg-amber-500/30' : 'bg-slate-800 text-slate-400 border-slate-700'"
+                                        :title="soundEnabled ? '{{ __('Audio alerts enabled') }}' : '{{ __('Audio alerts disabled') }}'">
+                                    <span x-text="soundEnabled ? '🔔' : '🔕'"></span>
+                                </button>
+                                
+                                <!-- Mark All Read Button -->
+                                <button type="button" 
+                                        x-show="totalUnreadCount > 0"
+                                        @click="markAllAsRead()" 
+                                        class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-[10px] font-bold transition-all cursor-pointer">
+                                    {{ __('Mark all as read') }}
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Filter Tabs -->
+                        <div class="flex border-b border-slate-800 bg-slate-950/40 px-2 pt-1 gap-1">
+                            <button type="button" @click="activeTab = 'all'" 
+                                    class="px-3 py-1.5 text-[11px] font-bold rounded-t-lg transition-all border-b-2 flex items-center gap-1 cursor-pointer"
+                                    :class="activeTab === 'all' ? 'border-amber-400 text-amber-300 bg-slate-900/60' : 'border-transparent text-slate-400 hover:text-slate-200'">
+                                <span>{{ __('All') }}</span>
+                                <span class="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-800 text-slate-300" x-text="activeOrders.length + tableCalls.length"></span>
+                            </button>
+                            <button type="button" @click="activeTab = 'orders'" 
+                                    class="px-3 py-1.5 text-[11px] font-bold rounded-t-lg transition-all border-b-2 flex items-center gap-1 cursor-pointer"
+                                    :class="activeTab === 'orders' ? 'border-amber-400 text-amber-300 bg-slate-900/60' : 'border-transparent text-slate-400 hover:text-slate-200'">
+                                <span>🛒 {{ __('Orders') }}</span>
+                                <span x-show="unreadOrdersCount > 0" class="text-[10px] px-1.5 py-0.2 rounded-full bg-rose-500 text-white font-extrabold" x-text="unreadOrdersCount"></span>
+                            </button>
+                            <button type="button" @click="activeTab = 'tables'" 
+                                    class="px-3 py-1.5 text-[11px] font-bold rounded-t-lg transition-all border-b-2 flex items-center gap-1 cursor-pointer"
+                                    :class="activeTab === 'tables' ? 'border-amber-400 text-amber-300 bg-slate-900/60' : 'border-transparent text-slate-400 hover:text-slate-200'">
+                                <span>🛎️ {{ __('Table Calls') }}</span>
+                                <span x-show="tableCalls.length > 0" class="text-[10px] px-1.5 py-0.2 rounded-full bg-rose-500 text-white font-extrabold" x-text="tableCalls.length"></span>
+                            </button>
                         </div>
                         
-                        <div class="max-h-72 overflow-y-auto divide-y divide-slate-850">
+                        <!-- Notifications Feed List -->
+                        <div class="max-h-80 overflow-y-auto divide-y divide-slate-800/80">
                             <!-- Empty State -->
-                            <template x-if="activeCalls.length === 0">
-                                <div class="p-6 text-center text-slate-500 space-y-1">
-                                    <span class="text-2xl">🎉</span>
-                                    <p class="font-medium">{{ __('No active service requests') }}</p>
-                                    <p class="text-[10px] text-slate-600">{{ __('Everything is running smoothly') }}</p>
+                            <template x-if="visibleCount === 0">
+                                <div class="p-8 text-center text-slate-500 space-y-1">
+                                    <span class="text-3xl block mb-2">🎉</span>
+                                    <p class="font-bold text-slate-300 text-xs">{{ __('No new notifications') }}</p>
+                                    <p class="text-[10px] text-slate-500">{{ __('Real-time alerts for customer & POS orders will appear here.') }}</p>
                                 </div>
                             </template>
                             
-                            <!-- List Items -->
-                            <template x-for="call in activeCalls" :key="call.id">
-                                <div class="p-3.5 flex items-center justify-between gap-3 hover:bg-slate-850/30 transition-colors">
-                                    <div class="flex items-start gap-2.5 min-w-0">
-                                        <span class="text-lg mt-0.5">🛎️</span>
-                                        <div class="min-w-0">
-                                            <p class="font-bold text-slate-100">
-                                                {{ __('Table') }} #<span x-text="call.table_number"></span>
-                                            </p>
-                                            <p class="text-[10px] text-slate-400 truncate">
-                                                <span x-text="call.floor ? call.floor.name : '{{ __('Main Floor') }}'"></span>
-                                            </p>
+                            <!-- Table Calls -->
+                            <template x-if="activeTab === 'all' || activeTab === 'tables'">
+                                <template x-for="call in tableCalls" :key="'call-' + call.id">
+                                    <div class="p-3 bg-rose-500/5 hover:bg-rose-500/10 flex items-center justify-between gap-2.5 transition-colors border-l-2 border-rose-500">
+                                        <div class="flex items-start gap-2.5 min-w-0">
+                                            <span class="text-xl shrink-0 mt-0.5 animate-pulse">🛎️</span>
+                                            <div class="min-w-0">
+                                                <div class="flex items-center gap-1.5">
+                                                    <span class="font-extrabold text-slate-100">{{ __('Table') }} #<span x-text="call.table_number"></span></span>
+                                                    <span class="px-1.5 py-0.2 rounded bg-rose-500/20 text-rose-300 text-[9px] font-bold">{{ __('Service Call') }}</span>
+                                                </div>
+                                                <p class="text-[10px] text-slate-400 mt-0.5 truncate">
+                                                    <span x-text="call.floor_name"></span>
+                                                    <span x-show="call.time_ago" class="opacity-75"> • <span x-text="call.time_ago"></span></span>
+                                                </p>
+                                            </div>
                                         </div>
+                                        <button @click="dismissTableCall(call.id)" 
+                                            class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-300 hover:text-slate-950 font-bold text-[10px] transition-all border border-emerald-500/30 flex items-center gap-1 shrink-0 active:scale-95 cursor-pointer">
+                                            <span>✓</span>
+                                            <span>{{ __('Done') }}</span>
+                                        </button>
                                     </div>
-                                    <button @click="dismissCall(call.id)" 
-                                        class="px-2.5 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500 text-emerald-400 hover:text-slate-950 font-bold transition-all border border-emerald-500/20 flex items-center gap-1 shrink-0 active:scale-95"
-                                    >
-                                        <span>✓</span>
-                                        <span>{{ __('Done') }}</span>
-                                    </button>
-                                </div>
+                                </template>
                             </template>
+
+                            <!-- Orders Feed -->
+                            <template x-if="activeTab === 'all' || activeTab === 'orders'">
+                                <template x-for="order in activeOrders" :key="'order-' + order.id">
+                                    <div class="p-3 hover:bg-slate-800/40 transition-colors flex items-start justify-between gap-2.5"
+                                         :class="{
+                                            'bg-amber-500/5 border-l-2 border-amber-500': isOrderUnread(order.id),
+                                            'opacity-75': !isOrderUnread(order.id)
+                                         }">
+                                        
+                                        <div class="min-w-0 flex-grow space-y-1">
+                                            <div class="flex items-center gap-1.5 flex-wrap">
+                                                <span class="font-mono font-extrabold text-amber-400 text-xs" x-text="order.order_number"></span>
+                                                
+                                                <!-- Source Badge (Customer or POS) -->
+                                                <template x-if="order.source === 'customer'">
+                                                    <span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                                                        📱 {{ __('Customer Order') }}
+                                                    </span>
+                                                </template>
+                                                <template x-if="order.source === 'pos'">
+                                                    <span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                                                        💻 {{ __('POS / Cashier') }}
+                                                    </span>
+                                                </template>
+
+                                                <!-- Type badge -->
+                                                <span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-slate-800 text-slate-300 border border-slate-700" x-text="order.type_label"></span>
+                                                
+                                                <!-- Unread Dot -->
+                                                <span x-show="isOrderUnread(order.id)" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                                            </div>
+
+                                            <!-- Context Detail (Table, Token, or Delivery) -->
+                                            <p class="text-[11px] font-semibold text-slate-200" x-text="order.context_detail"></p>
+
+                                            <!-- Financial & Items summary -->
+                                            <div class="text-[10px] text-slate-400 flex items-center gap-2">
+                                                <span class="font-bold text-emerald-400" x-text="order.total_amount + ' ' + order.currency"></span>
+                                                <span>•</span>
+                                                <span x-text="order.items_count + ' {{ __('items') }}'"></span>
+                                                <span>•</span>
+                                                <span class="text-slate-400" x-text="order.time_ago || order.created_time"></span>
+                                            </div>
+                                        </div>
+
+                                        <!-- Actions -->
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                            <a :href="'{{ route('admin.kitchen.index') }}'" 
+                                               @click="markOrderAsRead(order.id)"
+                                               class="px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 text-[10px] font-bold transition-all flex items-center gap-1 active:scale-95"
+                                               title="{{ __('View in Kitchen') }}">
+                                                <span>👨‍🍳</span>
+                                                <span class="hidden sm:inline">{{ __('Kitchen') }}</span>
+                                            </a>
+                                            <button type="button"
+                                                    @click="dismissOrder(order.id)"
+                                                    class="w-6 h-6 rounded-lg bg-slate-800/80 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-slate-700/60 flex items-center justify-center text-xs transition-colors cursor-pointer"
+                                                    title="{{ __('Dismiss') }}">
+                                                ✕
+                                            </button>
+                                        </div>
+
+                                    </div>
+                                </template>
+                            </template>
+                        </div>
+
+                        <!-- Footer -->
+                        <div class="px-4 py-2 bg-slate-950/80 border-t border-slate-800/80 flex items-center justify-between text-[10px] text-slate-400">
+                            <span class="flex items-center gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                                <span>{{ __('Live Updates Active (3.5s)') }}</span>
+                            </span>
+                            <button @click="testSound()" type="button" class="text-amber-400 hover:text-amber-300 font-semibold cursor-pointer">
+                                🎵 {{ __('Test sound') }}
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -1018,51 +1176,158 @@
             };
         }
 
-        function adminTableCalls() {
+        function adminNotificationsHub() {
             return {
                 open: false,
-                activeCalls: [],
-                lastCallIds: [],
+                activeTab: 'all',
+                orders: [],
+                tableCalls: [],
+                lastKnownOrderIds: [],
+                lastKnownCallIds: [],
+                readOrderIds: [],
+                dismissedOrderIds: [],
+                soundEnabled: localStorage.getItem('admin_sound_alerts') !== 'false',
                 pollInterval: null,
-                
-                init() {
-                    this.fetchActiveCalls();
-                    
-                    // Poll every 5 seconds
-                    this.pollInterval = setInterval(() => {
-                        this.fetchActiveCalls();
-                    }, 5000);
+                isInitialized: false,
+
+                get activeOrders() {
+                    return this.orders.filter(o => !this.dismissedOrderIds.includes(o.id));
                 },
-                
-                async fetchActiveCalls() {
+
+                get unreadOrdersCount() {
+                    return this.activeOrders.filter(o => !this.readOrderIds.includes(o.id)).length;
+                },
+
+                get totalUnreadCount() {
+                    return this.unreadOrdersCount + this.tableCalls.length;
+                },
+
+                get visibleCount() {
+                    if (this.activeTab === 'orders') return this.activeOrders.length;
+                    if (this.activeTab === 'tables') return this.tableCalls.length;
+                    return this.activeOrders.length + this.tableCalls.length;
+                },
+
+                init() {
                     try {
-                        let response = await fetch("{{ route('admin.tables.active_calls') }}", {
+                        let savedRead = localStorage.getItem('admin_read_orders');
+                        this.readOrderIds = savedRead ? JSON.parse(savedRead) : [];
+                    } catch (e) {
+                        this.readOrderIds = [];
+                    }
+
+                    try {
+                        let savedDismissed = localStorage.getItem('admin_dismissed_orders');
+                        this.dismissedOrderIds = savedDismissed ? JSON.parse(savedDismissed) : [];
+                    } catch (e) {
+                        this.dismissedOrderIds = [];
+                    }
+
+                    const unlockAudio = () => {
+                        try {
+                            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                            if (AudioCtx) {
+                                const ctx = new AudioCtx();
+                                ctx.resume();
+                            }
+                        } catch (e) {}
+                        window.removeEventListener('click', unlockAudio);
+                        window.removeEventListener('touchstart', unlockAudio);
+                    };
+                    window.addEventListener('click', unlockAudio, { once: true });
+                    window.addEventListener('touchstart', unlockAudio, { once: true });
+
+                    this.fetchFeed();
+
+                    this.pollInterval = setInterval(() => {
+                        this.fetchFeed();
+                    }, 3500);
+                },
+
+                toggleSound() {
+                    this.soundEnabled = !this.soundEnabled;
+                    localStorage.setItem('admin_sound_alerts', this.soundEnabled ? 'true' : 'false');
+                    if (this.soundEnabled) {
+                        this.playChimeSound();
+                    }
+                },
+
+                testSound() {
+                    this.playChimeSound(true);
+                },
+
+                isOrderUnread(orderId) {
+                    return !this.readOrderIds.includes(orderId);
+                },
+
+                markOrderAsRead(orderId) {
+                    if (!this.readOrderIds.includes(orderId)) {
+                        this.readOrderIds.push(orderId);
+                        if (this.readOrderIds.length > 200) {
+                            this.readOrderIds = this.readOrderIds.slice(-200);
+                        }
+                        localStorage.setItem('admin_read_orders', JSON.stringify(this.readOrderIds));
+                    }
+                },
+
+                dismissOrder(orderId) {
+                    if (!this.dismissedOrderIds.includes(orderId)) {
+                        this.dismissedOrderIds.push(orderId);
+                        if (this.dismissedOrderIds.length > 200) {
+                            this.dismissedOrderIds = this.dismissedOrderIds.slice(-200);
+                        }
+                        localStorage.setItem('admin_dismissed_orders', JSON.stringify(this.dismissedOrderIds));
+                    }
+                },
+
+                markAllAsRead() {
+                    let allIds = this.activeOrders.map(o => o.id);
+                    allIds.forEach(id => {
+                        if (!this.readOrderIds.includes(id)) {
+                            this.readOrderIds.push(id);
+                        }
+                    });
+                    localStorage.setItem('admin_read_orders', JSON.stringify(this.readOrderIds));
+                },
+
+                async fetchFeed() {
+                    try {
+                        let response = await fetch("{{ route('admin.notifications.feed') }}", {
                             headers: {
                                 'Accept': 'application/json'
                             }
                         });
+
                         if (response.ok) {
                             let data = await response.json();
                             if (data.success) {
-                                this.activeCalls = data.tables;
-                                
-                                // Check if there are any new calls to play sound
-                                const currentIds = this.activeCalls.map(c => c.id);
-                                const hasNew = currentIds.some(id => !this.lastCallIds.includes(id));
-                                
-                                if (hasNew) {
-                                    this.playNotificationSound();
+                                this.orders = data.orders || [];
+                                this.tableCalls = data.table_calls || [];
+
+                                const currentOrderIds = this.orders.map(o => o.id);
+                                const currentCallIds = this.tableCalls.map(c => c.id);
+
+                                if (this.isInitialized) {
+                                    const hasNewOrder = currentOrderIds.some(id => !this.lastKnownOrderIds.includes(id));
+                                    const hasNewCall = currentCallIds.some(id => !this.lastKnownCallIds.includes(id));
+
+                                    if (hasNewOrder || hasNewCall) {
+                                        this.playChimeSound();
+                                    }
+                                } else {
+                                    this.isInitialized = true;
                                 }
-                                
-                                this.lastCallIds = currentIds;
+
+                                this.lastKnownOrderIds = currentOrderIds;
+                                this.lastKnownCallIds = currentCallIds;
                             }
                         }
                     } catch (error) {
-                        console.error("Error fetching active table calls:", error);
+                        console.error("Error fetching notifications feed:", error);
                     }
                 },
-                
-                async dismissCall(tableId) {
+
+                async dismissTableCall(tableId) {
                     try {
                         let response = await fetch(`/admin/tables/${tableId}/dismiss-call`, {
                             method: 'POST',
@@ -1076,47 +1341,51 @@
                         if (response.ok) {
                             let data = await response.json();
                             if (data.success) {
-                                this.activeCalls = this.activeCalls.filter(c => c.id !== tableId);
-                                this.lastCallIds = this.activeCalls.map(c => c.id);
+                                this.tableCalls = this.tableCalls.filter(c => c.id !== tableId);
+                                this.lastKnownCallIds = this.tableCalls.map(c => c.id);
                             }
                         }
                     } catch (error) {
                         console.error("Error dismissing table call:", error);
                     }
                 },
-                
-                playNotificationSound() {
+
+                playChimeSound(force = false) {
+                    if (!this.soundEnabled && !force) return;
                     try {
-                        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                        const now = audioCtx.currentTime;
-                        
-                        // Note 1
-                        const osc1 = audioCtx.createOscillator();
-                        const gain1 = audioCtx.createGain();
-                        osc1.type = 'sine';
-                        osc1.frequency.setValueAtTime(587.33, now); // D5
-                        gain1.gain.setValueAtTime(0, now);
-                        gain1.gain.linearRampToValueAtTime(0.15, now + 0.05);
-                        gain1.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
-                        osc1.connect(gain1);
-                        gain1.connect(audioCtx.destination);
-                        osc1.start(now);
-                        osc1.stop(now + 0.4);
-                        
-                        // Note 2
-                        const osc2 = audioCtx.createOscillator();
-                        const gain2 = audioCtx.createGain();
-                        osc2.type = 'sine';
-                        osc2.frequency.setValueAtTime(880.00, now + 0.12); // A5
-                        gain2.gain.setValueAtTime(0, now + 0.12);
-                        gain2.gain.linearRampToValueAtTime(0.15, now + 0.17);
-                        gain2.gain.exponentialRampToValueAtTime(0.0001, now + 0.6);
-                        osc2.connect(gain2);
-                        gain2.connect(audioCtx.destination);
-                        osc2.start(now + 0.12);
-                        osc2.stop(now + 0.6);
+                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                        if (!AudioCtx) return;
+                        const ctx = new AudioCtx();
+                        if (ctx.state === 'suspended') {
+                            ctx.resume();
+                        }
+                        const now = ctx.currentTime;
+
+                        // Modern 3-tone ascending melodic chime (C6 -> E6 -> G6)
+                        const notes = [
+                            { freq: 1046.50, start: 0.00, dur: 0.18, gain: 0.25 },
+                            { freq: 1318.51, start: 0.12, dur: 0.22, gain: 0.30 },
+                            { freq: 1567.98, start: 0.26, dur: 0.55, gain: 0.35 }
+                        ];
+
+                        notes.forEach(n => {
+                            const osc = ctx.createOscillator();
+                            const gain = ctx.createGain();
+                            osc.type = 'sine';
+                            osc.frequency.setValueAtTime(n.freq, now + n.start);
+
+                            gain.gain.setValueAtTime(0.001, now + n.start);
+                            gain.gain.linearRampToValueAtTime(n.gain, now + n.start + 0.02);
+                            gain.gain.exponentialRampToValueAtTime(0.0001, now + n.start + n.dur);
+
+                            osc.connect(gain);
+                            gain.connect(ctx.destination);
+
+                            osc.start(now + n.start);
+                            osc.stop(now + n.start + n.dur);
+                        });
                     } catch (e) {
-                        console.error("Audio Context error:", e);
+                        console.warn("Audio chime error:", e);
                     }
                 }
             };

@@ -12,6 +12,12 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->validateCsrfTokens(except: [
+            'menu/order',
+            'menu/call-staff',
+            'order/*/feedback',
+            'customer/login-phone',
+            'customer/logout',
+            'pos/sync',
             'api/hr/punch-clock',
             'api/reviews/*',
         ]);

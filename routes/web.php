@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\KitchenController;
 use App\Http\Controllers\Admin\ShiftExpenseController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\ProfileController;
+use App\Http\Controllers\Admin\NotificationController;
 
 // Language Toggle Route
 Route::get('lang/{locale}', [LocalizationController::class, 'switchLang'])->name('lang.switch');
@@ -86,6 +87,9 @@ Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function ()
     Route::post('tables', [TableManagementController::class, 'storeTable'])->name('tables.store')->middleware('check_permission:tables.manage');
     Route::post('tables/{table}/status', [TableManagementController::class, 'updateTableStatus'])->name('tables.status')->middleware('check_permission:tables.manage');
     Route::delete('tables/{table}', [TableManagementController::class, 'destroyTable'])->name('tables.destroy')->middleware('check_permission:tables.manage');
+
+    // 🔔 Real-time Notifications Hub Feed
+    Route::get('notifications/feed', [NotificationController::class, 'feed'])->name('notifications.feed');
 
     // 💻 POS & Cashier Routes
     Route::get('pos', [POSController::class, 'index'])->name('pos.index')->middleware('check_permission:pos.view');
