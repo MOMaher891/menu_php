@@ -62,7 +62,7 @@ class OrderController extends Controller
                 $o->customer->name ?? __('Walk-in Customer'),
                 __($o->status),
                 $o->items->count(),
-                number_format($o->total_amount - $o->tax_amount + $o->discount_amount, 2) . ' EGP',
+                number_format((float)$o->total_amount - (float)$o->tax_amount + (float)$o->discount_amount - (float)$o->delivery_fee, 2) . ' EGP',
                 number_format($o->tax_amount, 2) . ' EGP',
                 number_format($o->discount_amount, 2) . ' EGP',
                 number_format($o->total_amount, 2) . ' EGP',

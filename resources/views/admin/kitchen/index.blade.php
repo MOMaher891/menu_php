@@ -141,8 +141,15 @@
                         </template>
 
                         <template x-if="order.type === 'delivery'">
-                            <div class="bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 px-3 py-1 rounded-xl text-xs font-bold">
-                                🛵 {{ __('Delivery') }}
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <div class="bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 px-3 py-1 rounded-xl text-xs font-bold">
+                                    🛵 {{ __('Delivery') }}
+                                </div>
+                                <template x-if="order.estimated_delivery_time">
+                                    <div class="bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-lg text-[11px] font-bold">
+                                        ⏱️ <span x-text="order.estimated_delivery_time"></span>
+                                    </div>
+                                </template>
                             </div>
                         </template>
                     </div>

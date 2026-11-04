@@ -86,6 +86,18 @@
 
             <div style="border-top: 1px dashed #000; margin: 4px 0;"></div>
 
+            <!-- Big Prominent Order Number -->
+            <div style="margin: 6px 0; padding: 6px 4px; border: 2px dashed #000; border-radius: 6px; text-align: center; background: #fafafa;">
+                <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #222;">
+                    {{ __('Order Number') }}
+                </div>
+                <div style="font-size: 26px; font-weight: 900; line-height: 1.15; margin-top: 2px; font-family: 'Cairo', monospace, sans-serif; letter-spacing: 1px;">
+                    {{ $order->pickup_token ? $order->pickup_token : ('#' . $order->id) }}
+                </div>
+            </div>
+
+            <div style="border-top: 1px dashed #000; margin: 4px 0;"></div>
+
             <!-- Metadata -->
             <div style="text-align: start; font-size: 10.5px; line-height: 1.4;">
                 <div style="display: flex; justify-content: space-between;">
@@ -126,6 +138,12 @@
                     <div style="display: flex; justify-content: space-between;">
                         <span>{{ __('Address:') }}</span>
                         <span>{{ $order->delivery_address }}</span>
+                    </div>
+                @endif
+                @if(!empty($order->estimated_delivery_time))
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>{{ __('Est. Delivery Time:') }}</span>
+                        <span style="font-weight: 700;">{{ $order->estimated_delivery_time }}</span>
                     </div>
                 @endif
             </div>
@@ -244,6 +262,14 @@
                 </div>
             </div>
 
+            @if(!empty($order->special_instructions))
+                <div style="border-top: 1px dashed #000; margin: 5px 0;"></div>
+                <div style="text-align: start; font-size: 10.5px; background: #f8f9fa; padding: 4px 6px; border: 1px dotted #888; border-radius: 4px; margin: 4px 0;">
+                    <span style="font-weight: 800;">📝 {{ __('Notes:') }}</span>
+                    <span style="margin-inline-start: 4px; font-weight: 600;">{{ $order->special_instructions }}</span>
+                </div>
+            @endif
+
             <!-- Footer -->
             <div style="border-top: 1px dashed #000; margin: 6px 0 4px 0;"></div>
             <div style="font-size: 11px; font-weight: 700; margin-top: 2px;">
@@ -274,6 +300,18 @@
                                 {{ __('Tel:') }} {{ $settings['phone'] ?? $settings['restaurant_phone'] }}
                             </div>
                         @endif
+                    </div>
+
+                    <div style="border-top: 1px dashed #000; margin: 4px 0;"></div>
+
+                    <!-- Big Prominent Order Number -->
+                    <div style="margin: 6px 0; padding: 6px 4px; border: 2px dashed #000; border-radius: 6px; text-align: center; background: #fafafa;">
+                        <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #222;">
+                            {{ __('Order Number') }}
+                        </div>
+                        <div style="font-size: 26px; font-weight: 900; line-height: 1.15; margin-top: 2px; font-family: 'Cairo', monospace, sans-serif; letter-spacing: 1px;" 
+                             x-text="receiptData.pickup_token ? receiptData.pickup_token : (receiptData.id ? '#' + receiptData.id : (receiptData.client_uuid ? '#' + receiptData.client_uuid.substring(0, 8) : 'N/A'))">
+                        </div>
                     </div>
 
                     <div style="border-top: 1px dashed #000; margin: 4px 0;"></div>
@@ -318,6 +356,12 @@
                             <div style="display: flex; justify-content: space-between;">
                                 <span>{{ __('Address:') }}</span>
                                 <span x-text="receiptData.delivery_address"></span>
+                            </div>
+                        </template>
+                        <template x-if="receiptData.estimated_delivery_time">
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>{{ __('Est. Delivery Time:') }}</span>
+                                <span style="font-weight: 700;" x-text="receiptData.estimated_delivery_time"></span>
                             </div>
                         </template>
                     </div>
@@ -397,6 +441,16 @@
                             <span style="font-weight: 700;">{{ __('PAID') }}</span>
                         </div>
                     </div>
+
+                    <template x-if="receiptData.notes || receiptData.special_instructions">
+                        <div>
+                            <div style="border-top: 1px dashed #000; margin: 5px 0;"></div>
+                            <div style="text-align: start; font-size: 10.5px; background: #f8f9fa; padding: 4px 6px; border: 1px dotted #888; border-radius: 4px; margin: 4px 0;">
+                                <span style="font-weight: 800;">📝 {{ __('Notes:') }}</span>
+                                <span style="margin-inline-start: 4px; font-weight: 600;" x-text="receiptData.notes || receiptData.special_instructions"></span>
+                            </div>
+                        </div>
+                    </template>
 
                     <!-- Footer -->
                     <div style="border-top: 1px dashed #000; margin: 6px 0 4px 0;"></div>

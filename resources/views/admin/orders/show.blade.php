@@ -213,6 +213,12 @@
                                 <span class="mt-0.5 block">{{ $order->delivery_address }}</span>
                             </div>
                         @endif
+                        @if($order->estimated_delivery_time)
+                            <div class="text-slate-300 mt-2 p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
+                                <span class="text-[10px] text-slate-500 font-bold block uppercase">{{ __('Estimated Delivery Time') }}</span>
+                                <span class="mt-0.5 block font-bold text-amber-400">⏱️ {{ $order->estimated_delivery_time }}</span>
+                            </div>
+                        @endif
                     </div>
                 @else
                     <div class="text-xs text-slate-500 italic">{{ __('Walk-in Guest / No customer profile linked') }}</div>
