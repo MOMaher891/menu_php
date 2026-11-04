@@ -1149,5 +1149,18 @@
     "Custom Table:": "Custom Table:",
     "Print Thermal Receipt": "Print Thermal Receipt",
     "Print Receipt (80mm)": "Print Receipt (80mm)",
-    "Printing receipt...": "Printing receipt..."
+    "Printing receipt...": "Printing receipt...",
+    "Delivery Fee (EGP)": "Delivery Fee (EGP)",
+    "Estimated Time": "Estimated Time",
+    "Quick Time:": "Quick Time:",
+    "Invoice Note": "Invoice Note",
+    "Discount (EGP)": "Discount (EGP)",
+    "Est. Delivery Time:": "Est. Delivery Time:",
+    "Order Number": "Order Number",
+    "Notes:": "Notes:",
+    "Order Notes / Invoice Note": "Order Notes / Invoice Note",
+    "Estimated Arrival / Delivery Time": "Estimated Arrival / Delivery Time",
+    "e.g. 45 mins": "e.g. 45 mins",
+    "Add note...": "Add note...",
+    "Street, building, apt...": "Street, building, apt..."
 }

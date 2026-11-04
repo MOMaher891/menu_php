@@ -122,7 +122,8 @@ class PosSyncController extends Controller
                 $order->discount_amount = $discount;
                 $order->tax_amount = $tax;
                 $order->delivery_fee = $deliveryFee;
-                $order->delivery_address = $orderData['delivery_address'] ?? null;
+                $order->delivery_address = ($orderType === 'delivery') ? ($orderData['delivery_address'] ?? null) : null;
+                $order->estimated_delivery_time = ($orderType === 'delivery') ? ($orderData['estimated_delivery_time'] ?? null) : null;
                 $order->floor_name = $floorName;
                 $order->table_number = $tableNumber;
                 $order->serving_captain = auth()->user()->name ?? 'Cashier (Sync)';

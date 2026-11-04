@@ -137,6 +137,9 @@
                                     <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 font-bold text-[11px]">
                                         🛵 {{ __('Delivery') }}
                                     </span>
+                                    @if($order->estimated_delivery_time)
+                                        <div class="text-[10px] text-amber-400 font-medium mt-0.5">⏱️ {{ $order->estimated_delivery_time }}</div>
+                                    @endif
                                 @else
                                     <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold text-[11px]">
                                         🥡 {{ __('Takeaway') }}

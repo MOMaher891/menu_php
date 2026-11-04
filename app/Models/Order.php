@@ -29,6 +29,7 @@ class Order extends Model
         'delivery_address',
         'assigned_driver',
         'delivery_time',
+        'estimated_delivery_time',
         'pickup_token',
         'pending_at',
         'in_kitchen_at',

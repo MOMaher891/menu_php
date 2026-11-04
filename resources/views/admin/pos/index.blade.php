@@ -231,16 +231,30 @@
             </template>
 
             <template x-if="orderType === 'delivery'">
-                <div class="mt-2">
-                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">{{ __('Delivery Address') }}</label>
-                    <input type="text" x-model="deliveryAddress" placeholder="{{ __('Delivery Address...') }}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 placeholder-slate-500">
+                <div class="mt-2 space-y-2 p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">📍 {{ __('Delivery Address') }}</label>
+                        <input type="text" x-model="deliveryAddress" placeholder="{{ __('Street, building, apt...') }}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-amber-400 mb-1">🛵 {{ __('Delivery Fee (EGP)') }}</label>
+                            <input type="number" step="0.5" min="0" x-model.number="deliveryFee" placeholder="0.00" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500 font-mono font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">⏱️ {{ __('Estimated Time') }}</label>
+                            <input type="text" x-model="estimatedDeliveryTime" placeholder="{{ __('e.g. 45 mins') }}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                        </div>
+                    </div>
+                    <!-- Quick Time Chips -->
+                    <div class="flex items-center gap-1.5 pt-0.5">
+                        <span class="text-[10px] text-slate-400">{{ __('Quick Time:') }}</span>
+                        <button type="button" @click="estimatedDeliveryTime = '30 دقيقة'" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-bold border border-slate-700 transition-colors cursor-pointer">30 د</button>
+                        <button type="button" @click="estimatedDeliveryTime = '45 دقيقة'" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-bold border border-slate-700 transition-colors cursor-pointer">45 د</button>
+                        <button type="button" @click="estimatedDeliveryTime = '60 دقيقة'" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-bold border border-slate-700 transition-colors cursor-pointer">60 د</button>
+                    </div>
                 </div>
             </template>
-        </div>
-
-        <!-- Special Instructions / Notes -->
-        <div>
-            <input type="text" x-model="orderNotes" placeholder="{{ __('Order notes / Captain instructions...') }}" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-500">
         </div>
 
         <!-- Cart Items List -->
@@ -288,13 +302,40 @@
         </div>
 
         <!-- Summary & Payment -->
-        <div class="space-y-3 pt-2 border-t border-slate-800">
+        <div class="space-y-2.5 pt-2 border-t border-slate-800">
+            <!-- Discount & Notes Inputs -->
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-[11px] font-semibold text-emerald-400 mb-1">🏷️ {{ __('Discount (EGP)') }}</label>
+                    <input type="number" step="0.5" min="0" x-model.number="discountAmount" placeholder="0.00" class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-xl px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 font-mono font-bold focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">📝 {{ __('Invoice Note') }}</label>
+                    <input type="text" x-model="orderNotes" placeholder="{{ __('Add note...') }}" class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-xl px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none">
+                </div>
+            </div>
+
+            <!-- Financial Breakdown -->
             <div class="space-y-1 text-xs">
                 <div class="flex justify-between text-slate-400"><span>{{ __('Subtotal:') }}</span> <span x-text="getSubtotal().toFixed(2) + ' {{ __('EGP') }}'"></span></div>
-                <div class="flex justify-between text-slate-400"><span>{{ __('Tax') }} (<span x-text="taxRate"></span>%):</span> <span x-text="getTax().toFixed(2) + ' {{ __('EGP') }}'"></span></div>
+                <template x-if="getTax() > 0">
+                    <div class="flex justify-between text-slate-400"><span>{{ __('Tax') }} (<span x-text="taxRate"></span>%):</span> <span x-text="getTax().toFixed(2) + ' {{ __('EGP') }}'"></span></div>
+                </template>
+                <template x-if="orderType === 'delivery' && getDeliveryFee() > 0">
+                    <div class="flex justify-between text-indigo-400 font-medium">
+                        <span>🛵 {{ __('Delivery Fee:') }}</span>
+                        <span x-text="'+' + getDeliveryFee().toFixed(2) + ' {{ __('EGP') }}'"></span>
+                    </div>
+                </template>
+                <template x-if="getDiscount() > 0">
+                    <div class="flex justify-between text-emerald-400 font-bold">
+                        <span>🏷️ {{ __('Discount:') }}</span>
+                        <span x-text="'-' + getDiscount().toFixed(2) + ' {{ __('EGP') }}'"></span>
+                    </div>
+                </template>
                 <div class="flex justify-between font-extrabold text-base text-slate-100 pt-1 border-t border-slate-800">
                     <span>{{ __('Total:') }}</span>
-                    <span class="text-amber-400" x-text="getTotal().toFixed(2) + ' {{ __('EGP') }}'"></span>
+                    <span class="text-amber-400 font-mono" x-text="getTotal().toFixed(2) + ' {{ __('EGP') }}'"></span>
                 </div>
             </div>
 
@@ -478,6 +519,9 @@ function posApp() {
         customerNameInput: '',
         customerFound: null,
         deliveryAddress: '',
+        deliveryFee: 0,
+        estimatedDeliveryTime: '',
+        discountAmount: 0,
         orderNotes: '',
         paymentMethod: 'Cash',
         submitting: false,
@@ -704,6 +748,14 @@ function posApp() {
             }
         },
 
+        getDeliveryFee() {
+            return (this.orderType === 'delivery') ? (parseFloat(this.deliveryFee) || 0) : 0;
+        },
+
+        getDiscount() {
+            return Math.max(0, parseFloat(this.discountAmount) || 0);
+        },
+
         getSubtotal() {
             return this.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
         },
@@ -713,7 +765,7 @@ function posApp() {
         },
 
         getTotal() {
-            return this.getSubtotal() + this.getTax();
+            return Math.max(0, this.getSubtotal() + this.getTax() + this.getDeliveryFee() - this.getDiscount());
         },
 
         generateUuid() {
@@ -752,6 +804,8 @@ function posApp() {
             const nowIso = new Date().toISOString();
             const subtotal = this.getSubtotal();
             const tax = this.getTax();
+            const deliveryFee = this.getDeliveryFee();
+            const discount = this.getDiscount();
             const total = this.getTotal();
 
             const orderPayload = {
@@ -762,12 +816,13 @@ function posApp() {
                 customer_phone: this.customerPhoneInput || null,
                 customer_name: this.customerNameInput || null,
                 table_id: this.selectedTableId || null,
-                delivery_address: this.deliveryAddress || null,
+                delivery_address: (this.orderType === 'delivery') ? (this.deliveryAddress || null) : null,
+                delivery_fee: deliveryFee,
+                estimated_delivery_time: (this.orderType === 'delivery') ? (this.estimatedDeliveryTime || null) : null,
+                discount_amount: discount,
                 special_instructions: this.orderNotes || null,
                 payment_method: this.paymentMethod,
                 tax_amount: tax,
-                discount_amount: 0,
-                delivery_fee: 0,
                 items: JSON.parse(JSON.stringify(this.cart)),
                 created_at: nowIso,
                 synced: false
@@ -781,13 +836,16 @@ function posApp() {
                 table_number: this.selectedTableId ? '{{ __('Table') }} ' + this.selectedTableId : null,
                 customer_name: this.customerNameInput || (this.customerFound ? this.customerFound.name : null),
                 customer_phone: this.customerPhoneInput || null,
-                delivery_address: this.deliveryAddress || null,
+                delivery_address: (this.orderType === 'delivery') ? (this.deliveryAddress || null) : null,
+                delivery_fee: deliveryFee,
+                estimated_delivery_time: (this.orderType === 'delivery') ? (this.estimatedDeliveryTime || null) : null,
                 items: JSON.parse(JSON.stringify(this.cart)),
                 subtotal: subtotal,
                 tax: tax,
-                discount: 0,
-                delivery_fee: 0,
+                discount: discount,
                 total: total,
+                notes: this.orderNotes || null,
+                special_instructions: this.orderNotes || null,
                 payment_method: (this.paymentMethod.toLowerCase() === 'cash' || this.paymentMethod === 'كاش') ? '{{ __('Cash') }}' : '{{ __('Visa/Mastercard') }}',
                 cashier_name: '{{ auth()->user()->name ?? "Cashier" }}',
                 isOffline: !this.isOnline
@@ -865,6 +923,9 @@ function posApp() {
             this.cart = [];
             this.selectedTableId = '';
             this.deliveryAddress = '';
+            this.deliveryFee = 0;
+            this.estimatedDeliveryTime = '';
+            this.discountAmount = 0;
             this.orderNotes = '';
             this.customerPhoneInput = '';
             this.customerNameInput = '';

@@ -1338,5 +1338,18 @@
     "Test sound": "تجربة الصوت",
     "Home Delivery": "توصيل للمنزل",
     "Pickup Token": "كود الاستلام",
-    "Service Call": "طلب خدمة ويتر"
+    "Service Call": "طلب خدمة ويتر",
+    "Delivery Fee (EGP)": "تكلفة التوصيل (ج.م)",
+    "Estimated Time": "الوقت المتوقع",
+    "Quick Time:": "وقت سريع:",
+    "Invoice Note": "ملاحظة الفاتورة",
+    "Discount (EGP)": "الخصم (ج.م)",
+    "Est. Delivery Time:": "الوقت المتوقع للوصول:",
+    "Order Number": "رقم الطلب",
+    "Notes:": "الملاحظات:",
+    "Order Notes / Invoice Note": "ملاحظات الفاتورة والطلب",
+    "Estimated Arrival / Delivery Time": "الوقت المتوقع للوصول",
+    "e.g. 45 mins": "مثال: 45 دقيقة",
+    "Add note...": "إضافة ملاحظة...",
+    "Street, building, apt...": "الشارع، العمارة، الشقة..."
 }
