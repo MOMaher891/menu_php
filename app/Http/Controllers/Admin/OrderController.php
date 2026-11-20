@@ -209,51 +209,95 @@ class OrderController extends Controller
      */
     public function updateDeliveryFee(Request $request, Order $order)
     {
-        $validated = $request->validate([
-            'delivery_fee' => 'required|numeric|min:0',
-            'delivery_address' => 'nullable|string',
-            'estimated_delivery_time' => 'nullable|string',
-        ]);
-
-        if (!empty($validated['estimated_delivery_time'])) {
-            $timeVal = trim($validated['estimated_delivery_time']);
-            if (is_numeric($timeVal)) {
-                $validated['estimated_delivery_time'] = $timeVal . ' ' . (app()->getLocale() === 'en' ? 'mins' : 'دقيقة');
-            }
-        }
-
-        \Illuminate\Support\Facades\DB::transaction(function () use ($validated, $order) {
-            $newDeliveryFee = (float) $validated['delivery_fee'];
-            $oldDeliveryFee = (float) $order->delivery_fee;
-            $diff = $newDeliveryFee - $oldDeliveryFee;
-            $newTotal = max(0, (float) $order->total_amount + $diff);
-
-            $order->update([
-                'type' => 'delivery',
-                'delivery_fee' => $newDeliveryFee,
-                'total_amount' => $newTotal,
-                'delivery_address' => array_key_exists('delivery_address', $validated) ? $validated['delivery_address'] : $order->delivery_address,
-                'estimated_delivery_time' => array_key_exists('estimated_delivery_time', $validated) ? $validated['estimated_delivery_time'] : $order->estimated_delivery_time,
-            ]);
-
-            $order->payments()->update(['amount' => $newTotal]);
-        });
-
-        // Broadcast real-time delivery fee update
         try {
-            event(new \App\Events\OrderUpdated($order, 'delivery_fee_updated'));
-        } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::error('Broadcasting failed: ' . $e->getMessage());
-        }
-
-        if ($request->wantsJson()) {
-            return response()->json([
-                'success' => true,
-                'message' => __('Delivery fee updated successfully.'),
-                'order' => $order
+            $validated = $request->validate([
+                'delivery_fee' => 'required|numeric|min:0',
+                'delivery_address' => 'nullable|string',
+                'estimated_delivery_time' => 'nullable|string',
             ]);
-        }
 
-        return redirect()->back()->with('success', __('Delivery fee updated successfully.'));
+            if (!empty($validated['estimated_delivery_time'])) {
+                $timeVal = trim($validated['estimated_delivery_time']);
+                if (is_numeric($timeVal)) {
+                    $validated['estimated_delivery_time'] = $timeVal . ' ' . (app()->getLocale() === 'en' ? 'mins' : 'دقيقة');
+                }
+            }
+
+            \Illuminate\Support\Facades\DB::transaction(function () use ($validated, $order) {
+                $newDeliveryFee = (float) $validated['delivery_fee'];
+                $oldDeliveryFee = (float) $order->delivery_fee;
+                $diff = $newDeliveryFee - $oldDeliveryFee;
+                $newTotal = max(0, (float) $order->total_amount + $diff);
+
+                $updateData = [
+                    'type' => 'delivery',
+                    'delivery_fee' => $newDeliveryFee,
+                    'total_amount' => $newTotal,
+                ];
+
+                if (array_key_exists('delivery_address', $validated)) {
+                    $updateData['delivery_address'] = $validated['delivery_address'];
+                }
+
+                if (\Illuminate\Support\Facades\Schema::hasColumn('orders', 'estimated_delivery_time')) {
+                    if (array_key_exists('estimated_delivery_time', $validated)) {
+                        $updateData['estimated_delivery_time'] = $validated['estimated_delivery_time'];
+                    }
+                }
+
+                $order->update($updateData);
+
+                if ($order->payments()->exists()) {
+                    $order->payments()->update(['amount' => $newTotal]);
+                } else {
+                    \App\Models\Payment::create([
+                        'order_id' => $order->id,
+                        'payment_method' => 'cash',
+                        'amount' => $newTotal,
+                        'status' => 'pending',
+                    ]);
+                }
+            });
+
+            // Broadcast real-time delivery fee update safely without failing HTTP response
+            try {
+                event(new \App\Events\OrderUpdated($order, 'delivery_fee_updated'));
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Broadcasting delivery fee update warning: ' . $e->getMessage());
+            }
+
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => __('Delivery fee updated successfully.'),
+                    'order' => $order
+                ]);
+            }
+
+            return redirect()->back()->with('success', __('Delivery fee updated successfully.'));
+        } catch (\Illuminate\Validation\ValidationException $ve) {
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $ve->validator->errors()->first(),
+                    'errors' => $ve->errors()
+                ], 422);
+            }
+            throw $ve;
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Update delivery fee error: ' . $e->getMessage(), [
+                'order_id' => $order->id,
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => __('An error occurred while updating delivery fee: ') . $e->getMessage()
+                ], 500);
+            }
+
+            return redirect()->back()->with('error', __('An error occurred: ') . $e->getMessage());
+        }
     }
 }
