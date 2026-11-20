@@ -453,23 +453,74 @@
     <div x-show="receiptModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm" style="display: none;">
         <div class="bg-white text-slate-950 w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4 relative max-h-[92vh] overflow-y-auto" @click.outside="receiptModal = false">
             
-            <!-- Authentic Thermal Receipt Preview & Print Component -->
-            @include('components.thermal-receipt', ['settings' => $settings, 'id' => 'receipt-print-area'])
+            <!-- Modal Header / Tab Switcher -->
+            <div class="flex items-center gap-1.5 p-1 bg-slate-100 rounded-2xl no-print text-xs font-bold border border-slate-200">
+                <button 
+                    type="button" 
+                    @click="receiptTab = 'customer'" 
+                    :class="receiptTab === 'customer' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'"
+                    class="flex-1 py-2 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                    <span>🧾</span> <span>{{ __('Customer Invoice') }}</span>
+                </button>
+                <button 
+                    type="button" 
+                    @click="receiptTab = 'kitchen'; kitchenTicketData = receiptData" 
+                    :class="receiptTab === 'kitchen' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'"
+                    class="flex-1 py-2 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                    <span>👨‍🍳</span> <span>{{ __('Kitchen Ticket') }}</span>
+                </button>
+            </div>
+
+            <!-- Customer Invoice Preview -->
+            <div x-show="receiptTab === 'customer'">
+                @include('components.thermal-receipt', ['settings' => $settings, 'id' => 'receipt-print-area'])
+            </div>
+
+            <!-- Kitchen Ticket Preview (Items & Quantity Only - No Prices) -->
+            <div x-show="receiptTab === 'kitchen'">
+                @include('components.kitchen-ticket', ['settings' => $settings, 'id' => 'kitchen-ticket-print-area'])
+            </div>
 
             <!-- Actions -->
-            <div class="pt-3 border-t-2 border-dashed border-slate-300 flex items-center gap-2 no-print">
+            <div class="pt-3 border-t-2 border-dashed border-slate-300 space-y-2.5 no-print">
+                <div class="grid grid-cols-2 gap-2">
+                    <button 
+                        type="button"
+                        @click="printReceipt(receiptData)" 
+                        class="py-2.5 px-2 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors flex items-center justify-center gap-1 cursor-pointer shadow-md active:scale-95"
+                    >
+                        <span>🧾</span> <span>{{ __('Print Invoice') }}</span>
+                    </button>
+                    <button 
+                        type="button"
+                        @click="printKitchenTicket(receiptData)" 
+                        class="py-2.5 px-2 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs transition-colors flex items-center justify-center gap-1 cursor-pointer shadow-md active:scale-95"
+                    >
+                        <span>👨‍🍳</span> <span>{{ __('Print Kitchen') }}</span>
+                    </button>
+                </div>
+
                 <button 
-                    @click="printReceipt(receiptData)" 
-                    class="flex-1 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-lg active:scale-95"
+                    type="button"
+                    @click="printBothReceipts(receiptData)" 
+                    class="w-full py-2.5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-md active:scale-95"
                 >
-                    <span>🖨️</span> <span>{{ __('Print Thermal (80mm)') }}</span>
+                    <span>📑</span> <span>{{ __('Print Both (Customer + Kitchen)') }}</span>
                 </button>
-                <button 
-                    @click="receiptModal = false" 
-                    class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors cursor-pointer active:scale-95"
-                >
-                    {{ __('Close') }}
-                </button>
+
+                <div class="flex items-center justify-between pt-1">
+                    <label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-600 cursor-pointer select-none">
+                        <input type="checkbox" x-model="autoPrintKitchen" @change="localStorage.setItem('pos_auto_print_kitchen', autoPrintKitchen ? 'true' : 'false')" class="w-3.5 h-3.5 rounded text-amber-500 border-slate-300 focus:ring-0">
+                        <span>{{ __('Auto-print Kitchen Ticket') }}</span>
+                    </label>
+                    <button 
+                        type="button"
+                        @click="receiptModal = false" 
+                        class="text-xs text-slate-400 hover:text-slate-700 font-bold px-2 py-1 cursor-pointer"
+                    >
+                        {{ __('Close') }}
+                    </button>
+                </div>
             </div>
 
         </div>
@@ -533,6 +584,9 @@ function posApp() {
         syncing: false,
         receiptModal: false,
         receiptData: null,
+        kitchenTicketData: null,
+        receiptTab: 'customer',
+        autoPrintKitchen: localStorage.getItem('pos_auto_print_kitchen') === 'true',
         toastShow: false,
         toastMessage: '',
         toastType: 'info',
@@ -781,6 +835,8 @@ function posApp() {
         printReceipt(orderData) {
             if (!orderData) return;
             this.receiptData = JSON.parse(JSON.stringify(orderData));
+            this.kitchenTicketData = JSON.parse(JSON.stringify(orderData));
+            this.receiptTab = 'customer';
             this.receiptModal = true;
 
             // Guarantee reactive template DOM update and invoke isolated thermal printer
@@ -794,6 +850,35 @@ function posApp() {
                     }
                 }, 150);
             });
+        },
+
+        printKitchenTicket(orderData) {
+            if (!orderData) return;
+            this.receiptData = JSON.parse(JSON.stringify(orderData));
+            this.kitchenTicketData = JSON.parse(JSON.stringify(orderData));
+            this.receiptTab = 'kitchen';
+            this.receiptModal = true;
+
+            this.$nextTick(() => {
+                setTimeout(() => {
+                    const el = document.getElementById('kitchen-ticket-print-area');
+                    if (el && window.printKitchenTicket) {
+                        window.printKitchenTicket(el.innerHTML);
+                    } else if (window.printThermalReceipt) {
+                        window.printThermalReceipt(el ? el.innerHTML : '');
+                    } else {
+                        window.print();
+                    }
+                }, 150);
+            });
+        },
+
+        printBothReceipts(orderData) {
+            if (!orderData) return;
+            this.printReceipt(orderData);
+            setTimeout(() => {
+                this.printKitchenTicket(orderData);
+            }, 1200);
         },
 
         async submitPosOrder() {
@@ -880,13 +965,18 @@ function posApp() {
                 if (data.success) {
                     this.showToast('✅ ' + data.message, 'success');
                     printableData.id = data.order ? data.order.id : null;
+                    printableData.order_number = data.order ? (data.order.order_number || data.order.id) : null;
                     if (data.order && data.order.pickup_token) {
                         printableData.pickup_token = data.order.pickup_token;
                     }
                     printableData.isOffline = false;
 
                     // Trigger browser-native 80mm thermal receipt print
-                    this.printReceipt(printableData);
+                    if (this.autoPrintKitchen) {
+                        this.printBothReceipts(printableData);
+                    } else {
+                        this.printReceipt(printableData);
+                    }
                     this.resetForm();
 
                     if (data.customer && !this.customers.find(c => c.id === data.customer.id)) {
@@ -910,7 +1000,11 @@ function posApp() {
                 await this.refreshPendingOrdersCount();
 
                 // Trigger browser-native 80mm thermal receipt print
-                this.printReceipt(printableData);
+                if (this.autoPrintKitchen) {
+                    this.printBothReceipts(printableData);
+                } else {
+                    this.printReceipt(printableData);
+                }
                 this.showToast('⚡ {{ __('Saved Offline - Awaiting Sync') }}', 'warning');
                 this.resetForm();
             } catch (dbErr) {

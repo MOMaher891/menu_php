@@ -22,7 +22,7 @@
     </div>
 
     <!-- Filters Bar -->
-    <form method="GET" action="{{ route('admin.orders.index') }}" class="card-glass p-4 rounded-2xl border border-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+    <form method="GET" action="{{ route('admin.orders.index') }}" class="card-glass p-4 rounded-2xl border border-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
         <!-- Search Input -->
         <div class="lg:col-span-2">
             <label class="block text-[11px] font-semibold text-slate-400 mb-1">{{ __('Search Order / Customer / Token') }}</label>
@@ -33,6 +33,21 @@
                 placeholder="{{ __('Order #, Token, Phone, Name, Table...') }}" 
                 class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500"
             >
+        </div>
+
+        <!-- Shift Filter -->
+        <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">{{ __('Shift') }}</label>
+            <select name="shift_id" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-500">
+                <option value="">-- {{ __('All Shifts') }} --</option>
+                @if(isset($shifts))
+                    @foreach($shifts as $sh)
+                        <option value="{{ $sh->id }}" {{ request('shift_id') == $sh->id ? 'selected' : '' }}>
+                            ⏱️ #{{ $sh->id }} ({{ $sh->user ? $sh->user->name : 'N/A' }}) - {{ $sh->status === 'open' ? '🟢 ' . __('Active') : '🔒 ' . __('Closed') }}
+                        </option>
+                    @endforeach
+                @endif
+            </select>
         </div>
 
         <!-- Type Filter -->
@@ -90,9 +105,12 @@
                 <tbody class="divide-y divide-slate-800/60 text-slate-200">
                     @forelse($orders as $order)
                         <tr class="hover:bg-slate-800/30 transition-colors">
-                            <!-- Order ID & Token -->
+                            <!-- Order ID & Token & Shift info -->
                             <td class="py-3.5 px-4 font-mono">
-                                <div class="font-extrabold text-amber-400">#{{ $order->id }}</div>
+                                <div class="font-extrabold text-amber-400 text-sm">#{{ $order->order_number ?: $order->id }}</div>
+                                @if($order->order_number && $order->order_number != $order->id)
+                                    <div class="text-[9px] text-slate-500 font-mono">ID: #{{ $order->id }}</div>
+                                @endif
                                 @if($order->pickup_token)
                                     <div class="text-[10px] text-slate-400 font-semibold mt-0.5">{{ $order->pickup_token }}</div>
                                 @endif
@@ -101,6 +119,26 @@
                                         UUID: {{ substr($order->client_uuid, 0, 8) }}...
                                     </div>
                                 @endif
+
+                                <!-- Shift & Cashier Badge -->
+                                <div class="mt-1.5">
+                                    @if($order->shift)
+                                        <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-cyan-500/10 border border-cyan-500/20 text-cyan-300 text-[10px] font-sans font-medium" title="{{ __('Shift Owner:') }} {{ $order->shift->user ? $order->shift->user->name : 'N/A' }}">
+                                            <span>⏱️ {{ __('Shift') }} #{{ $order->shift->id }}</span>
+                                            @if($order->shift->user)
+                                                <span class="text-slate-400 font-normal">({{ $order->shift->user->name }})</span>
+                                            @endif
+                                        </div>
+                                    @elseif(!empty($order->serving_captain) && $order->serving_captain !== 'Cashier')
+                                        <div class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] text-slate-400 font-sans bg-slate-800/60 border border-slate-700/50">
+                                            <span>👤</span> <span>{{ $order->serving_captain }}</span>
+                                        </div>
+                                    @else
+                                        <div class="inline-flex items-center gap-1 text-[10px] text-slate-500 font-sans italic">
+                                            <span>🌐</span> <span>{{ __('Online Order') }}</span>
+                                        </div>
+                                    @endif
+                                </div>
                             </td>
 
                             <!-- Date & Time -->
@@ -202,16 +240,27 @@
                             <!-- Action Buttons -->
                             <td class="py-3.5 px-4 text-center whitespace-nowrap">
                                 <div class="flex items-center justify-center gap-1.5">
-                                    <!-- Print Thermal Receipt Button -->
+                                    <!-- Print Customer Thermal Receipt Button -->
                                     <button 
-                                        @click="fetchAndPrint({{ $order->id }})" 
+                                        @click="fetchAndPrint({{ $order->id }}, 'customer')" 
                                         :disabled="loadingReceipt === {{ $order->id }}"
-                                        class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-slate-200 font-bold text-xs border border-slate-700 transition-all flex items-center gap-1 cursor-pointer active:scale-95"
-                                        title="{{ __('Print 80mm Thermal Receipt') }}"
+                                        class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-slate-200 font-bold text-xs border border-slate-700 transition-all flex items-center gap-1 cursor-pointer active:scale-95"
+                                        title="{{ __('Print Invoice') }}"
                                     >
                                         <span>🖨️</span>
                                         <span x-show="loadingReceipt !== {{ $order->id }}">{{ __('Print') }}</span>
                                         <span x-show="loadingReceipt === {{ $order->id }}">...</span>
+                                    </button>
+
+                                    <!-- Print Kitchen Ticket Button -->
+                                    <button 
+                                        @click="fetchAndPrint({{ $order->id }}, 'kitchen')" 
+                                        :disabled="loadingReceipt === {{ $order->id }}"
+                                        class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-amber-600 hover:text-white text-amber-400 font-bold text-xs border border-slate-700 transition-all flex items-center gap-1 cursor-pointer active:scale-95"
+                                        title="{{ __('Print Kitchen Ticket') }}"
+                                    >
+                                        <span>👨‍🍳</span>
+                                        <span>{{ __('Kitchen') }}</span>
                                     </button>
 
                                     <!-- View Details Button -->
@@ -245,9 +294,10 @@
     </div>
 
     @php unset($order); @endphp
-    <!-- Reusable Dynamic Thermal Receipt Template (Hidden on screen, used by iframe printer) -->
+    <!-- Reusable Dynamic Thermal Receipt & Kitchen Ticket Templates (Hidden on screen, used by iframe printer) -->
     <div style="display: none;" class="no-print">
         @include('components.thermal-receipt', ['order' => null, 'settings' => $settings, 'id' => 'receipt-print-area'])
+        @include('components.kitchen-ticket', ['order' => null, 'settings' => $settings, 'id' => 'kitchen-ticket-print-area'])
     </div>
 
 </div>
@@ -256,10 +306,11 @@
 function ordersIndexApp() {
     return {
         receiptData: null,
+        kitchenTicketData: null,
         loadingReceipt: null,
         taxRate: {{ (float) ($settings['tax_rate'] ?? 15) }},
 
-        async fetchAndPrint(orderId) {
+        async fetchAndPrint(orderId, type = 'customer') {
             this.loadingReceipt = orderId;
             try {
                 let response = await fetch(`/admin/orders/${orderId}/receipt-data`, {
@@ -271,13 +322,25 @@ function ordersIndexApp() {
                 let data = await response.json();
                 if (data.success && data.receipt) {
                     this.receiptData = data.receipt;
+                    this.kitchenTicketData = data.receipt;
                     this.$nextTick(() => {
                         setTimeout(() => {
-                            const el = document.getElementById('receipt-print-area');
-                            if (el && window.printThermalReceipt) {
-                                window.printThermalReceipt(el.innerHTML);
+                            if (type === 'kitchen') {
+                                const el = document.getElementById('kitchen-ticket-print-area');
+                                if (el && window.printKitchenTicket) {
+                                    window.printKitchenTicket(el.innerHTML);
+                                } else if (el && window.printThermalReceipt) {
+                                    window.printThermalReceipt(el.innerHTML);
+                                } else {
+                                    window.print();
+                                }
                             } else {
-                                window.print();
+                                const el = document.getElementById('receipt-print-area');
+                                if (el && window.printThermalReceipt) {
+                                    window.printThermalReceipt(el.innerHTML);
+                                } else {
+                                    window.print();
+                                }
                             }
                         }, 150);
                     });

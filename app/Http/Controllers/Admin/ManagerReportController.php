@@ -57,8 +57,8 @@ class ManagerReportController extends Controller
         }
 
         // 2. Sales & Payment Methods Report
-        // Collections grouped by payment method
-        $completedOrderIds = Order::where('status', 'completed')
+        // Collections grouped by payment method (all placed orders except cancelled or refunded)
+        $completedOrderIds = Order::whereNotIn('status', ['cancelled', 'refunded'])
             ->whereBetween('created_at', [$startDate, $endDate])
             ->pluck('id');
 

@@ -40,6 +40,7 @@
     
     <!-- Alpine.js -->
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://js.pusher.com/8.2.0/pusher.min.js"></script>
 
     <style>
         [x-cloak] {
@@ -1238,10 +1239,33 @@
                     window.addEventListener('touchstart', unlockAudio, { once: true });
 
                     this.fetchFeed();
+                    this.initPusher();
 
+                    // Fallback heartbeat (every 60s) instead of aggressive 3.5s polling
                     this.pollInterval = setInterval(() => {
                         this.fetchFeed();
-                    }, 3500);
+                    }, 60000);
+                },
+
+                initPusher() {
+                    try {
+                        if (typeof Pusher === 'undefined') return;
+                        const pusherKey = '{{ config('broadcasting.connections.pusher.key') }}';
+                        const pusherCluster = '{{ config('broadcasting.connections.pusher.options.cluster') }}';
+                        if (!pusherKey) return;
+
+                        const pusher = new Pusher(pusherKey, {
+                            cluster: pusherCluster,
+                            forceTLS: true
+                        });
+
+                        const channel = pusher.subscribe('kitchen-orders');
+                        channel.bind('OrderUpdated', () => {
+                            this.fetchFeed();
+                        });
+                    } catch (e) {
+                        console.error('Notification Pusher error:', e);
+                    }
                 },
 
                 toggleSound() {

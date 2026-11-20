@@ -153,18 +153,11 @@ class POSController extends Controller
             // Trigger automatic stock deduction for ingredients
             RecipeDeductionService::deductForOrder($order);
 
-            // Update Shift sales if active shift exists
-            $activeShift = Shift::where('user_id', auth()->id())
-                ->where('status', 'open')
-                ->first();
-
-            if ($activeShift) {
-                if ($validated['payment_method'] === 'cash' || $validated['payment_method'] === 'Cash') {
-                    $activeShift->increment('cash_sales', $totalAmount);
-                    $activeShift->increment('expected_cash', $totalAmount);
-                } else {
-                    $activeShift->increment('card_sales', $totalAmount);
-                }
+            // Update Shift totals if active shift exists
+            if ($order->shift) {
+                $order->shift->recalculateTotals();
+            } elseif ($activeShift) {
+                $activeShift->recalculateTotals();
             }
         });
 

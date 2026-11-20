@@ -73,6 +73,31 @@
                 </p>
             </div>
 
+            <!-- Delivery Fee Settings -->
+            <div>
+                <label for="delivery_fee" class="block text-xs font-semibold text-slate-300 mb-2">
+                    🛵 {{ __('Default Delivery Fee (EGP)') }}
+                </label>
+                <div class="flex rounded-xl overflow-hidden border border-slate-700 focus-within:ring-2 focus-within:ring-amber-500/50 bg-slate-900/60 transition-all">
+                    <input 
+                        type="number" 
+                        step="0.5" 
+                        min="0" 
+                        name="delivery_fee" 
+                        id="delivery_fee" 
+                        value="{{ old('delivery_fee', $settings['delivery_fee'] ?? '0') }}"
+                        placeholder="0.00" 
+                        class="w-full px-4 py-2.5 bg-transparent text-slate-100 placeholder-slate-500 focus:outline-none text-sm font-mono"
+                    >
+                    <span class="px-4 py-2.5 bg-slate-800/80 text-amber-400 font-bold text-xs flex items-center justify-center border-l border-slate-700/60 rtl:border-l-0 rtl:border-r select-none">
+                        {{ __('EGP') }}
+                    </span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1.5">
+                    {{ __('Default delivery fee automatically applied when customers choose delivery on the website or POS.') }}
+                </p>
+            </div>
+
             <!-- Google Maps Review Settings -->
             <div class="pt-4 border-t border-slate-800/80 space-y-4" x-data="{ 
                 placeId: '{{ old('google_place_id', $settings['google_place_id'] ?? '') }}',

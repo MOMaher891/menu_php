@@ -18,23 +18,15 @@ class FinancialReportService
      */
     public static function generatePLStatement(Carbon $startDate, Carbon $endDate, ?int $shiftId = null): array
     {
-        // 1. Fetch completed orders
-        $orderQuery = Order::where('status', 'completed')
+        // 1. Fetch orders (all placed orders unless cancelled or refunded)
+        $orderQuery = Order::whereNotIn('status', ['cancelled', 'refunded'])
             ->whereBetween('created_at', [$startDate, $endDate]);
 
         if ($shiftId) {
-            // If shiftId is provided, we filter orders by that shift.
-            // Note: Since orders don't store shift_id directly, we match orders created during the shift's timeframe,
-            // or if shift has a relationship we can use it. Wait! Let's check if Shift is linked.
-            // In ShiftExpenseController, Shift has many expenses.
-            // In POSController, shift sales are updated based on active shift of the cashier.
-            // But orders don't have shift_id in the orders table. We can filter by shift opened_at and closed_at (or now if open).
             $shift = \App\Models\Shift::find($shiftId);
             if ($shift) {
-                $start = $shift->opened_at;
-                $end = $shift->closed_at ?: Carbon::now();
-                $orderQuery = Order::where('status', 'completed')
-                    ->whereBetween('created_at', [$start, $end]);
+                $orderQuery = Order::where('shift_id', $shiftId)
+                    ->whereNotIn('status', ['cancelled', 'refunded']);
             }
         }
 

@@ -11,7 +11,10 @@
                     ⬅️ {{ __('Back to All Orders') }}
                 </a>
                 <h1 class="text-2xl font-extrabold text-slate-100 flex items-center gap-2">
-                    <span>🛍️</span> <span>{{ __('Order') }} #{{ $order->id }}</span>
+                    <span>🛍️</span> <span>{{ __('Order') }} #{{ $order->order_number ?: $order->id }}</span>
+                    @if($order->order_number && $order->order_number != $order->id)
+                        <span class="text-xs font-mono text-slate-400 font-normal">(ID: #{{ $order->id }})</span>
+                    @endif
                     @if($order->pickup_token)
                         <span class="text-sm font-mono px-2.5 py-0.5 rounded-lg bg-amber-500/20 text-amber-400 border border-amber-500/30">
                             {{ $order->pickup_token }}
@@ -27,10 +30,20 @@
         <div class="flex items-center gap-2.5">
             <!-- 80mm Thermal Receipt Print Trigger -->
             <button 
-                onclick="window.print()" 
+                type="button"
+                onclick="triggerCustomerPrint()" 
                 class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-lg shadow-amber-500/20 transition-all flex items-center gap-2 cursor-pointer active:scale-95"
             >
                 <span>🖨️</span> <span>{{ __('Print Thermal Receipt (80mm)') }}</span>
+            </button>
+
+            <!-- 80mm Kitchen Ticket Print Trigger -->
+            <button 
+                type="button"
+                onclick="triggerKitchenPrint()" 
+                class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 font-extrabold text-xs shadow-lg transition-all flex items-center gap-2 cursor-pointer active:scale-95"
+            >
+                <span>👨‍🍳</span> <span>{{ __('Print Kitchen Ticket') }}</span>
             </button>
         </div>
     </div>
@@ -82,11 +95,25 @@
             </div>
         </div>
 
-        <!-- Serving Captain / Cashier -->
+        <!-- Serving Captain / Cashier & Shift -->
         <div class="card-glass p-4 rounded-2xl border border-slate-800 space-y-1">
-            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{{ __('Cashier / Captain') }}</span>
+            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{{ __('Cashier & Shift') }}</span>
             <div class="text-sm font-bold text-slate-200">
-                👤 {{ $order->serving_captain ?? 'POS Terminal' }}
+                @if($order->shift)
+                    <div class="flex items-center gap-1.5 text-cyan-400 font-mono">
+                        <span>⏱️</span> <span>{{ __('Shift') }} #{{ $order->shift->id }}</span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded {{ $order->shift->status === 'open' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-slate-800 text-slate-400 border border-slate-700' }}">
+                            {{ $order->shift->status === 'open' ? __('Active') : __('Closed') }}
+                        </span>
+                    </div>
+                    <div class="text-xs text-slate-300 font-normal mt-1 flex items-center gap-1">
+                        <span>👤</span> <span>{{ $order->shift->user ? $order->shift->user->name : ($order->serving_captain ?? 'POS') }}</span>
+                    </div>
+                @else
+                    <div class="flex items-center gap-1">
+                        <span>👤</span> <span>{{ $order->serving_captain ?? __('Online Order') }}</span>
+                    </div>
+                @endif
             </div>
         </div>
     </div>
@@ -182,10 +209,10 @@
                             <span class="font-mono">-{{ number_format((float)$order->discount_amount, 2) }} {{ __('EGP') }}</span>
                         </div>
                     @endif
-                    @if((float)$order->delivery_fee > 0)
-                        <div class="flex justify-between text-slate-400">
-                            <span>{{ __('Delivery Fee:') }}</span>
-                            <span class="font-mono">{{ number_format((float)$order->delivery_fee, 2) }} {{ __('EGP') }}</span>
+                    @if($order->type === 'delivery' || (float)$order->delivery_fee > 0)
+                        <div class="flex justify-between items-center text-slate-400">
+                            <span class="flex items-center gap-1 text-cyan-400 font-semibold">🛵 {{ __('Delivery Fee:') }}</span>
+                            <span class="font-mono text-slate-100 font-bold">{{ number_format((float)$order->delivery_fee, 2) }} {{ __('EGP') }}</span>
                         </div>
                     @endif
                     <div class="flex justify-between text-base font-extrabold text-slate-100 pt-2 border-t border-slate-800">
@@ -217,6 +244,21 @@
                             <div class="text-slate-300 mt-2 p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
                                 <span class="text-[10px] text-slate-500 font-bold block uppercase">{{ __('Estimated Delivery Time') }}</span>
                                 <span class="mt-0.5 block font-bold text-amber-400">⏱️ {{ $order->estimated_delivery_time }}</span>
+                            </div>
+                        @endif
+
+                        @if($order->type === 'delivery')
+                            <div class="mt-3 pt-3 border-t border-slate-800">
+                                <form action="{{ route('admin.orders.delivery_fee', $order->id) }}" method="POST" class="space-y-2">
+                                    @csrf
+                                    <label class="text-[11px] font-bold text-amber-400 block">🛵 {{ __('Update Delivery Fee') }}</label>
+                                    <div class="flex gap-2">
+                                        <input type="number" step="0.5" min="0" name="delivery_fee" value="{{ (float)$order->delivery_fee }}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-100 font-mono font-bold focus:outline-none focus:border-amber-500">
+                                        <button type="submit" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shrink-0 cursor-pointer transition-all">
+                                            {{ __('Save') }}
+                                        </button>
+                                    </div>
+                                </form>
                             </div>
                         @endif
                     </div>
@@ -258,7 +300,16 @@
                     @if($order->client_uuid)
                         <div><span class="text-slate-500">UUID:</span> <span class="font-mono text-slate-300 text-[10px]">{{ $order->client_uuid }}</span></div>
                     @endif
-                    @if($order->shift_id)
+                    @if($order->shift)
+                        <div>
+                            <span class="text-slate-500">{{ __('Shift:') }}</span>
+                            <span class="font-mono text-cyan-400 font-bold">#{{ $order->shift->id }}</span>
+                            @if($order->shift->user)
+                                <span class="text-slate-300">({{ $order->shift->user->name }})</span>
+                            @endif
+                            <span class="text-[10px] text-slate-500">[{{ $order->shift->status === 'open' ? __('Active Shift') : __('Closed Shift') }}]</span>
+                        </div>
+                    @elseif($order->shift_id)
                         <div><span class="text-slate-500">{{ __('Shift:') }}</span> <span class="font-mono text-amber-400">#{{ $order->shift_id }}</span></div>
                     @endif
                     @if($order->special_instructions)
@@ -275,10 +326,41 @@
 
 </div>
 
-<!-- Reusable Thermal Receipt Template for Browser Print -->
-@include('components.thermal-receipt', [
-    'order' => $order,
-    'settings' => $settings,
-    'id' => 'receipt-print-area'
-])
+<div style="display: none;" class="no-print">
+    <!-- Reusable Thermal Receipt Template for Browser Print -->
+    @include('components.thermal-receipt', [
+        'order' => $order,
+        'settings' => $settings,
+        'id' => 'receipt-print-area'
+    ])
+
+    <!-- Reusable Kitchen Ticket Template for Browser Print -->
+    @include('components.kitchen-ticket', [
+        'order' => $order,
+        'settings' => $settings,
+        'id' => 'kitchen-ticket-print-area'
+    ])
+</div>
+
+<script>
+function triggerCustomerPrint() {
+    const el = document.getElementById('receipt-print-area');
+    if (el && typeof window.printThermalReceipt === 'function') {
+        window.printThermalReceipt(el.innerHTML);
+    } else {
+        window.print();
+    }
+}
+
+function triggerKitchenPrint() {
+    const el = document.getElementById('kitchen-ticket-print-area');
+    if (el && typeof window.printKitchenTicket === 'function') {
+        window.printKitchenTicket(el.innerHTML);
+    } else if (el && typeof window.printThermalReceipt === 'function') {
+        window.printThermalReceipt(el.innerHTML);
+    } else {
+        window.print();
+    }
+}
+</script>
 @endsection

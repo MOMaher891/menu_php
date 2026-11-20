@@ -249,9 +249,20 @@ x-data="customerMenuApp()"
                         </template>
 
                         <template x-if="orderType === 'delivery'">
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-400 mb-1">{{ __('Delivery Address') }}</label>
-                                <input type="text" x-model="deliveryAddress" placeholder="{{ __('Street, Building, Apartment...') }}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100">
+                            <div class="space-y-2">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-400 mb-1">{{ __('Delivery Address') }} *</label>
+                                    <input type="text" x-model="deliveryAddress" placeholder="{{ __('Street, Building, Apartment...') }}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-500">
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-cyan-950/30 border border-cyan-800/40 text-xs flex items-center justify-between">
+                                    <span class="text-cyan-300 flex items-center gap-1.5 font-semibold">
+                                        <span>🛵</span>
+                                        <span>{{ __('Delivery Fee:') }}</span>
+                                    </span>
+                                    <span class="text-amber-300 font-bold text-[11.5px] bg-amber-500/10 px-2.5 py-1 rounded-lg border border-amber-500/20">
+                                        {{ __('Determined by restaurant') }}
+                                    </span>
+                                </div>
                             </div>
                         </template>
 
@@ -291,19 +302,48 @@ x-data="customerMenuApp()"
                     </div>
 
                     <!-- Footer Checkout Action -->
-                    <div class="pt-3 border-t border-slate-800 flex items-center justify-between">
-                        <div>
-                            <span class="text-[10px] text-slate-400 block">{{ __('Total Amount:') }}</span>
-                            <span class="text-lg font-extrabold text-amber-400 font-mono" x-text="getCartTotal().toFixed(2) + ' {{ __('EGP') }}'"></span>
+                    <div class="pt-3 border-t border-slate-800 space-y-2.5">
+                        <div class="space-y-1 text-xs">
+                            <div class="flex justify-between text-slate-400">
+                                <span>{{ __('Subtotal:') }}</span>
+                                <span class="font-mono text-slate-200" x-text="getCartSubtotal().toFixed(2) + ' {{ __('EGP') }}'"></span>
+                            </div>
+                            <template x-if="getCartTax() > 0">
+                                <div class="flex justify-between text-slate-400">
+                                    <span>{{ __('Tax / VAT:') }}</span>
+                                    <span class="font-mono text-slate-200" x-text="getCartTax().toFixed(2) + ' {{ __('EGP') }}'"></span>
+                                </div>
+                            </template>
+                            <template x-if="orderType === 'delivery'">
+                                <div class="flex justify-between items-center text-slate-300">
+                                    <span class="flex items-center gap-1 text-cyan-400 font-medium">
+                                        <span>🛵</span>
+                                        <span>{{ __('Delivery Fee:') }}</span>
+                                    </span>
+                                    <template x-if="getDeliveryFee() > 0">
+                                        <span class="font-mono font-bold text-amber-400" x-text="getDeliveryFee().toFixed(2) + ' {{ __('EGP') }}'"></span>
+                                    </template>
+                                    <template x-if="getDeliveryFee() <= 0">
+                                        <span class="text-[11px] text-amber-300 font-bold bg-amber-500/10 px-2 py-0.5 rounded-lg border border-amber-500/20">{{ __('Determined by restaurant') }}</span>
+                                    </template>
+                                </div>
+                            </template>
                         </div>
 
-                        <button
-                            @click="submitCustomerOrder()"
-                            :disabled="cart.length === 0 || submittingOrder"
-                            class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-extrabold text-xs shadow-lg shadow-amber-500/20 transition-all flex items-center gap-2">
-                            <span x-show="!submittingOrder">⚡ {{ __('Send Order to Kitchen') }}</span>
-                            <span x-show="submittingOrder">⏳ {{ __('Submitting...') }}</span>
-                        </button>
+                        <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] text-slate-400 block">{{ __('Total Amount:') }}</span>
+                                <span class="text-lg font-extrabold text-amber-400 font-mono" x-text="getCartTotal().toFixed(2) + ' {{ __('EGP') }}'"></span>
+                            </div>
+
+                            <button
+                                @click="submitCustomerOrder()"
+                                :disabled="cart.length === 0 || submittingOrder"
+                                class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-extrabold text-xs shadow-lg shadow-amber-500/20 transition-all flex items-center gap-2 cursor-pointer">
+                                <span x-show="!submittingOrder">⚡ {{ __('Send Order to Kitchen') }}</span>
+                                <span x-show="submittingOrder">⏳ {{ __('Submitting...') }}</span>
+                            </button>
+                        </div>
                     </div>
 
                 </div>
@@ -336,6 +376,7 @@ function customerMenuApp() {
         customerName: localStorage.getItem('customer_name') || '',
         customerPhone: localStorage.getItem('customer_phone') || '',
         taxRate: {{ (float) ($settings['tax_rate'] ?? 15) }},
+        defaultDeliveryFee: {{ (float) ($settings['delivery_fee'] ?? 0) }},
 
         init() {
             this.$watch('searchQuery', () => this.fetchItems());
@@ -449,8 +490,12 @@ function customerMenuApp() {
             return this.getCartSubtotal() * (this.taxRate / 100);
         },
 
+        getDeliveryFee() {
+            return (this.orderType === 'delivery') ? (parseFloat(this.defaultDeliveryFee) || 0) : 0;
+        },
+
         getCartTotal() {
-            return this.getCartSubtotal() + this.getCartTax();
+            return this.getCartSubtotal() + this.getCartTax() + this.getDeliveryFee();
         },
 
         async submitCustomerOrder() {

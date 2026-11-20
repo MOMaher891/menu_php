@@ -92,7 +92,7 @@
                             <div class="space-y-2.5 w-full sm:w-auto">
                                 <div class="flex items-center flex-wrap gap-2.5">
                                     <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 text-[10px] font-mono font-bold">
-                                        #{{ $o->pickup_token ?: $o->id }}
+                                        #{{ $o->order_number ?: $o->id }}
                                     </span>
                                     
                                     <!-- Dynamic status badge -->
@@ -147,6 +147,9 @@
                                 <div class="text-left rtl:text-right">
                                     <span class="block text-[10px] text-slate-500 uppercase tracking-wider">{{ __('Total') }}</span>
                                     <span class="text-sm font-extrabold text-amber-400 font-mono">{{ number_format($o->total_amount, 2) }} {{ __('EGP') }}</span>
+                                    @if($o->type === 'delivery' && (float)$o->delivery_fee > 0)
+                                        <span class="block text-[9.5px] text-cyan-400 font-medium">🛵 {{ __('Delivery Fee:') }} {{ number_format((float)$o->delivery_fee, 2) }} {{ __('EGP') }}</span>
+                                    @endif
                                 </div>
                                 <a 
                                     href="{{ route('menu.order.status', $o->pickup_token ?: $o->id) }}" 

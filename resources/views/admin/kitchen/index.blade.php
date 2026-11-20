@@ -112,7 +112,7 @@
                 <div class="p-4 border-b border-slate-800/80 flex items-center justify-between bg-slate-900/60">
                     <div>
                         <div class="flex items-center gap-2">
-                            <span class="text-base font-extrabold text-amber-400" x-text="'#' + order.id"></span>
+                            <span class="text-base font-extrabold text-amber-400" x-text="'#' + (order.order_number || order.id)"></span>
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider"
                                   :class="{
                                       'bg-amber-400/20 text-amber-300 border border-amber-400/30': order.status === 'pending',
@@ -188,6 +188,45 @@
                         </button>
                     </div>
                 </div>
+
+                <!-- Delivery Info Banner for Delivery Orders -->
+                <template x-if="order.type === 'delivery'">
+                    <div class="px-3.5 py-2.5 bg-cyan-950/40 border-b border-cyan-800/40 text-xs space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-300 font-semibold flex items-center gap-1 truncate">
+                                <span>👤</span>
+                                <span x-text="order.customer ? order.customer.name : '{{ __('Customer') }}'"></span>
+                            </span>
+                            <template x-if="order.customer && order.customer.phone">
+                                <a :href="'tel:' + order.customer.phone" class="font-mono text-cyan-400 hover:text-cyan-300 flex items-center gap-1 shrink-0" dir="ltr">
+                                    <span>📞</span>
+                                    <span x-text="order.customer.phone"></span>
+                                </a>
+                            </template>
+                        </div>
+                        <template x-if="order.delivery_address">
+                            <div class="text-[11px] text-slate-300 flex items-start gap-1 leading-snug">
+                                <span class="shrink-0 text-cyan-400">📍</span>
+                                <span class="break-words" x-text="order.delivery_address"></span>
+                            </div>
+                        </template>
+                        <div class="flex items-center justify-between pt-1 border-t border-cyan-900/50 text-[11px]">
+                            <span class="text-slate-400 font-medium flex items-center gap-1">
+                                <span>🛵</span>
+                                <span>{{ __('Delivery Fee:') }}</span>
+                            </span>
+                            <div class="flex items-center gap-1.5">
+                                <span class="font-mono font-bold text-amber-400" x-text="parseFloat(order.delivery_fee || 0).toFixed(2) + ' {{ __('EGP') }}'"></span>
+                                <button type="button" 
+                                        @click="openQuickDeliveryFeeModal(order)" 
+                                        class="px-2 py-0.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 text-[10px] font-bold border border-cyan-500/30 cursor-pointer transition-all flex items-center gap-1">
+                                    <span>✏️</span>
+                                    <span>{{ __('Edit Fee') }}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </template>
 
                 <!-- Items List -->
                 <div class="p-4 space-y-3 flex-grow overflow-y-auto max-h-72 custom-kds-scrollbar">
@@ -358,6 +397,46 @@
                     <div x-show="editForm.type === 'takeaway'">
                         <label class="block text-xs font-bold text-slate-300 mb-1.5">{{ __('Pickup Token') }}</label>
                         <input type="text" x-model="editForm.pickup_token" placeholder="TK-123" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-500">
+                    </div>
+
+                    <div x-show="editForm.type === 'delivery'" class="col-span-1 sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-800/80">
+                        <div>
+                            <label class="block text-xs font-bold text-amber-400 mb-1.5 flex items-center gap-1">
+                                <span>🛵</span>
+                                <span>{{ __('Delivery Fee (EGP)') }}</span>
+                            </label>
+                            <input type="number" 
+                                   step="0.5" 
+                                   min="0" 
+                                   x-model.number="editForm.delivery_fee" 
+                                   placeholder="0.00" 
+                                   class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 font-mono font-bold focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-300 mb-1.5 flex items-center gap-1">
+                                <span>📍</span>
+                                <span>{{ __('Delivery Address') }}</span>
+                            </label>
+                            <input type="text" 
+                                   x-model="editForm.delivery_address" 
+                                   placeholder="{{ __('Street, building, apt...') }}" 
+                                   class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div class="col-span-1 sm:col-span-3">
+                            <label class="block text-xs font-bold text-slate-300 mb-1.5 flex items-center gap-1">
+                                <span>⏱️</span>
+                                <span>{{ __('Estimated Delivery Time') }}</span>
+                            </label>
+                            <div class="flex items-center gap-2">
+                                <input type="text" 
+                                       x-model="editForm.estimated_delivery_time" 
+                                       placeholder="{{ __('e.g. 45 mins') }}" 
+                                       class="flex-grow bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-500">
+                                <button type="button" @click="editForm.estimated_delivery_time = '30 دقيقة'" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition-colors cursor-pointer">30 د</button>
+                                <button type="button" @click="editForm.estimated_delivery_time = '45 دقيقة'" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition-colors cursor-pointer">45 د</button>
+                                <button type="button" @click="editForm.estimated_delivery_time = '60 دقيقة'" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition-colors cursor-pointer">60 د</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -582,14 +661,117 @@
         </div>
     </div>
 
+    <!-- Quick Delivery Fee & Details Modal -->
+    <div x-show="quickDeliveryModalOpen" 
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-150"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm"
+         style="display: none;">
+        <div @click.away="quickDeliveryModalOpen = false" 
+             class="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-lg p-6 shadow-2xl space-y-4">
+            
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                <div class="flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-xl bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 flex items-center justify-center text-sm font-bold">🛵</span>
+                    <div>
+                        <h3 class="text-sm font-extrabold text-slate-100 flex items-center gap-1.5">
+                            <span>{{ __('Update Delivery Details') }}</span>
+                            <span class="text-amber-400 font-mono" x-text="'#' + (quickDeliveryOrder ? quickDeliveryOrder.id : '')"></span>
+                        </h3>
+                        <p class="text-[11px] text-slate-400" x-text="quickDeliveryOrder && quickDeliveryOrder.customer ? (quickDeliveryOrder.customer.name + ' (' + (quickDeliveryOrder.customer.phone || '') + ')') : ''"></p>
+                    </div>
+                </div>
+                <button @click="quickDeliveryModalOpen = false" class="text-slate-400 hover:text-slate-200 text-sm font-bold">✕</button>
+            </div>
+
+            <!-- Modal Inputs -->
+            <div class="space-y-3.5 text-xs">
+                <div>
+                    <label class="block text-xs font-bold text-amber-400 mb-1.5 flex items-center justify-between">
+                        <span>🛵 {{ __('Delivery Fee (EGP)') }} *</span>
+                        <span class="text-[10px] text-slate-400 font-normal">{{ __('Will be added to customer invoice') }}</span>
+                    </label>
+                    <div class="flex items-center gap-2">
+                        <input type="number" 
+                               step="0.5" 
+                               min="0" 
+                               x-model.number="quickDeliveryForm.delivery_fee" 
+                               class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 font-mono font-bold focus:outline-none focus:border-amber-500">
+                        <button type="button" @click="quickDeliveryForm.delivery_fee = 15" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold border border-slate-700 text-xs cursor-pointer">15</button>
+                        <button type="button" @click="quickDeliveryForm.delivery_fee = 20" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold border border-slate-700 text-xs cursor-pointer">20</button>
+                        <button type="button" @click="quickDeliveryForm.delivery_fee = 25" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold border border-slate-700 text-xs cursor-pointer">25</button>
+                        <button type="button" @click="quickDeliveryForm.delivery_fee = 30" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold border border-slate-700 text-xs cursor-pointer">30</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5 flex items-center gap-1">
+                        <span>📍</span>
+                        <span>{{ __('Delivery Address') }}</span>
+                    </label>
+                    <input type="text" 
+                           x-model="quickDeliveryForm.delivery_address" 
+                           placeholder="{{ __('Street, building, apartment, floor...') }}" 
+                           class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5 flex items-center gap-1">
+                        <span>⏱️</span>
+                        <span>{{ __('Estimated Delivery Time') }}</span>
+                    </label>
+                    <div class="flex items-center gap-2">
+                        <input type="text" 
+                               x-model="quickDeliveryForm.estimated_delivery_time" 
+                               placeholder="{{ __('e.g. 45 mins') }}" 
+                               class="flex-grow bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-500">
+                        <button type="button" @click="quickDeliveryForm.estimated_delivery_time = '30 دقيقة'" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition-colors cursor-pointer">30 د</button>
+                        <button type="button" @click="quickDeliveryForm.estimated_delivery_time = '45 دقيقة'" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition-colors cursor-pointer">45 د</button>
+                        <button type="button" @click="quickDeliveryForm.estimated_delivery_time = '60 دقيقة'" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition-colors cursor-pointer">60 د</button>
+                    </div>
+                </div>
+
+                <!-- Total Amount Recalculation Preview -->
+                <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex items-center justify-between">
+                    <div>
+                        <span class="text-slate-400 block text-[11px]">{{ __('New Total with Delivery:') }}</span>
+                        <span class="text-xs text-slate-500 font-mono" x-text="'({{ __('Old Total:') }} ' + (quickDeliveryOrder ? parseFloat(quickDeliveryOrder.total_amount).toFixed(2) : '0') + ' {{ __('EGP') }})'"></span>
+                    </div>
+                    <span class="text-base font-extrabold text-amber-400 font-mono" x-text="calculateQuickDeliveryTotal() + ' {{ __('EGP') }}'"></span>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="pt-3 border-t border-slate-800 flex items-center justify-end gap-2">
+                <button type="button" @click="quickDeliveryModalOpen = false" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition-all cursor-pointer">
+                    {{ __('Cancel') }}
+                </button>
+                <button type="button" 
+                        @click="submitQuickDeliveryFee()" 
+                        :disabled="savingDeliveryFee" 
+                        class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-extrabold text-xs transition-all shadow-lg shadow-amber-500/20 flex items-center gap-1.5 cursor-pointer">
+                    <span x-show="savingDeliveryFee" class="animate-spin text-xs">⏳</span>
+                    <span>💾 {{ __('Save & Update Order') }}</span>
+                </button>
+            </div>
+
+        </div>
+    </div>
+
     @php unset($order); @endphp
-    <!-- Reusable Dynamic Thermal Receipt Template (Hidden on screen, used by iframe thermal printer) -->
+    <!-- Reusable Dynamic Thermal Receipt & Kitchen Ticket Templates (Hidden on screen, used by iframe thermal printer) -->
     <div style="display: none;" class="no-print">
         @include('components.thermal-receipt', ['order' => null, 'settings' => $settings, 'id' => 'kitchen-receipt-print-area'])
+        @include('components.kitchen-ticket', ['order' => null, 'settings' => $settings, 'id' => 'kitchen-ticket-print-area'])
     </div>
 
 </div>
 
+<script src="https://js.pusher.com/8.2.0/pusher.min.js"></script>
 <script>
 function kitchenApp() {
     return {
@@ -597,6 +779,7 @@ function kitchenApp() {
         availableItems: @json($availableItems),
         tables: @json($tables),
         pollingInterval: null,
+        pusher: null,
         soundEnabled: true,
         previousOrderIds: [],
 
@@ -606,6 +789,7 @@ function kitchenApp() {
 
         // Receipt Printing State
         receiptData: null,
+        kitchenTicketData: null,
         printingOrderId: null,
 
         // Edit Modal State
@@ -620,8 +804,21 @@ function kitchenApp() {
             type: 'dine_in',
             table_number: '',
             pickup_token: '',
+            delivery_fee: 0,
+            delivery_address: '',
+            estimated_delivery_time: '',
             special_instructions: '',
             items: []
+        },
+
+        // Quick Delivery Fee Modal State
+        quickDeliveryModalOpen: false,
+        quickDeliveryOrder: null,
+        savingDeliveryFee: false,
+        quickDeliveryForm: {
+            delivery_fee: 0,
+            delivery_address: '',
+            estimated_delivery_time: ''
         },
 
         // Delete Modal State
@@ -693,12 +890,37 @@ function kitchenApp() {
 
         startPolling() {
             this.previousOrderIds = this.orders.map(o => o.id);
+            this.initPusher();
+            // Slow fallback interval (45s) for reliability while Pusher handles real-time instantly
             this.pollingInterval = setInterval(() => {
-                // Do not fetch during open modal to avoid interrupting user inputs
-                if (!this.editModalOpen && !this.deleteModalOpen) {
+                if (!this.editModalOpen && !this.deleteModalOpen && !this.quickDeliveryModalOpen) {
                     this.fetchOrders();
                 }
-            }, 4000);
+            }, 45000);
+        },
+
+        initPusher() {
+            try {
+                if (typeof Pusher === 'undefined') return;
+                const pusherKey = '{{ config('broadcasting.connections.pusher.key') }}';
+                const pusherCluster = '{{ config('broadcasting.connections.pusher.options.cluster') }}';
+                if (!pusherKey) return;
+
+                Pusher.logToConsole = true;
+                this.pusher = new Pusher(pusherKey, {
+                    cluster: pusherCluster,
+                    forceTLS: true
+                });
+
+                const channel = this.pusher.subscribe('kitchen-orders');
+                channel.bind('OrderUpdated', (data) => {
+                    if (!this.editModalOpen && !this.deleteModalOpen && !this.quickDeliveryModalOpen) {
+                        this.fetchOrders();
+                    }
+                });
+            } catch (err) {
+                console.error('Kitchen Pusher error:', err);
+            }
         },
 
         playChimeSound() {
@@ -759,6 +981,9 @@ function kitchenApp() {
                 type: order.type ? String(order.type) : 'dine_in',
                 table_number: (order.table_number !== null && order.table_number !== undefined) ? String(order.table_number) : '',
                 pickup_token: (order.pickup_token !== null && order.pickup_token !== undefined) ? String(order.pickup_token) : '',
+                delivery_fee: (order.delivery_fee !== null && order.delivery_fee !== undefined) ? (parseFloat(order.delivery_fee) || 0) : 0,
+                delivery_address: order.delivery_address || '',
+                estimated_delivery_time: order.estimated_delivery_time || '',
                 special_instructions: (order.special_instructions !== null && order.special_instructions !== undefined) ? String(order.special_instructions) : '',
                 items: (order.items || []).map(i => ({
                     id: i.id,
@@ -842,7 +1067,60 @@ function kitchenApp() {
             for (let it of this.editForm.items) {
                 total += (parseFloat(it.price) || 0) * (parseInt(it.quantity) || 1);
             }
-            return total.toFixed(2);
+            let deliveryFee = (this.editForm.type === 'delivery') ? (parseFloat(this.editForm.delivery_fee) || 0) : 0;
+            return (total + deliveryFee).toFixed(2);
+        },
+
+        openQuickDeliveryFeeModal(order) {
+            this.quickDeliveryOrder = order;
+            this.quickDeliveryForm = {
+                delivery_fee: (order.delivery_fee !== null && order.delivery_fee !== undefined) ? (parseFloat(order.delivery_fee) || 0) : 0,
+                delivery_address: order.delivery_address || '',
+                estimated_delivery_time: order.estimated_delivery_time || ''
+            };
+            this.quickDeliveryModalOpen = true;
+        },
+
+        calculateQuickDeliveryTotal() {
+            if (!this.quickDeliveryOrder) return '0.00';
+            let oldDelivery = parseFloat(this.quickDeliveryOrder.delivery_fee) || 0;
+            let currentTotal = parseFloat(this.quickDeliveryOrder.total_amount) || 0;
+            let newDelivery = parseFloat(this.quickDeliveryForm.delivery_fee) || 0;
+            let diff = newDelivery - oldDelivery;
+            return Math.max(0, currentTotal + diff).toFixed(2);
+        },
+
+        async submitQuickDeliveryFee() {
+            if (!this.quickDeliveryOrder) return;
+            this.savingDeliveryFee = true;
+            try {
+                let res = await fetch(`/admin/kitchen/orders/${this.quickDeliveryOrder.id}/delivery-fee`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify(this.quickDeliveryForm)
+                });
+                let data = await res.json();
+                if (data.success && data.order) {
+                    let idx = this.orders.findIndex(o => o.id === data.order.id);
+                    if (idx !== -1) {
+                        this.orders[idx] = data.order;
+                    }
+                    this.quickDeliveryModalOpen = false;
+                    this.showToast(data.message || '{{ __('Delivery fee updated successfully.') }}', 'success');
+                    await this.fetchOrders();
+                } else {
+                    alert(data.message || '{{ __('Failed to update delivery fee.') }}');
+                }
+            } catch (err) {
+                console.error('Update delivery error:', err);
+                alert('{{ __('Server connection error.') }}');
+            } finally {
+                this.savingDeliveryFee = false;
+            }
         },
 
         async submitOrderEdit() {
@@ -971,11 +1249,14 @@ function kitchenApp() {
                 let data = await res.json();
                 if (data.success && data.receipt) {
                     this.receiptData = data.receipt;
-                    this.showToast('{{ __('Printing receipt...') }}', 'success');
+                    this.kitchenTicketData = data.receipt;
+                    this.showToast('{{ __('Printing kitchen ticket...') }}', 'success');
                     this.$nextTick(() => {
                         setTimeout(() => {
-                            const el = document.getElementById('kitchen-receipt-print-area');
-                            if (el && window.printThermalReceipt) {
+                            const el = document.getElementById('kitchen-ticket-print-area') || document.getElementById('kitchen-receipt-print-area');
+                            if (el && window.printKitchenTicket) {
+                                window.printKitchenTicket(el.innerHTML);
+                            } else if (el && window.printThermalReceipt) {
                                 window.printThermalReceipt(el.innerHTML);
                             } else {
                                 window.print();

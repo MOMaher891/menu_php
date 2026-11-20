@@ -70,6 +70,13 @@ class KitchenController extends Controller
             Table::where('table_number', $order->table_number)->update(['status' => 'available']);
         }
 
+        // Broadcast real-time order status update
+        try {
+            event(new \App\Events\OrderUpdated($order, 'status_updated'));
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Broadcasting failed: ' . $e->getMessage());
+        }
+
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
@@ -91,6 +98,9 @@ class KitchenController extends Controller
             'table_number' => 'nullable|string',
             'pickup_token' => 'nullable|string',
             'special_instructions' => 'nullable|string',
+            'delivery_address' => 'nullable|string',
+            'delivery_fee' => 'nullable|numeric|min:0',
+            'estimated_delivery_time' => 'nullable|string',
             'items' => 'required|array|min:1',
             'items.*.id' => 'nullable',
             'items.*.item_id' => 'required|exists:items,id',
@@ -100,6 +110,13 @@ class KitchenController extends Controller
             'items.*.size' => 'nullable|string',
             'items.*.modifiers' => 'nullable',
         ]);
+
+        if (!empty($validated['estimated_delivery_time'])) {
+            $timeVal = trim($validated['estimated_delivery_time']);
+            if (is_numeric($timeVal)) {
+                $validated['estimated_delivery_time'] = $timeVal . ' ' . (app()->getLocale() === 'en' ? 'mins' : 'دقيقة');
+            }
+        }
 
         DB::transaction(function () use ($validated, $order) {
             $oldType = $order->type;
@@ -166,7 +183,9 @@ class KitchenController extends Controller
 
             // Recalculate totals
             $discount = (float) ($order->discount_amount ?? 0);
-            $deliveryFee = ($newType === 'delivery') ? (float) ($order->delivery_fee ?? 0) : 0;
+            $deliveryFee = ($newType === 'delivery') 
+                ? (float) ($validated['delivery_fee'] ?? ($order->delivery_fee ?? 0)) 
+                : 0;
 
             // Recompute tax if there was tax
             $taxRate = 0;
@@ -180,15 +199,26 @@ class KitchenController extends Controller
             $order->update([
                 'type' => $newType,
                 'table_number' => ($newType === 'dine_in') ? $newTableNumber : null,
-                'pickup_token' => ($newType === 'takeaway') ? ($validated['pickup_token'] ?? $order->pickup_token) : null,
+                'pickup_token' => !empty($validated['pickup_token']) ? $validated['pickup_token'] : $order->pickup_token,
                 'special_instructions' => $validated['special_instructions'] ?? null,
+                'delivery_address' => ($newType === 'delivery') ? ($validated['delivery_address'] ?? $order->delivery_address) : null,
+                'estimated_delivery_time' => ($newType === 'delivery') ? ($validated['estimated_delivery_time'] ?? $order->estimated_delivery_time) : null,
                 'total_amount' => $totalAmount,
                 'tax_amount' => $tax,
                 'delivery_fee' => $deliveryFee,
             ]);
+
+            $order->payments()->update(['amount' => $totalAmount]);
         });
 
         $order->load(['items.item', 'customer']);
+
+        // Broadcast real-time order update event
+        try {
+            event(new \App\Events\OrderUpdated($order, 'order_updated'));
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Broadcasting failed: ' . $e->getMessage());
+        }
 
         if ($request->wantsJson()) {
             return response()->json([
@@ -224,6 +254,11 @@ class KitchenController extends Controller
                     'status' => 'cancelled',
                     'cancelled_at' => now(),
                 ]);
+                try {
+                    event(new \App\Events\OrderUpdated($order, 'order_cancelled'));
+                } catch (\Throwable $e) {
+                    \Illuminate\Support\Facades\Log::error('Broadcasting failed: ' . $e->getMessage());
+                }
             }
         });
 
@@ -235,6 +270,61 @@ class KitchenController extends Controller
         }
 
         return redirect()->back()->with('success', __('Order cancelled/deleted successfully.'));
+    }
+
+    /**
+     * Quick update delivery fee and details for an order.
+     */
+    public function updateDeliveryFee(Request $request, Order $order)
+    {
+        $validated = $request->validate([
+            'delivery_fee' => 'required|numeric|min:0',
+            'delivery_address' => 'nullable|string',
+            'estimated_delivery_time' => 'nullable|string',
+        ]);
+
+        if (!empty($validated['estimated_delivery_time'])) {
+            $timeVal = trim($validated['estimated_delivery_time']);
+            if (is_numeric($timeVal)) {
+                $validated['estimated_delivery_time'] = $timeVal . ' ' . (app()->getLocale() === 'en' ? 'mins' : 'دقيقة');
+            }
+        }
+
+        DB::transaction(function () use ($validated, $order) {
+            $newDeliveryFee = (float) $validated['delivery_fee'];
+            $oldDeliveryFee = (float) $order->delivery_fee;
+            $diff = $newDeliveryFee - $oldDeliveryFee;
+            $newTotal = max(0, (float) $order->total_amount + $diff);
+
+            $order->update([
+                'type' => 'delivery',
+                'delivery_fee' => $newDeliveryFee,
+                'total_amount' => $newTotal,
+                'delivery_address' => array_key_exists('delivery_address', $validated) ? $validated['delivery_address'] : $order->delivery_address,
+                'estimated_delivery_time' => array_key_exists('estimated_delivery_time', $validated) ? $validated['estimated_delivery_time'] : $order->estimated_delivery_time,
+            ]);
+
+            $order->payments()->update(['amount' => $newTotal]);
+        });
+
+        $order->load(['items.item', 'customer']);
+
+        // Broadcast real-time order update event
+        try {
+            event(new \App\Events\OrderUpdated($order, 'order_updated'));
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Broadcasting failed: ' . $e->getMessage());
+        }
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => __('Delivery fee updated successfully.'),
+                'order' => $order
+            ]);
+        }
+
+        return redirect()->back()->with('success', __('Delivery fee updated successfully.'));
     }
 
     /**

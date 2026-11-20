@@ -1,13 +1,24 @@
 @extends('layouts.customer')
 
 @section('content')
-<div x-data="orderTracker('{{ $order->pickup_token }}')" x-init="initTracker()" class="max-w-2xl mx-auto space-y-6">
+<div x-data="orderTracker('{{ $order->pickup_token ?: $order->id }}')" x-init="initTracker()" class="max-w-2xl mx-auto space-y-6">
 
     <!-- Order Header Card -->
     <div class="card-glass p-6 rounded-3xl border border-slate-800 text-center space-y-3 relative overflow-hidden shadow-2xl">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-bold font-mono">
-            <span>🔖 {{ __('Tracking Code:') }}</span>
-            <span class="text-sm font-extrabold" x-text="order.pickup_token || '#{{ $order->id }}'"></span>
+        <div class="flex flex-wrap items-center justify-center gap-2">
+            <!-- Order Number (Shift / Daily Sequence) -->
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-sm font-bold font-mono shadow-sm">
+                <span>🛍️ {{ __('Order #:') }}</span>
+                <span class="text-base font-black text-amber-400" x-text="'#' + (order.order_number || order.id)"></span>
+            </div>
+
+            <!-- Tracking Code Token if available -->
+            <template x-if="order.pickup_token">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-800/80 border border-slate-700/80 text-slate-300 text-xs font-mono">
+                    <span class="text-slate-400">🔖 {{ __('Tracking Code:') }}</span>
+                    <span class="font-bold text-amber-400" x-text="order.pickup_token"></span>
+                </div>
+            </template>
         </div>
 
         <h1 class="text-2xl font-black text-slate-100">
@@ -30,9 +41,20 @@
                 </span>
             </template>
             <template x-if="order.type === 'delivery'">
-                <span class="px-3 py-1 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-xs font-bold">
-                    🛵 {{ __('Delivery') }}
-                </span>
+                <div class="flex flex-col items-center gap-1.5">
+                    <span class="px-3 py-1 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-xs font-bold flex items-center gap-1">
+                        🛵 {{ __('Delivery') }}
+                        <template x-if="order.estimated_delivery_time">
+                            <span class="font-normal text-amber-300">⏱️ <span x-text="formatDeliveryTime(order.estimated_delivery_time)"></span></span>
+                        </template>
+                    </span>
+                    <template x-if="order.delivery_address">
+                        <div class="text-[11px] text-slate-300 bg-slate-900/60 border border-slate-800 px-3 py-1 rounded-xl flex items-center gap-1 max-w-sm text-center">
+                            <span class="text-cyan-400">📍</span>
+                            <span x-text="order.delivery_address"></span>
+                        </div>
+                    </template>
+                </div>
             </template>
         </div>
     </div>
@@ -95,6 +117,27 @@
             <h3 class="text-sm font-extrabold" x-text="getStatusHeadline()"></h3>
             <p class="text-xs mt-1 font-light opacity-90" x-text="getStatusDescription()"></p>
         </div>
+
+        <!-- Prominent Estimated Delivery Time Banner -->
+        <template x-if="order.type === 'delivery' && order.estimated_delivery_time">
+            <div class="p-4 rounded-2xl bg-cyan-950/60 border border-cyan-500/40 text-center flex flex-col sm:flex-row items-center justify-between gap-3 shadow-lg">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 flex items-center justify-center text-xl shrink-0 shadow-inner">
+                        ⏱️
+                    </div>
+                    <div class="text-start rtl:text-right">
+                        <span class="text-[11px] font-bold text-cyan-400 block uppercase tracking-wider">{{ __('Estimated Delivery Time') }}</span>
+                        <span class="text-base font-extrabold text-white font-mono" x-text="formatDeliveryTime(order.estimated_delivery_time)"></span>
+                    </div>
+                </div>
+                <template x-if="order.delivery_address">
+                    <div class="text-start sm:text-end rtl:text-start sm:rtl:text-left text-xs text-slate-300">
+                        <span class="text-[10px] text-slate-400 block">{{ __('Delivery Address:') }}</span>
+                        <span class="font-medium text-slate-200" x-text="order.delivery_address"></span>
+                    </div>
+                </template>
+            </div>
+        </template>
 
     </div>
 
@@ -192,9 +235,57 @@
             </template>
         </div>
 
-        <div class="pt-3 border-t border-slate-800 flex justify-between items-center text-sm font-extrabold text-slate-100">
-            <span>{{ __('Total Paid / Amount Due:') }}</span>
-            <span class="text-amber-400 font-mono text-base" x-text="parseFloat(order.total_amount).toFixed(2) + ' {{ __('EGP') }}'"></span>
+        <!-- Financial Summary Breakdown -->
+        <div class="pt-3 border-t border-slate-800 space-y-1.5 text-xs">
+            <div class="flex justify-between text-slate-400">
+                <span>{{ __('Subtotal:') }}</span>
+                <span class="font-mono text-slate-200" x-text="(parseFloat(order.total_amount) - parseFloat(order.tax_amount || 0) + parseFloat(order.discount_amount || 0) - parseFloat(order.delivery_fee || 0)).toFixed(2) + ' {{ __('EGP') }}'"></span>
+            </div>
+
+            <template x-if="parseFloat(order.tax_amount || 0) > 0">
+                <div class="flex justify-between text-slate-400">
+                    <span>{{ __('Tax / VAT:') }}</span>
+                    <span class="font-mono text-slate-200" x-text="parseFloat(order.tax_amount).toFixed(2) + ' {{ __('EGP') }}'"></span>
+                </div>
+            </template>
+
+            <template x-if="parseFloat(order.discount_amount || 0) > 0">
+                <div class="flex justify-between text-emerald-400">
+                    <span>{{ __('Discount:') }}</span>
+                    <span class="font-mono" x-text="'-' + parseFloat(order.discount_amount).toFixed(2) + ' {{ __('EGP') }}'"></span>
+                </div>
+            </template>
+
+            <template x-if="order.type === 'delivery'">
+                <div class="space-y-1.5">
+                    <div class="flex justify-between items-center text-slate-300 bg-cyan-950/30 px-3 py-2 rounded-xl border border-cyan-800/30">
+                        <span class="flex items-center gap-1.5 font-semibold text-cyan-300">
+                            <span>🛵</span>
+                            <span>{{ __('Delivery Fee:') }}</span>
+                        </span>
+                        <template x-if="parseFloat(order.delivery_fee || 0) > 0">
+                            <span class="font-mono font-bold text-amber-400" x-text="parseFloat(order.delivery_fee).toFixed(2) + ' {{ __('EGP') }}'"></span>
+                        </template>
+                        <template x-if="parseFloat(order.delivery_fee || 0) <= 0">
+                            <span class="text-[11px] text-amber-300 font-bold bg-amber-500/10 px-2.5 py-1 rounded-lg border border-amber-500/20">{{ __('Determined by restaurant') }}</span>
+                        </template>
+                    </div>
+                    <template x-if="order.estimated_delivery_time">
+                        <div class="flex justify-between items-center text-slate-300 bg-slate-900/60 px-3 py-1.5 rounded-xl border border-slate-800 text-[11px]">
+                            <span class="flex items-center gap-1 text-slate-400">
+                                <span>⏱️</span>
+                                <span>{{ __('Estimated Delivery Time:') }}</span>
+                            </span>
+                            <span class="font-mono font-bold text-cyan-300" x-text="formatDeliveryTime(order.estimated_delivery_time)"></span>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <div class="pt-2 border-t border-slate-800/80 flex justify-between items-center text-sm font-extrabold text-slate-100">
+                <span>{{ __('Total Paid / Amount Due:') }}</span>
+                <span class="text-amber-400 font-mono text-base" x-text="parseFloat(order.total_amount).toFixed(2) + ' {{ __('EGP') }}'"></span>
+            </div>
         </div>
     </div>
 
@@ -311,12 +402,14 @@
 
 </div>
 
+<script src="https://js.pusher.com/8.2.0/pusher.min.js"></script>
 <script>
 function orderTracker(token) {
     return {
         order: @json($order),
         currentStatus: '{{ $order->status }}',
         polling: null,
+        pusher: null,
 
         // Feedback state
         hasFeedback: {{ $hasFeedback ? 'true' : 'false' }},
@@ -333,6 +426,7 @@ function orderTracker(token) {
         feedbackComment: '',
 
         initTracker() {
+            this.initPusher();
             this.startPolling();
             if (this.currentStatus === 'completed' && !this.hasFeedback) {
                 setTimeout(() => {
@@ -341,10 +435,52 @@ function orderTracker(token) {
             }
         },
 
+        initPusher() {
+            try {
+                if (typeof Pusher === 'undefined') return;
+
+                const pusherKey = '{{ config('broadcasting.connections.pusher.key') }}';
+                const pusherCluster = '{{ config('broadcasting.connections.pusher.options.cluster') }}';
+                if (!pusherKey) return;
+
+                Pusher.logToConsole = true;
+                this.pusher = new Pusher(pusherKey, {
+                    cluster: pusherCluster,
+                    forceTLS: true
+                });
+
+                const handleUpdate = (data) => {
+                    if (data && data.order) {
+                        let oldStatus = this.currentStatus;
+                        this.order = data.order;
+                        this.currentStatus = data.status || data.order.status;
+
+                        if (this.currentStatus === 'completed' && oldStatus !== 'completed' && !this.hasFeedback && !this.feedbackSubmitted) {
+                            this.showFeedbackPopup = true;
+                        }
+                    }
+                };
+
+                // Subscribe to token channel
+                const tokenChannel = this.pusher.subscribe('order.' + token);
+                tokenChannel.bind('OrderUpdated', handleUpdate);
+
+                // Also subscribe to order ID channel as backup
+                const orderId = '{{ $order->id }}';
+                if (orderId && orderId !== token) {
+                    const idChannel = this.pusher.subscribe('order.' + orderId);
+                    idChannel.bind('OrderUpdated', handleUpdate);
+                }
+            } catch (err) {
+                console.error('Pusher initialization error:', err);
+            }
+        },
+
         startPolling() {
+            // Heartbeat poll every 30 seconds as gentle fallback (WebSockets handles real-time instantly)
             this.polling = setInterval(() => {
                 this.checkStatus();
-            }, 5000);
+            }, 30000);
         },
 
         async checkStatus() {
@@ -354,7 +490,11 @@ function orderTracker(token) {
                 if (data.success && data.status) {
                     let oldStatus = this.currentStatus;
                     this.currentStatus = data.status;
-                    this.order.status = data.status;
+                    if (data.order) {
+                        this.order = data.order;
+                    } else {
+                        this.order.status = data.status;
+                    }
                     this.hasFeedback = data.has_feedback;
 
                     if (this.currentStatus === 'completed' && oldStatus !== 'completed' && !this.hasFeedback && !this.feedbackSubmitted) {
@@ -400,6 +540,20 @@ function orderTracker(token) {
             } finally {
                 this.submittingFeedback = false;
             }
+        },
+
+        formatDeliveryTime(val) {
+            if (!val) return '';
+            val = String(val).trim();
+            if (!val) return '';
+            if (/^\d+$/.test(val)) {
+                return val + ' {{ __('minutes') }}';
+            }
+            if (/^\d+\s*(د|m|min|mins)$/i.test(val)) {
+                let num = val.replace(/[^\d]/g, '');
+                return num + ' {{ __('minutes') }}';
+            }
+            return val;
         },
 
         getStepState(stepNum) {

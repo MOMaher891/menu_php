@@ -88,7 +88,12 @@ class CustomerMenuController extends Controller
             }
             $taxRate = (float) Setting::get('tax_rate', 15);
             $tax = $subtotal * ($taxRate / 100);
-            $totalAmount = $subtotal + $tax;
+
+            $deliveryFee = 0;
+            if ($validated['type'] === 'delivery') {
+                $deliveryFee = (float) Setting::get('delivery_fee', 0);
+            }
+            $totalAmount = $subtotal + $tax + $deliveryFee;
 
             $token = 'TRK-' . rand(1000, 9999);
             $floorName = null;
@@ -126,6 +131,7 @@ class CustomerMenuController extends Controller
                 'status' => 'pending', // Starts at pending for kitchen display
                 'total_amount' => $totalAmount,
                 'tax_amount' => $tax,
+                'delivery_fee' => $deliveryFee,
                 'special_instructions' => $validated['special_instructions'] ?? null,
                 'floor_name' => $floorName,
                 'table_number' => $tableNum,
@@ -154,7 +160,19 @@ class CustomerMenuController extends Controller
             ]);
 
             RecipeDeductionService::deductForOrder($order);
+
+            // Update Shift sales if active shift exists
+            if ($order->shift) {
+                $order->shift->recalculateTotals();
+            }
         });
+
+        // Broadcast real-time order creation event
+        try {
+            event(new \App\Events\OrderUpdated($order, 'order_created'));
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Broadcasting failed: ' . $e->getMessage());
+        }
 
         return response()->json([
             'success' => true,

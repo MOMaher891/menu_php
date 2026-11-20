@@ -172,15 +172,9 @@ class PosSyncController extends Controller
                     Log::warning("Stock deduction warning during sync for Order #{$order->id}: " . $e->getMessage());
                 }
 
-                // Shift totals increment
+                // Shift totals recalculate
                 if ($shift) {
-                    $isCash = in_array(strtolower($paymentMethod), ['cash', 'كاش']);
-                    if ($isCash) {
-                        $shift->increment('cash_sales', $totalAmount);
-                        $shift->increment('expected_cash', $totalAmount);
-                    } else {
-                        $shift->increment('card_sales', $totalAmount);
-                    }
+                    $shift->recalculateTotals();
                 }
 
                 $syncedCount++;

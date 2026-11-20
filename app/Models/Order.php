@@ -13,6 +13,7 @@ class Order extends Model
     use HasFactory;
 
     protected $fillable = [
+        'order_number',
         'client_uuid',
         'customer_id',
         'shift_id',
@@ -58,6 +59,24 @@ class Order extends Model
                 $order->client_uuid = (string) Str::uuid();
             }
 
+            // Automatically bind to active open shift if not already assigned
+            if (empty($order->shift_id)) {
+                $activeShift = \App\Models\Shift::where('status', 'open')->latest()->first();
+                if ($activeShift) {
+                    $order->shift_id = $activeShift->id;
+                }
+            }
+
+            // Determine sequential order number within the active shift (or within today)
+            if (empty($order->order_number)) {
+                if (!empty($order->shift_id)) {
+                    $maxNumber = static::where('shift_id', $order->shift_id)->max('order_number') ?? 0;
+                } else {
+                    $maxNumber = static::whereDate('created_at', today())->max('order_number') ?? 0;
+                }
+                $order->order_number = $maxNumber + 1;
+            }
+
             $status = $order->status ?: 'pending';
             if ($status === 'pending') {
                 $order->pending_at = $order->pending_at ?: now();
@@ -93,6 +112,30 @@ class Order extends Model
                 } elseif ($newStatus === 'cancelled' && !$order->cancelled_at) {
                     $order->cancelled_at = now();
                 }
+            }
+        });
+
+        static::created(function ($order) {
+            if ($order->shift_id) {
+                $order->shift?->recalculateTotals();
+            }
+        });
+
+        static::updated(function ($order) {
+            if ($order->isDirty(['status', 'total_amount', 'shift_id'])) {
+                if ($order->shift_id) {
+                    $order->shift?->recalculateTotals();
+                }
+                $origShiftId = $order->getOriginal('shift_id');
+                if ($origShiftId && $origShiftId != $order->shift_id) {
+                    \App\Models\Shift::find($origShiftId)?->recalculateTotals();
+                }
+            }
+        });
+
+        static::deleted(function ($order) {
+            if ($order->shift_id) {
+                $order->shift?->recalculateTotals();
             }
         });
     }

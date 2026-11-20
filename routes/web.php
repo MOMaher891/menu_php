@@ -99,11 +99,13 @@ Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function ()
     // 🛍️ Orders Management & Historical Receipts
     Route::get('orders', [OrderController::class, 'index'])->name('orders.index')->middleware('check_permission:pos.view');
     Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show')->middleware('check_permission:pos.view');
+    Route::post('orders/{order}/delivery-fee', [OrderController::class, 'updateDeliveryFee'])->name('orders.delivery_fee')->middleware('check_permission:pos.view');
     Route::get('orders/{order}/receipt-data', [OrderController::class, 'receiptData'])->name('orders.receipt_data')->middleware('check_permission:pos.view');
 
     // 👨‍🍳 Kitchen Display System (KDS) Routes
     Route::get('kitchen', [KitchenController::class, 'index'])->name('kitchen.index')->middleware('check_permission:kitchen.view');
     Route::post('kitchen/orders/{order}/status', [KitchenController::class, 'updateStatus'])->name('kitchen.status')->middleware('check_permission:kitchen.update_status');
+    Route::post('kitchen/orders/{order}/delivery-fee', [KitchenController::class, 'updateDeliveryFee'])->name('kitchen.orders.delivery_fee')->middleware('check_permission:kitchen.update_status');
     Route::put('kitchen/orders/{order}', [KitchenController::class, 'updateOrder'])->name('kitchen.orders.update')->middleware('check_permission:kitchen.update_status');
     Route::delete('kitchen/orders/{order}', [KitchenController::class, 'destroy'])->name('kitchen.orders.destroy')->middleware('check_permission:kitchen.update_status');
     Route::get('kitchen/orders/{order}/receipt-data', [KitchenController::class, 'receiptData'])->name('kitchen.orders.receipt_data')->middleware('check_permission:kitchen.view');

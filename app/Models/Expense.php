@@ -23,6 +23,21 @@ class Expense extends Model
         'amount' => 'float',
     ];
 
+    protected static function booted()
+    {
+        static::saved(function ($expense) {
+            if ($expense->shift_id) {
+                $expense->shift?->recalculateTotals();
+            }
+        });
+
+        static::deleted(function ($expense) {
+            if ($expense->shift_id) {
+                $expense->shift?->recalculateTotals();
+            }
+        });
+    }
+
     public function shift()
     {
         return $this->belongsTo(Shift::class);

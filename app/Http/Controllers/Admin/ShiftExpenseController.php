@@ -12,14 +12,45 @@ class ShiftExpenseController extends Controller
 {
     public function index()
     {
-        $userShifts = Shift::with(['user', 'expenses'])->where('user_id', auth()->id())->latest()->get();
-        $activeShift = Shift::with(['expenses'])->where('user_id', auth()->id())->where('status', 'open')->first();
+        $isAdmin = auth()->user()->role === 'admin';
+
+        $activeShift = Shift::with(['expenses', 'user'])
+            ->where('status', 'open')
+            ->when(!$isAdmin, fn($q) => $q->where('user_id', auth()->id()))
+            ->latest('id')
+            ->first();
+
+        if ($activeShift) {
+            $activeShift->recalculateTotals();
+        }
+
+        $userShifts = Shift::with(['user', 'expenses'])
+            ->when(!$isAdmin, fn($q) => $q->where('user_id', auth()->id()))
+            ->latest('id')
+            ->get();
+
+        foreach ($userShifts as $sh) {
+            if ($sh->status === 'open') {
+                $sh->recalculateTotals();
+            }
+        }
+
         $allExpenses = Expense::with(['shift', 'user'])->latest()->limit(50)->get();
+
+        $lastClosedShift = Shift::where('status', 'closed')
+            ->latest('id')
+            ->first();
+
+        $suggestedFloat = ($lastClosedShift && $lastClosedShift->closing_cash_actual !== null)
+            ? (float) $lastClosedShift->closing_cash_actual
+            : 100.00;
 
         return view('admin.shifts.index', compact(
             'userShifts',
             'activeShift',
-            'allExpenses'
+            'allExpenses',
+            'lastClosedShift',
+            'suggestedFloat'
         ));
     }
 

@@ -100,11 +100,11 @@
                             <td class="px-6 py-4 font-mono font-bold text-amber-400">#{{ $sh->id }}</td>
                             <td class="px-6 py-4 text-slate-400 font-mono">{{ $sh->opened_at->format('M d, H:i') }}</td>
                             <td class="px-6 py-4 text-slate-400 font-mono">{{ $sh->closed_at ? $sh->closed_at->format('M d, H:i') : '--' }}</td>
-                            <td class="px-6 py-4 text-slate-200">${{ number_format($sh->opening_float, 2) }}</td>
-                            <td class="px-6 py-4 text-emerald-400 font-bold">${{ number_format($sh->cash_sales, 2) }}</td>
-                            <td class="px-6 py-4 text-rose-400 font-semibold">${{ number_format($sh->total_expenses, 2) }}</td>
-                            <td class="px-6 py-4 text-slate-100 font-bold">${{ number_format($sh->expected_cash, 2) }}</td>
-                            <td class="px-6 py-4 text-amber-400 font-bold">${{ number_format($sh->closing_cash_actual ?? 0, 2) }}</td>
+                            <td class="px-6 py-4 text-slate-200 font-mono">{{ number_format($sh->opening_float, 2) }} {{ __('EGP') }}</td>
+                            <td class="px-6 py-4 text-emerald-400 font-mono font-bold">{{ number_format($sh->cash_sales, 2) }} {{ __('EGP') }}</td>
+                            <td class="px-6 py-4 text-rose-400 font-mono font-semibold">{{ number_format($sh->total_expenses, 2) }} {{ __('EGP') }}</td>
+                            <td class="px-6 py-4 text-slate-100 font-mono font-bold">{{ number_format($sh->expected_cash, 2) }} {{ __('EGP') }}</td>
+                            <td class="px-6 py-4 text-amber-400 font-mono font-bold">{{ $sh->closing_cash_actual !== null ? number_format($sh->closing_cash_actual, 2) . ' ' . __('EGP') : '--' }}</td>
                             <td class="px-6 py-4 font-extrabold font-mono {{ $sh->variance < 0 ? 'text-rose-400' : ($sh->variance > 0 ? 'text-emerald-400' : 'text-slate-400') }}">
                                 {{ $sh->status === 'closed' ? number_format($sh->variance, 2) : 'N/A' }}
                             </td>
@@ -146,7 +146,7 @@
                             <td class="px-6 py-4">
                                 <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-bold">{{ __($exp->category) }}</span>
                             </td>
-                            <td class="px-6 py-4 font-extrabold text-rose-400">${{ number_format($exp->amount, 2) }}</td>
+                            <td class="px-6 py-4 font-extrabold text-rose-400 font-mono">{{ number_format($exp->amount, 2) }} {{ __('EGP') }}</td>
                             <td class="px-6 py-4 text-amber-400 font-mono">#{{ $exp->shift_id ?? 'N/A' }}</td>
                             <td class="px-6 py-4 text-slate-400">{{ $exp->user->name ?? 'Admin' }}</td>
                         </tr>
@@ -163,20 +163,43 @@
     <!-- Open Shift Modal -->
     <div x-show="openModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" style="display: none;">
         <div class="card-glass w-full max-w-md p-6 rounded-2xl border border-slate-700 shadow-2xl relative" @click.outside="openModal = false">
-            <h3 class="text-lg font-bold text-slate-100 mb-4">🔓 {{ __('Open Cashier Shift') }}</h3>
+            <h3 class="text-lg font-bold text-slate-100 mb-4 flex items-center gap-2">
+                <span>🔓</span> <span>{{ __('Open Cashier Shift') }}</span>
+            </h3>
             <form action="{{ route('admin.shifts.open') }}" method="POST" class="space-y-4">
                 @csrf
                 <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Opening Float Cash Amount') }} ({{ __('EGP') }})</label>
-                    <input type="number" step="0.01" name="opening_float" value="100.00" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-xs font-semibold text-slate-300">{{ __('Opening Float Cash Amount') }} ({{ __('EGP') }})</label>
+                        @if(isset($lastClosedShift) && $lastClosedShift->closing_cash_actual !== null)
+                            <span class="text-[10px] text-amber-400 font-bold">
+                                🔒 {{ __('Last Closing Cash:') }} {{ number_format($lastClosedShift->closing_cash_actual, 2) }} {{ __('EGP') }}
+                            </span>
+                        @endif
+                    </div>
+                    <input 
+                        type="number" 
+                        step="0.01" 
+                        min="0" 
+                        name="opening_float" 
+                        value="{{ number_format($suggestedFloat ?? 100, 2, '.', '') }}" 
+                        required 
+                        class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 font-mono font-bold text-sm focus:border-amber-500 focus:outline-none"
+                    >
+                    @if(isset($lastClosedShift) && $lastClosedShift->closing_cash_actual !== null)
+                        <p class="text-[11px] text-slate-400 mt-1.5 flex items-center gap-1">
+                            <span>💡</span>
+                            <span>{{ __('Pre-filled with the actual cash from previous Shift') }} #{{ $lastClosedShift->id }}. {{ __('You can adjust it if any amount was deposited to the safe.') }}</span>
+                        </p>
+                    @endif
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-300 mb-1">{{ __('Shift Notes') }}</label>
                     <input type="text" name="notes" placeholder="{{ __('e.g. Morning Shift') }}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:border-amber-500 focus:outline-none">
                 </div>
                 <div class="flex justify-end gap-2 pt-4 border-t border-slate-800">
-                    <button type="button" @click="openModal = false" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">{{ __('Cancel') }}</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold">{{ __('Open Shift') }}</button>
+                    <button type="button" @click="openModal = false" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition-all cursor-pointer">{{ __('Cancel') }}</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition-all cursor-pointer shadow-lg shadow-emerald-500/20">{{ __('Open Shift') }}</button>
                 </div>
             </form>
         </div>

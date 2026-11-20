@@ -92,7 +92,7 @@
                     {{ __('Order Number') }}
                 </div>
                 <div style="font-size: 26px; font-weight: 900; line-height: 1.15; margin-top: 2px; font-family: 'Cairo', monospace, sans-serif; letter-spacing: 1px;">
-                    {{ $order->pickup_token ? $order->pickup_token : ('#' . $order->id) }}
+                    #{{ $order->order_number ?: $order->id }}
                 </div>
             </div>
 
@@ -102,8 +102,14 @@
             <div style="text-align: start; font-size: 10.5px; line-height: 1.4;">
                 <div style="display: flex; justify-content: space-between;">
                     <span><strong>{{ __('Order #:') }}</strong></span>
-                    <span style="font-weight: 700;">{{ $order->pickup_token ? $order->pickup_token : ('#' . $order->id) }}</span>
+                    <span style="font-weight: 700;">#{{ $order->order_number ?: $order->id }}</span>
                 </div>
+                @if(!empty($order->pickup_token))
+                    <div style="display: flex; justify-content: space-between; font-size: 10px; color: #444;">
+                        <span>{{ __('Tracking / Pickup Token:') }}</span>
+                        <span style="font-weight: 700; font-family: monospace;">{{ $order->pickup_token }}</span>
+                    </div>
+                @endif
                 <div style="display: flex; justify-content: space-between;">
                     <span>{{ __('Date & Time:') }}</span>
                     <span>{{ $order->created_at->format('Y-m-d H:i') }}</span>
@@ -310,7 +316,7 @@
                             {{ __('Order Number') }}
                         </div>
                         <div style="font-size: 26px; font-weight: 900; line-height: 1.15; margin-top: 2px; font-family: 'Cairo', monospace, sans-serif; letter-spacing: 1px;" 
-                             x-text="receiptData.pickup_token ? receiptData.pickup_token : (receiptData.id ? '#' + receiptData.id : (receiptData.client_uuid ? '#' + receiptData.client_uuid.substring(0, 8) : 'N/A'))">
+                             x-text="'#' + (receiptData.order_number || receiptData.id || (receiptData.client_uuid ? receiptData.client_uuid.substring(0, 8) : 'N/A'))">
                         </div>
                     </div>
 
@@ -320,8 +326,14 @@
                     <div style="text-align: start; font-size: 10.5px; line-height: 1.4;">
                         <div style="display: flex; justify-content: space-between;">
                             <span><strong>{{ __('Order #:') }}</strong></span>
-                            <span style="font-weight: 700;" x-text="receiptData.pickup_token || receiptData.id ? ('#' + (receiptData.id || receiptData.pickup_token)) : (receiptData.client_uuid ? '#' + receiptData.client_uuid.substring(0, 8) : 'N/A')"></span>
+                            <span style="font-weight: 700;" x-text="'#' + (receiptData.order_number || receiptData.id || 'N/A')"></span>
                         </div>
+                        <template x-if="receiptData.pickup_token">
+                            <div style="display: flex; justify-content: space-between; font-size: 10px; color: #444;">
+                                <span>{{ __('Tracking / Pickup Token:') }}</span>
+                                <span style="font-weight: 700; font-family: monospace;" x-text="receiptData.pickup_token"></span>
+                            </div>
+                        </template>
                         <div style="display: flex; justify-content: space-between;">
                             <span>{{ __('Date & Time:') }}</span>
                             <span x-text="receiptData.created_at"></span>

@@ -15,8 +15,13 @@ class OrderController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Order::with(['customer', 'items', 'payments', 'shift'])
+        $query = Order::with(['customer', 'items', 'payments', 'shift.user'])
             ->latest('id');
+
+        // Shift Filter
+        if ($request->filled('shift_id')) {
+            $query->where('shift_id', $request->shift_id);
+        }
 
         // Search Filter
         if ($request->filled('search')) {
@@ -83,7 +88,7 @@ class OrderController extends Controller
                         __('Type Filter') => $request->filled('type') ? __($request->type) : __('All'),
                         __('Date Filter') => $request->filled('date') ? $request->date : __('All Time'),
                         __('Orders Count') => $allOrders->count(),
-                        __('Total Revenue') => number_format($allOrders->where('status', 'completed')->sum('total_amount'), 2) . ' EGP',
+                        __('Total Revenue') => number_format($allOrders->whereNotIn('status', ['cancelled', 'refunded'])->sum('total_amount'), 2) . ' EGP',
                     ],
                     'headings' => $headings,
                     'rows' => $rows
@@ -93,8 +98,9 @@ class OrderController extends Controller
 
         $orders = $query->paginate(20)->withQueryString();
         $settings = Setting::pluck('value', 'key')->all();
+        $shifts = \App\Models\Shift::with('user')->latest('id')->take(40)->get();
 
-        return view('admin.orders.index', compact('orders', 'settings'));
+        return view('admin.orders.index', compact('orders', 'settings', 'shifts'));
     }
 
     /**
@@ -102,7 +108,7 @@ class OrderController extends Controller
      */
     public function show(Order $order)
     {
-        $order->load(['customer', 'items', 'payments', 'feedbacks', 'shift']);
+        $order->load(['customer', 'items', 'payments', 'feedbacks', 'shift.user']);
         $settings = Setting::pluck('value', 'key')->all();
 
         return view('admin.orders.show', compact('order', 'settings'));
@@ -174,6 +180,7 @@ class OrderController extends Controller
             'success' => true,
             'receipt' => [
                 'id' => $order->id,
+                'order_number' => $order->order_number ?: $order->id,
                 'client_uuid' => $order->client_uuid,
                 'pickup_token' => $order->pickup_token,
                 'created_at' => $order->created_at->format('Y-m-d H:i:s'),
@@ -195,5 +202,58 @@ class OrderController extends Controller
                 'isOffline' => false,
             ],
         ]);
+    }
+
+    /**
+     * Update delivery fee and information for an order.
+     */
+    public function updateDeliveryFee(Request $request, Order $order)
+    {
+        $validated = $request->validate([
+            'delivery_fee' => 'required|numeric|min:0',
+            'delivery_address' => 'nullable|string',
+            'estimated_delivery_time' => 'nullable|string',
+        ]);
+
+        if (!empty($validated['estimated_delivery_time'])) {
+            $timeVal = trim($validated['estimated_delivery_time']);
+            if (is_numeric($timeVal)) {
+                $validated['estimated_delivery_time'] = $timeVal . ' ' . (app()->getLocale() === 'en' ? 'mins' : 'دقيقة');
+            }
+        }
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($validated, $order) {
+            $newDeliveryFee = (float) $validated['delivery_fee'];
+            $oldDeliveryFee = (float) $order->delivery_fee;
+            $diff = $newDeliveryFee - $oldDeliveryFee;
+            $newTotal = max(0, (float) $order->total_amount + $diff);
+
+            $order->update([
+                'type' => 'delivery',
+                'delivery_fee' => $newDeliveryFee,
+                'total_amount' => $newTotal,
+                'delivery_address' => array_key_exists('delivery_address', $validated) ? $validated['delivery_address'] : $order->delivery_address,
+                'estimated_delivery_time' => array_key_exists('estimated_delivery_time', $validated) ? $validated['estimated_delivery_time'] : $order->estimated_delivery_time,
+            ]);
+
+            $order->payments()->update(['amount' => $newTotal]);
+        });
+
+        // Broadcast real-time delivery fee update
+        try {
+            event(new \App\Events\OrderUpdated($order, 'delivery_fee_updated'));
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Broadcasting failed: ' . $e->getMessage());
+        }
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => __('Delivery fee updated successfully.'),
+                'order' => $order
+            ]);
+        }
+
+        return redirect()->back()->with('success', __('Delivery fee updated successfully.'));
     }
 }
